@@ -1,6 +1,6 @@
 /* Configure these two values after creating the Supabase project. Never put a service_role key here. */
-const SUPABASE_URL = "DOPLNIT_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "DOPLNIT_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const SUPABASE_URL = "https://rbuegwfeqpprzkyxiwrg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_FSqQ7VHs3BdNYyHJkzm8iQ_wWEx2Fe_";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("DOPLNIT") && !SUPABASE_ANON_KEY.includes("DOPLNIT");
 const client = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 

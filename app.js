@@ -157,18 +157,57 @@ $("foodSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefa
 $("foodName").addEventListener("input",()=>{selectedProduct=null;});
 
 $("mealForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!client||!currentUser)return;
-  const amount=number("quantity"),unit=$("quantityUnit").value,factor=amount/100;
-  const payload={user_id:currentUser.id,entry_date:dateValue(),food_name:$("foodName").value.trim(),meal_type:$("mealType").value,grams:amount,quantity_unit:unit,energy_kcal:number("kcal")*factor,protein_g:number("protein")*factor,carbs_g:number("carbs")*factor,fat_g:number("fat")*factor};
-  const {error}=await client.from("meal_entries").insert(payload);
-  if(error){
-    if(error.message&&error.message.includes("quantity_unit"))message("Ještě je potřeba jednorázově aktualizovat databázi. Pošli mi tuto zprávu a navedu tě.",true);
-    else message("Uložení se nepodařilo: "+error.message,true);
+  e.preventDefault();
+  const status=$("searchStatus");
+  const saveButton=$("mealForm").querySelector('button[type="submit"]');
+  if(!client||!currentUser){
+    status.textContent="Nejsi přihlášená. Přihlas se prosím znovu.";
     return;
   }
-  $("mealForm").reset();selectedProduct=null;$("foodResults").hidden=true;$("searchStatus").textContent="Vyhledávání používá databázi Open Food Facts. Údaje z obalů se mohou lišit.";
-  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");$("basisUnitEnergy").textContent="g";
-  await loadMeals();
+  const foodName=$("foodName").value.trim();
+  const amount=number("quantity");
+  const unit=$("quantityUnit").value;
+  if(!foodName||!Number.isFinite(amount)||amount<=0){
+    status.textContent="Vyber potravinu a zadej její množství.";
+    return;
+  }
+  const factor=amount/100;
+  const payload={
+    user_id:currentUser.id,
+    entry_date:dateValue(),
+    food_name:foodName,
+    meal_type:$("mealType").value,
+    grams:amount,
+    quantity_unit:unit,
+    energy_kcal:number("kcal")*factor,
+    protein_g:number("protein")*factor,
+    carbs_g:number("carbs")*factor,
+    fat_g:number("fat")*factor
+  };
+  saveButton.disabled=true;
+  saveButton.textContent="Ukládám…";
+  status.textContent="Ukládám jídlo do deníku…";
+  try{
+    const {error}=await client.from("meal_entries").insert(payload);
+    if(error){
+      status.textContent=error.message&&error.message.includes("quantity_unit")
+        ?"Databáze ještě nemá připravenou jednotku g/ml. Je potřeba dokončit aktualizaci databáze."
+        :"Jídlo se nepodařilo uložit: "+error.message;
+      return;
+    }
+    $("mealForm").reset();
+    selectedProduct=null;
+    $("foodResults").hidden=true;
+    document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");
+    $("basisUnitEnergy").textContent="g";
+    status.textContent="Jídlo bylo úspěšně uloženo do denního záznamu.";
+    await loadMeals();
+  }catch(error){
+    status.textContent="Při ukládání nastala chyba: "+(error?.message||"zkus to prosím znovu.");
+  }finally{
+    saveButton.disabled=false;
+    saveButton.textContent="Uložit jídlo";
+  }
 });
 async function deleteMeal(id){
   if(!client||!currentUser)return;

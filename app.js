@@ -67,7 +67,10 @@ async function deleteMeal(id){
 }
 if(configured){
   client.auth.getSession().then(({data})=>showSession(data.session));
-  client.auth.onAuthStateChange((_event,session)=>showSession(session));
+  client.auth.onAuthStateChange((_event,session)=>{
+    // Run database reads after the auth callback releases its internal lock.
+    queueMicrotask(()=>{ void showSession(session); });
+  });
 }else{
   setupNotice.hidden=false;
   message("Nejprve je potřeba dokončit bezpečné připojení databáze.");

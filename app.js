@@ -236,13 +236,13 @@ $("mealForm").addEventListener("submit",async e=>{
   status.textContent="Ukládám jídlo do deníku…";
   try{
     const result=editingMealId
-      ?await client.from("meal_entries").update(payload).eq("id",editingMealId).eq("user_id",currentUser.id)
+      ?await client.from("meal_entries").update(payload).eq("id",editingMealId).eq("user_id",currentUser.id).select("id").maybeSingle()
       :await client.from("meal_entries").insert(payload);
-    const {error}=result;
-    if(error){
-      status.textContent=error.message&&error.message.includes("quantity_unit")
+    const {data:updatedRow,error}=result;
+    if(error|| (editingMealId&&!updatedRow)){
+      status.textContent=error?.message&&error.message.includes("quantity_unit")
         ?"Databáze ještě nemá připravenou jednotku g/ml. Je potřeba dokončit aktualizaci databáze."
-        :"Jídlo se nepodařilo uložit: "+error.message;
+        :(!updatedRow&&editingMealId?"Záznam se nepodařilo upravit. Zkontroluj prosím přihlášení a zkus to znovu.":"Jídlo se nepodařilo uložit: "+(error?.message||"neznámá chyba"));
       setSaveState("is-error","Neuloženo – zkusit znovu");
       return;
     }

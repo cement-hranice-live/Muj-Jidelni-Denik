@@ -8,6 +8,7 @@ const authPanel = $("authPanel"), diaryPanel = $("diaryPanel"), setupNotice = $(
 let currentUser = null;
 let meals = [];
 let selectedProduct = null;
+let editingMealId = null;
 
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}
 function dateValue(){return $("entryDate").value || new Date().toISOString().slice(0,10);}
@@ -26,8 +27,9 @@ function renderMeals(){
     const unit=m.quantity_unit||"g";
     const meta=document.createElement("small");meta.textContent=m.meal_type+" · "+m.grams+" "+unit;
     const energy=document.createElement("strong");energy.textContent=Math.round(m.energy_kcal)+" kcal";
+    const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
     const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
-    left.append(title,meta);right.append(energy,del);row.append(left,right);list.append(row);
+    left.append(title,meta);right.append(energy,edit,del);row.append(left,right);list.append(row);
   });totals();
 }
 async function loadMeals(){
@@ -156,6 +158,44 @@ $("searchFoodBtn").addEventListener("click",searchFood);
 $("foodSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchFood();}});
 $("foodName").addEventListener("input",()=>{selectedProduct=null;});
 
+function resetMealEditor(){
+  editingMealId=null;
+  $("mealForm").reset();
+  $("mealFormTitle").textContent="Přidat jídlo";
+  $("mealFormEyebrow").textContent="NOVÝ ZÁZNAM";
+  const saveButton=$("mealForm").querySelector('button[type="submit"]');
+  saveButton.textContent="Uložit jídlo";
+  saveButton.classList.remove("is-saving","is-saved","is-error");
+  $("cancelEditBtn").hidden=true;
+  $("foodResults").hidden=true;
+  selectedProduct=null;
+  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");
+  $("basisUnitEnergy").textContent="g";
+}
+function editMeal(meal){
+  editingMealId=meal.id;
+  $("mealFormTitle").textContent="Upravit jídlo";
+  $("mealFormEyebrow").textContent="ÚPRAVA ZÁZNAMU";
+  $("foodName").value=meal.food_name||"";
+  $("mealType").value=meal.meal_type||"Jiné";
+  $("quantity").value=meal.grams??"";
+  $("quantityUnit").value=meal.quantity_unit||"g";
+  const amount=Number(meal.grams)||0;
+  const factor=amount>0?100/amount:0;
+  $("kcal").value=((Number(meal.energy_kcal)||0)*factor).toFixed(1);
+  $("protein").value=((Number(meal.protein_g)||0)*factor).toFixed(1);
+  $("carbs").value=((Number(meal.carbs_g)||0)*factor).toFixed(1);
+  $("fat").value=((Number(meal.fat_g)||0)*factor).toFixed(1);
+  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent=$("quantityUnit").value);
+  $("basisUnitEnergy").textContent=$("quantityUnit").value;
+  const saveButton=$("mealForm").querySelector('button[type="submit"]');
+  saveButton.textContent="Uložit změny";
+  saveButton.classList.remove("is-saving","is-saved","is-error");
+  $("cancelEditBtn").hidden=false;
+  $("searchStatus").textContent="Uprav údaje a ulož změny. Výživové hodnoty jsou zachovány podle původního záznamu.";
+  $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("cancelEditBtn").addEventListener("click",resetMealEditor);
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const status=$("searchStatus");
@@ -195,7 +235,10 @@ $("mealForm").addEventListener("submit",async e=>{
   setSaveState("is-saving","Ukládám…");
   status.textContent="Ukládám jídlo do deníku…";
   try{
-    const {error}=await client.from("meal_entries").insert(payload);
+    const result=editingMealId
+      ?await client.from("meal_entries").update(payload).eq("id",editingMealId).eq("user_id",currentUser.id)
+      :await client.from("meal_entries").insert(payload);
+    const {error}=result;
     if(error){
       status.textContent=error.message&&error.message.includes("quantity_unit")
         ?"Databáze ještě nemá připravenou jednotku g/ml. Je potřeba dokončit aktualizaci databáze."
@@ -203,13 +246,12 @@ $("mealForm").addEventListener("submit",async e=>{
       setSaveState("is-error","Neuloženo – zkusit znovu");
       return;
     }
-    $("mealForm").reset();
-    selectedProduct=null;
-    $("foodResults").hidden=true;
-    document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");
-    $("basisUnitEnergy").textContent="g";
-    status.textContent="Jídlo bylo úspěšně uloženo do denního záznamu.";
-    setSaveState("is-saved","Uloženo ✓");
+    const wasEditing=!!editingMealId;
+    resetMealEditor();
+    status.textContent=wasEditing
+      ?"Změny jídla byly úspěšně uloženy."
+      :"Jídlo bylo úspěšně uloženo do denního záznamu.";
+    setSaveState("is-saved",wasEditing?"Změny uloženy ✓":"Uloženo ✓");
     await loadMeals();
   }catch(error){
     status.textContent="Při ukládání nastala chyba: "+(error?.message||"zkus to prosím znovu.");
@@ -221,7 +263,8 @@ $("mealForm").addEventListener("submit",async e=>{
 $("mealForm").addEventListener("input",()=>{
   const saveButton=$("mealForm").querySelector('button[type="submit"]');
   saveButton.classList.remove("is-saving","is-saved","is-error");
-  saveButton.textContent="Uložit jídlo";
+  if(editingMealId)saveButton.textContent="Uložit změny";
+  else saveButton.textContent="Uložit jídlo";
 });
 async function deleteMeal(id){
   if(!client||!currentUser)return;

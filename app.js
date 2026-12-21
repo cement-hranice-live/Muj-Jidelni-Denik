@@ -160,8 +160,14 @@ $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const status=$("searchStatus");
   const saveButton=$("mealForm").querySelector('button[type="submit"]');
+  const setSaveState=(state,label)=>{
+    saveButton.classList.remove("is-saving","is-saved","is-error");
+    if(state)saveButton.classList.add(state);
+    saveButton.textContent=label;
+  };
   if(!client||!currentUser){
     status.textContent="Nejsi přihlášená. Přihlas se prosím znovu.";
+    setSaveState("is-error","Chyba při ukládání");
     return;
   }
   const foodName=$("foodName").value.trim();
@@ -169,6 +175,7 @@ $("mealForm").addEventListener("submit",async e=>{
   const unit=$("quantityUnit").value;
   if(!foodName||!Number.isFinite(amount)||amount<=0){
     status.textContent="Vyber potravinu a zadej její množství.";
+    setSaveState("is-error","Zkontroluj údaje");
     return;
   }
   const factor=amount/100;
@@ -185,7 +192,7 @@ $("mealForm").addEventListener("submit",async e=>{
     fat_g:number("fat")*factor
   };
   saveButton.disabled=true;
-  saveButton.textContent="Ukládám…";
+  setSaveState("is-saving","Ukládám…");
   status.textContent="Ukládám jídlo do deníku…";
   try{
     const {error}=await client.from("meal_entries").insert(payload);
@@ -193,6 +200,7 @@ $("mealForm").addEventListener("submit",async e=>{
       status.textContent=error.message&&error.message.includes("quantity_unit")
         ?"Databáze ještě nemá připravenou jednotku g/ml. Je potřeba dokončit aktualizaci databáze."
         :"Jídlo se nepodařilo uložit: "+error.message;
+      setSaveState("is-error","Neuloženo – zkusit znovu");
       return;
     }
     $("mealForm").reset();
@@ -201,13 +209,19 @@ $("mealForm").addEventListener("submit",async e=>{
     document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");
     $("basisUnitEnergy").textContent="g";
     status.textContent="Jídlo bylo úspěšně uloženo do denního záznamu.";
+    setSaveState("is-saved","Uloženo ✓");
     await loadMeals();
   }catch(error){
     status.textContent="Při ukládání nastala chyba: "+(error?.message||"zkus to prosím znovu.");
+    setSaveState("is-error","Neuloženo – zkusit znovu");
   }finally{
     saveButton.disabled=false;
-    saveButton.textContent="Uložit jídlo";
   }
+});
+$("mealForm").addEventListener("input",()=>{
+  const saveButton=$("mealForm").querySelector('button[type="submit"]');
+  saveButton.classList.remove("is-saving","is-saved","is-error");
+  saveButton.textContent="Uložit jídlo";
 });
 async function deleteMeal(id){
   if(!client||!currentUser)return;

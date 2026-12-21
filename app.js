@@ -102,16 +102,37 @@ function renderFoodResults(products){
 async function searchFood(){
   const term=$("foodSearch").value.trim();
   if(term.length<2){$("searchStatus").textContent="Zadej alespoň dva znaky.";return;}
-  $("searchFoodBtn").disabled=true;$("searchStatus").textContent="Vyhledávám potraviny…";$("foodResults").hidden=true;
+  $("searchFoodBtn").disabled=true;
+  $("searchStatus").textContent="Vyhledávám potraviny a nápoje…";
+  $("foodResults").hidden=true;
+  selectedProduct=null;
   try{
-    const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=12";
-    const response=await fetch(url,{headers:{"Accept":"application/json"}});
-    if(!response.ok)throw new Error("Databáze právě neodpovídá.");
-    const data=await response.json();
-    const products=(data.products||[]).filter(p=>p.product_name&&p.nutriments);
+    const params=new URLSearchParams({
+      search_terms:term,search_simple:"1",action:"process",json:"1",
+      page_size:"20",fields:"product_name,brands,quantity,nutriments,code"
+    });
+    let data=null;
+    let lastError=null;
+    for(const host of ["https://world.openfoodfacts.org","https://world.openfoodfacts.net"]){
+      try{
+        const response=await fetch(host+"/cgi/search.pl?"+params.toString(),{
+          method:"GET",mode:"cors",headers:{"Accept":"application/json"}
+        });
+        if(!response.ok)throw new Error("Databáze odpověděla chybou "+response.status+".");
+        data=await response.json();
+        if(data&&Array.isArray(data.products))break;
+        throw new Error("Databáze vrátila neplatnou odpověď.");
+      }catch(error){lastError=error;data=null;}
+    }
+    if(!data)throw lastError||new Error("Databáze není dostupná.");
+    const products=(data.products||[]).filter(p=>{
+      if(!p.product_name)return false;
+      const n=productNutrition(p,"g");
+      return Object.values(n).some(value=>value!==null);
+    });
     renderFoodResults(products);
   }catch(error){
-    $("searchStatus").textContent="Vyhledávání se nepodařilo. Zkontroluj připojení nebo hodnoty vyplň ručně podle obalu.";
+    $("searchStatus").textContent="Vyhledávání se teď nepodařilo. Zkus to prosím znovu za chvíli.";
   }finally{$("searchFoodBtn").disabled=false;}
 }
 $("searchFoodBtn").addEventListener("click",searchFood);

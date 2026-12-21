@@ -7,3 +7,6 @@ h2{font-size:21px;letter-spacing:-.4px;margin:0}.panel,.notice{background:var(--
 .primary.is-saving{background:#d97706;color:#fff}
 .primary.is-saved{background:#218653;color:#fff}
 .primary.is-error{background:#c0392b;color:#fff}
+
+.edit{background:#eaf1fa;color:#315d88;padding:7px 10px;font-size:12px;margin-left:8px}
+.meal-form>.actions.full{grid-column:1/-1}

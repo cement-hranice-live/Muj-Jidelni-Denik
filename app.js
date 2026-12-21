@@ -26,10 +26,13 @@ function renderMeals(){
     const title=document.createElement("strong");title.textContent=m.food_name;
     const unit=m.quantity_unit||"g";
     const meta=document.createElement("small");meta.textContent=m.meal_type+" · "+m.grams+" "+unit;
-    const energy=document.createElement("strong");energy.textContent=Math.round(m.energy_kcal)+" kcal";
+    const nutrition=document.createElement("small");
+    nutrition.className="meal-nutrition";
+    nutrition.textContent="Bílkoviny "+(Number(m.protein_g)||0).toFixed(1)+" g · Sacharidy "+(Number(m.carbs_g)||0).toFixed(1)+" g · Tuky "+(Number(m.fat_g)||0).toFixed(1)+" g";
+    const energy=document.createElement("strong");energy.textContent=Math.round(Number(m.energy_kcal)||0)+" kcal";
     const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
     const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
-    left.append(title,meta);right.append(energy,edit,del);row.append(left,right);list.append(row);
+    left.append(title,meta,nutrition);right.append(energy,edit,del);row.append(left,right);list.append(row);
   });totals();
 }
 async function loadMeals(){

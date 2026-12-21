@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14243a">
+  <meta name="description" content="Soukromý jídelní deník pro přehled jídel a živin.">
+  <title>Můj jídelní deník</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">J</div>
+      <div><p class="eyebrow">OSOBNÍ PŘEHLED</p><h1>Můj jídelní deník</h1></div>
+      <span class="lock">🔒 Soukromé</span>
+    </header>
+
+    <section id="setupNotice" class="notice">
+      <strong>Ještě dokončujeme připojení.</strong>
+      <p>Až bude nastavená databáze, půjde se přihlásit a ukládat záznamy bezpečně pod vlastním účtem.</p>
+    </section>
+
+    <section id="authPanel" class="panel">
+      <div class="section-heading"><div><p class="eyebrow">VÁŠ ÚČET</p><h2>Přihlášení</h2></div></div>
+      <form id="authForm" class="stack">
+        <label>E-mail<input id="email" type="email" autocomplete="email" required placeholder="vas@email.cz"></label>
+        <label>Heslo<input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Alespoň 8 znaků"></label>
+        <div class="actions"><button type="submit" class="primary" id="loginBtn">Přihlásit se</button><button type="button" class="secondary" id="signupBtn">Vytvořit účet</button></div>
+        <p id="authMessage" class="muted" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="diaryPanel" hidden>
+      <div class="welcome-row"><div><p class="eyebrow">DNEŠNÍ PŘEHLED</p><h2 id="welcomeTitle">Můj den</h2></div><button id="logoutBtn" class="secondary small">Odhlásit</button></div>
+      <div class="panel date-panel"><label>Datum<input type="date" id="entryDate"></label></div>
+      <section class="summary-grid">
+        <article class="summary-card"><span>Energie</span><strong id="totalEnergy">0</strong><small>kcal · orientační součet</small></article>
+        <article class="summary-card"><span>Bílkoviny</span><strong id="totalProtein">0 g</strong><small>součet za den</small></article>
+        <article class="summary-card"><span>Sacharidy</span><strong id="totalCarbs">0 g</strong><small>součet za den</small></article>
+        <article class="summary-card"><span>Tuky</span><strong id="totalFat">0 g</strong><small>součet za den</small></article>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">NOVÝ ZÁZNAM</p><h2>Přidat jídlo</h2></div></div>
+        <form id="mealForm" class="meal-form">
+          <label>Jídlo / potravina<input id="foodName" required maxlength="100" placeholder="Např. ovesná kaše"></label>
+          <label>Typ jídla<select id="mealType"><option value="Snídaně">Snídaně</option><option value="Dopolední svačina">Dopolední svačina</option><option value="Oběd">Oběd</option><option value="Odpolední svačina">Odpolední svačina</option><option value="Večeře">Večeře</option><option value="Jiné">Jiné</option></select></label>
+          <label>Množství (g)<input id="grams" type="number" min="1" max="5000" step="1" required placeholder="150"></label>
+          <div class="nutrient-fields">
+            <label>Energie / 100 g (kcal)<input id="kcal" type="number" min="0" max="1000" step="0.1" required placeholder="120"></label>
+            <label>Bílkoviny / 100 g<input id="protein" type="number" min="0" max="100" step="0.1" required placeholder="5"></label>
+            <label>Sacharidy / 100 g<input id="carbs" type="number" min="0" max="100" step="0.1" required placeholder="18"></label>
+            <label>Tuky / 100 g<input id="fat" type="number" min="0" max="100" step="0.1" required placeholder="3"></label>
+          </div>
+          <button type="submit" class="primary">Uložit jídlo</button>
+          <p class="muted">Výživové hodnoty jsou orientační. Později doplníme vyhledávání ve společné databázi potravin a vlastní recepty.</p>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">ZÁZNAMY</p><h2>Jídla během dne</h2></div></div>
+        <div id="mealList" class="meal-list"><p class="muted">Zatím tu nejsou žádné záznamy.</p></div>
+      </section>
+    </section>
+    <footer>Jednoduchý soukromý přehled jídel a živin. Bez veřejného sdílení deníku.</footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

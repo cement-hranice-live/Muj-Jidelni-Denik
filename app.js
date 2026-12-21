@@ -42,13 +42,11 @@ async function showSession(session){
 async function auth(mode){
   if(!client){message("Aplikace ještě není připojená k databázi. Dokončíme nastavení Supabase.",true);return;}
   const email=$("email").value.trim(),password=$("password").value;
-  const result=mode==="signup"?await client.auth.signUp({email,password}):await client.auth.signInWithPassword({email,password});
+  const result=await client.auth.signInWithPassword({email,password});
   if(result.error){message(result.error.message,true);return;}
-  if(mode==="signup"&&!result.data.session){message("Účet je vytvořený. Pokud je zapnuté potvrzení e-mailu, otevři potvrzovací zprávu.");return;}
   message("Přihlášení proběhlo.");await showSession(result.data.session);
 }
 $("authForm").addEventListener("submit",e=>{e.preventDefault();auth("login");});
-$("signupBtn").addEventListener("click",()=>auth("signup"));
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
 $("entryDate").addEventListener("change",loadMeals);
 $("mealForm").addEventListener("submit",async e=>{

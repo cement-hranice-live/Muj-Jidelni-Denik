@@ -1,4 +1,3 @@
-/* Configure these two values after creating the Supabase project. Never put a service_role key here. */
 const SUPABASE_URL = "https://rbuegwfeqpprzkyxiwrg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_FSqQ7VHs3BdNYyHJkzm8iQ_wWEx2Fe_";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("DOPLNIT") && !SUPABASE_ANON_KEY.includes("DOPLNIT");
@@ -8,6 +7,7 @@ const $ = (id) => document.getElementById(id);
 const authPanel = $("authPanel"), diaryPanel = $("diaryPanel"), setupNotice = $("setupNotice");
 let currentUser = null;
 let meals = [];
+let selectedProduct = null;
 
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}
 function dateValue(){return $("entryDate").value || new Date().toISOString().slice(0,10);}
@@ -23,7 +23,8 @@ function renderMeals(){
     const row=document.createElement("div");row.className="meal-item";
     const left=document.createElement("div"),right=document.createElement("div");right.className="right";
     const title=document.createElement("strong");title.textContent=m.food_name;
-    const meta=document.createElement("small");meta.textContent=m.meal_type+" · "+m.grams+" g";
+    const unit=m.quantity_unit||"g";
+    const meta=document.createElement("small");meta.textContent=m.meal_type+" · "+m.grams+" "+unit;
     const energy=document.createElement("strong");energy.textContent=Math.round(m.energy_kcal)+" kcal";
     const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
     left.append(title,meta);right.append(energy,del);row.append(left,right);list.append(row);
@@ -39,23 +40,97 @@ async function showSession(session){
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
   if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);await loadMeals();}
 }
-async function auth(mode){
-  if(!client){message("Aplikace ještě není připojená k databázi. Dokončíme nastavení Supabase.",true);return;}
+async function auth(){
+  if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}
   const email=$("email").value.trim(),password=$("password").value;
   const result=await client.auth.signInWithPassword({email,password});
   if(result.error){message(result.error.message,true);return;}
   message("Přihlášení proběhlo.");await showSession(result.data.session);
 }
-$("authForm").addEventListener("submit",e=>{e.preventDefault();auth("login");});
+$("authForm").addEventListener("submit",e=>{e.preventDefault();auth();});
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
 $("entryDate").addEventListener("change",loadMeals);
+
+function nutrientValue(n, keys){
+  for(const key of keys){const value=Number(n?.[key]);if(Number.isFinite(value)&&value>=0)return value;}
+  return null;
+}
+function productNutrition(product, unit){
+  const n=product.nutriments||{};
+  const suffix=unit==="ml"?"_100ml":"_100g";
+  const kcal=nutrientValue(n,["energy-kcal"+suffix,"energy-kcal_value"+suffix]);
+  const kj=nutrientValue(n,["energy"+suffix,"energy_value"+suffix]);
+  return {
+    kcal:kcal!==null?kcal:(kj!==null?kj/4.184:null),
+    protein:nutrientValue(n,["proteins"+suffix]),
+    carbs:nutrientValue(n,["carbohydrates"+suffix]),
+    fat:nutrientValue(n,["fat"+suffix])
+  };
+}
+function applySelectedProduct(){
+  if(!selectedProduct)return;
+  const unit=$("quantityUnit").value, values=productNutrition(selectedProduct,unit);
+  $("foodName").value=[selectedProduct.product_name,selectedProduct.brands].filter(Boolean).join(" – ").slice(0,100);
+  $("kcal").value=values.kcal===null?"":Number(values.kcal.toFixed(1));
+  $("protein").value=values.protein===null?"":Number(values.protein.toFixed(1));
+  $("carbs").value=values.carbs===null?"":Number(values.carbs.toFixed(1));
+  $("fat").value=values.fat===null?"":Number(values.fat.toFixed(1));
+  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent=unit);
+  $("basisUnitEnergy").textContent=unit;
+  const missing=Object.entries(values).filter(([,v])=>v===null).map(([k])=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[k]));
+  $("searchStatus").textContent=missing.length
+    ?"Výrobek vybrán. Databáze nemá pro tento výrobek a jednotku údaje: "+missing.join(", ")+". Doplň je prosím podle obalu."
+    :"Výrobek vybrán. Hodnoty jsou převzaty z databáze pro 100 "+unit+". Zkontroluj je podle obalu.";
+}
+$("quantityUnit").addEventListener("change",applySelectedProduct);
+
+function renderFoodResults(products){
+  const box=$("foodResults");box.innerHTML="";
+  if(!products.length){box.hidden=true;$("searchStatus").textContent="Nic vhodného jsme nenašli. Zkus přesnější název nebo údaje vyplň ručně.";return;}
+  products.slice(0,8).forEach(product=>{
+    const btn=document.createElement("button");btn.type="button";btn.className="food-result";
+    const name=document.createElement("strong");name.textContent=product.product_name||"Neznámý výrobek";
+    const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity].filter(Boolean).join(" · ")||"Bez značky";
+    btn.append(name,brand);
+    btn.addEventListener("click",()=>{
+      selectedProduct=product;applySelectedProduct();box.hidden=true;
+    });
+    box.append(btn);
+  });
+  box.hidden=false;$("searchStatus").textContent="Vyber správný výrobek ze seznamu. Údaje zkontroluj podle obalu.";
+}
+async function searchFood(){
+  const term=$("foodSearch").value.trim();
+  if(term.length<2){$("searchStatus").textContent="Zadej alespoň dva znaky.";return;}
+  $("searchFoodBtn").disabled=true;$("searchStatus").textContent="Vyhledávám potraviny…";$("foodResults").hidden=true;
+  try{
+    const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=12";
+    const response=await fetch(url,{headers:{"Accept":"application/json"}});
+    if(!response.ok)throw new Error("Databáze právě neodpovídá.");
+    const data=await response.json();
+    const products=(data.products||[]).filter(p=>p.product_name&&p.nutriments);
+    renderFoodResults(products);
+  }catch(error){
+    $("searchStatus").textContent="Vyhledávání se nepodařilo. Zkontroluj připojení nebo hodnoty vyplň ručně podle obalu.";
+  }finally{$("searchFoodBtn").disabled=false;}
+}
+$("searchFoodBtn").addEventListener("click",searchFood);
+$("foodSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchFood();}});
+$("foodName").addEventListener("input",()=>{selectedProduct=null;});
+
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!client||!currentUser)return;
-  const factor=number("grams")/100;
-  const payload={user_id:currentUser.id,entry_date:dateValue(),food_name:$("foodName").value.trim(),meal_type:$("mealType").value,grams:number("grams"),energy_kcal:number("kcal")*factor,protein_g:number("protein")*factor,carbs_g:number("carbs")*factor,fat_g:number("fat")*factor};
+  const amount=number("quantity"),unit=$("quantityUnit").value,factor=amount/100;
+  const payload={user_id:currentUser.id,entry_date:dateValue(),food_name:$("foodName").value.trim(),meal_type:$("mealType").value,grams:amount,quantity_unit:unit,energy_kcal:number("kcal")*factor,protein_g:number("protein")*factor,carbs_g:number("carbs")*factor,fat_g:number("fat")*factor};
   const {error}=await client.from("meal_entries").insert(payload);
-  if(error){message("Uložení se nepodařilo: "+error.message,true);return;}
-  $("mealForm").reset();await loadMeals();
+  if(error){
+    if(error.message&&error.message.includes("quantity_unit"))message("Ještě je potřeba jednorázově aktualizovat databázi. Pošli mi tuto zprávu a navedu tě.",true);
+    else message("Uložení se nepodařilo: "+error.message,true);
+    return;
+  }
+  $("mealForm").reset();selectedProduct=null;$("foodResults").hidden=true;$("searchStatus").textContent="Vyhledávání používá databázi Open Food Facts. Údaje z obalů se mohou lišit.";
+  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");$("basisUnitEnergy").textContent="g";
+  await loadMeals();
 });
 async function deleteMeal(id){
   if(!client||!currentUser)return;
@@ -65,11 +140,7 @@ async function deleteMeal(id){
 }
 if(configured){
   client.auth.getSession().then(({data})=>showSession(data.session));
-  client.auth.onAuthStateChange((_event,session)=>{
-    // Run database reads after the auth callback releases its internal lock.
-    queueMicrotask(()=>{ void showSession(session); });
-  });
+  client.auth.onAuthStateChange((_event,session)=>{queueMicrotask(()=>{void showSession(session);});});
 }else{
-  setupNotice.hidden=false;
-  message("Nejprve je potřeba dokončit bezpečné připojení databáze.");
+  setupNotice.hidden=false;message("Nejprve je potřeba dokončit bezpečné připojení databáze.");
 }

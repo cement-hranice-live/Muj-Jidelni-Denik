@@ -54,19 +54,24 @@ $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();aw
 $("entryDate").addEventListener("change",loadMeals);
 
 function nutrientValue(n, keys){
-  for(const key of keys){const value=Number(n?.[key]);if(Number.isFinite(value)&&value>=0)return value;}
+  for(const key of keys){
+    const raw=n?.[key];
+    if(raw===null||raw===undefined||raw==="")continue;
+    const value=Number(raw);
+    if(Number.isFinite(value)&&value>=0)return value;
+  }
   return null;
 }
 function productNutrition(product, unit){
-  const n=product.nutriments||{};
+  const n=product?.nutriments||{};
   const suffix=unit==="ml"?"_100ml":"_100g";
-  const kcal=nutrientValue(n,["energy-kcal"+suffix,"energy-kcal_value"+suffix]);
+  const kcal=nutrientValue(n,["energy-kcal"+suffix,"energy-kcal_value"+suffix,"energy-kcal_100"+unit]);
   const kj=nutrientValue(n,["energy"+suffix,"energy_value"+suffix]);
   return {
     kcal:kcal!==null?kcal:(kj!==null?kj/4.184:null),
-    protein:nutrientValue(n,["proteins"+suffix]),
-    carbs:nutrientValue(n,["carbohydrates"+suffix]),
-    fat:nutrientValue(n,["fat"+suffix])
+    protein:nutrientValue(n,["proteins"+suffix,"proteins_value"+suffix]),
+    carbs:nutrientValue(n,["carbohydrates"+suffix,"carbohydrates_value"+suffix]),
+    fat:nutrientValue(n,["fat"+suffix,"fat_value"+suffix])
   };
 }
 function applySelectedProduct(){
@@ -80,11 +85,18 @@ function applySelectedProduct(){
   document.querySelectorAll(".basisUnit").forEach(el=>el.textContent=unit);
   $("basisUnitEnergy").textContent=unit;
   const missing=Object.entries(values).filter(([,v])=>v===null).map(([k])=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[k]));
+  $("nutrientFields").hidden=!missing.length;
+  $("manualNutritionBtn").hidden=!missing.length;
   $("searchStatus").textContent=missing.length
-    ?"Výrobek vybrán. Databáze nemá pro tento výrobek a jednotku údaje: "+missing.join(", ")+". Doplň je prosím podle obalu."
-    :"Výrobek vybrán. Hodnoty jsou převzaty z databáze pro 100 "+unit+". Zkontroluj je podle obalu.";
+    ?"U části údajů databáze chybí hodnoty na 100 "+unit+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
+    :"Výrobek vybrán. Všechny hodnoty jsou převzaty z databáze pro 100 "+unit+". Zkontroluj je podle obalu.";
 }
 $("quantityUnit").addEventListener("change",applySelectedProduct);
+$("manualNutritionBtn").addEventListener("click",()=>{
+  $("nutrientFields").hidden=false;
+  $("manualNutritionBtn").hidden=true;
+  $("searchStatus").textContent="Doplň výživové hodnoty na 100 g/ml podle obalu. Hodnotu 0 zadej výslovně, pokud živina není obsažena.";
+});
 
 function renderFoodResults(products){
   const box=$("foodResults");box.innerHTML="";
@@ -168,6 +180,8 @@ function resetMealEditor(){
   saveButton.classList.remove("is-saving","is-saved","is-error");
   $("cancelEditBtn").hidden=true;
   $("foodResults").hidden=true;
+  $("nutrientFields").hidden=true;
+  $("manualNutritionBtn").hidden=false;
   selectedProduct=null;
   document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");
   $("basisUnitEnergy").textContent="g";
@@ -192,6 +206,8 @@ function editMeal(meal){
   saveButton.textContent="Uložit změny";
   saveButton.classList.remove("is-saving","is-saved","is-error");
   $("cancelEditBtn").hidden=false;
+  $("nutrientFields").hidden=true;
+  $("manualNutritionBtn").hidden=false;
   $("searchStatus").textContent="Uprav údaje a ulož změny. Výživové hodnoty jsou zachovány podle původního záznamu.";
   $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -216,6 +232,15 @@ $("mealForm").addEventListener("submit",async e=>{
   if(!foodName||!Number.isFinite(amount)||amount<=0){
     status.textContent="Vyber potravinu a zadej její množství.";
     setSaveState("is-error","Zkontroluj údaje");
+    return;
+  }
+  const nutrientIds=["kcal","protein","carbs","fat"];
+  const missingNutrients=nutrientIds.filter(id=>$(id).value.trim()===""||!Number.isFinite(Number($(id).value))||Number($(id).value)<0);
+  if(missingNutrients.length){
+    $("nutrientFields").hidden=false;
+    $("manualNutritionBtn").hidden=true;
+    status.textContent="Nelze uložit: chybí "+missingNutrients.map(id=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[id])).join(", ")+". Doplň hodnoty na 100 "+unit+" podle obalu; pokud je hodnota nulová, zadej 0.";
+    setSaveState("is-error","Doplň hodnoty");
     return;
   }
   const factor=amount/100;

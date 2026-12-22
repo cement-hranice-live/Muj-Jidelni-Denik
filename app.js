@@ -130,7 +130,7 @@ function applySelectedProduct(){
     ?"U části údajů databáze chybí hodnoty na "+(unit==="ks"?"1 kus": "100 "+unit)+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
     :values.approximate
       ?"Databáze nemá některé hodnoty na 100 ml, proto byly převzaty z údajů na 100 g jako orientační odhad. U mléka je výsledek přibližný; zkontroluj ho podle obalu."
-      :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle zadané hmotnosti.":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
+       :selectedProduct._odhad\n      ?"Pozor: nutriční hodnoty této položky jsou odhad, nikoli údaje z obalu. Ověř je nebo je uprav ručně."\n      :selectedProduct._generic\n        ?"Obecná potravina z databáze USDA přes CalorTracker. Nejde o konkrétní značkový výrobek; ověř, zda odpovídá zadané potravině."\n        :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle zadané hmotnosti.":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
 }
 $("quantityUnit").addEventListener("change",()=>{setNutritionBasis($("quantityUnit").value);applySelectedProduct();});
 $("pieceWeight").addEventListener("input",applySelectedProduct);
@@ -146,7 +146,7 @@ function renderFoodResults(products){
   products.slice(0,8).forEach(product=>{
     const btn=document.createElement("button");btn.type="button";btn.className="food-result";
     const name=document.createElement("strong");name.textContent=product.product_name||"Neznámý výrobek";
-    const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity].filter(Boolean).join(" · ")||"Bez značky";
+    const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity,product.source_label,product._odhad?"ORIENTAČNÍ ODHAD":""].filter(Boolean).join(" · ")||"Bez značky";
     btn.append(name,brand);
     btn.addEventListener("click",()=>{
       selectedProduct=product;applySelectedProduct();box.hidden=true;
@@ -155,92 +155,107 @@ function renderFoodResults(products){
   });
   box.hidden=false;$("searchStatus").textContent="Vyber správný výrobek ze seznamu. Údaje zkontroluj podle obalu.";
 }
+let kcaloriFoodsPromise=null;
+async function searchKcalori(term){
+  if(!kcaloriFoodsPromise){
+    kcaloriFoodsPromise=fetch("https://data.kcalori.cz/foods-ext.json",{headers:{"Accept":"application/json"}})
+      .then(r=>{if(!r.ok)throw new Error("kCalori HTTP "+r.status);return r.json();})
+      .then(data=>Array.isArray(data)?data:[])
+      .catch(error=>{kcaloriFoodsPromise=null;throw error;});
+  }
+  const foods=await kcaloriFoodsPromise;
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const tokens=norm(term).split(/\\s+/).filter(Boolean);
+  return foods.map(f=>{
+    const names=[f.name,f.brand,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean).map(norm);
+    const score=names.reduce((best,name)=>{
+      const words=name.split(/[^a-z0-9]+/).filter(Boolean);
+      return Math.max(best,tokens.every(t=>words.some(w=>w===t||w.startsWith(t)))?tokens.length*10+(name===norm(term)?10:0):0);
+    },0);
+    if(!score||![f.kcal,f.protein,f.carbs,f.fat].some(v=>Number.isFinite(Number(v))))return null;
+    const suffix=f.liquid?"100ml":"100g";
+    return {
+      product_name:f.name,brands:f.brand||"",quantity:"",source_label:"kCalori",
+      _odhad:!!f._odhad, _searchScore:score,
+      nutriments:{
+        ["energy-kcal_"+suffix]:Number(f.kcal),
+        ["proteins_"+suffix]:Number(f.protein),
+        ["carbohydrates_"+suffix]:Number(f.carbs),
+        ["fat_"+suffix]:Number(f.fat)
+      },
+      _liquid:!!f.liquid
+    };
+  }).filter(Boolean).sort((a,b)=>b._searchScore-a._searchScore).slice(0,12);
+}
+async function searchCalorTracker(term){
+  const url="https://calortracker.com/api/v1/foods?q="+encodeURIComponent(term)+"&limit=8";
+  const response=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("CalorTracker HTTP "+response.status);
+  const json=await response.json();
+  return (json.data||[]).map(f=>({
+    product_name:f.name,brands:"",quantity:"",source_label:"CalorTracker · USDA",
+    _generic:true,_url:f.url,_attribution:json.attribution?.text||"Data: USDA FoodData Central via CalorTracker",
+    nutriments:{
+      "energy-kcal_100g":f.per100g?.energyKcal,
+      "proteins_100g":f.per100g?.proteinG,
+      "carbohydrates_100g":f.per100g?.carbsG,
+      "fat_100g":f.per100g?.fatG
+    }
+  }));
+}
+async function searchOpenFoodFacts(term){
+  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,nutriments,code,languages_tags,countries_tags";
+  const params=new URLSearchParams({search_terms:term,search_simple:"1",action:"process",json:"1",page_size:"100",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"});
+  let data=null,lastError=null;
+  for(const host of ["https://world.openfoodfacts.org"]){
+    try{
+      const response=await fetch(host+"/cgi/search.pl?"+params.toString(),{method:"GET",mode:"cors",headers:{"Accept":"application/json"}});
+      if(!response.ok)throw new Error("Open Food Facts HTTP "+response.status);
+      data=await response.json();
+      if(data&&Array.isArray(data.products))break;
+      throw new Error("Neplatná odpověď Open Food Facts.");
+    }catch(error){lastError=error;}
+  }
+  if(!data)throw lastError||new Error("Open Food Facts není dostupný.");
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const tokens=norm(term).split(/\\s+/).filter(Boolean);
+  return (data.products||[]).map(p=>{
+    const raw=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
+    const names=raw.map(norm);
+    const match=names.some(name=>tokens.every(t=>name.split(/[^a-z0-9]+/).includes(t)));
+    return {...p,product_name:p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"",source_label:"Open Food Facts",_nameMatch:match,_csName:!!(p.product_name_cs||p.generic_name_cs),_czCountry:(p.countries_tags||[]).some(t=>t==="en:czech-republic"||t==="cs:cesko")};
+  }).filter(p=>p._nameMatch&&p.product_name&&Object.values(productNutrition(p,"g")).some(v=>v!==null&&v!==false))
+    .sort((a,b)=>((b._csName?3:0)+(b._czCountry?2:0))-((a._csName?3:0)+(a._czCountry?2:0))).slice(0,12);
+}
 async function searchFood(){
   const term=$("foodSearch").value.trim();
   if(term.length<2){$("searchStatus").textContent="Zadej alespoň dva znaky.";return;}
   $("searchFoodBtn").disabled=true;
-  $("searchStatus").textContent="Hledám potraviny podle jejich skutečného názvu…";
-  $("foodResults").hidden=true;
-  selectedProduct=null;
-  try{
-    const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,nutriments,code,languages_tags,countries_tags";
-    const params=new URLSearchParams({
-      search_terms:term,search_simple:"1",action:"process",json:"1",
-      page_size:"100",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"
-    });
-    let data=null,lastError=null;
-    for(const host of ["https://world.openfoodfacts.org","https://world.openfoodfacts.net"]){
-      try{
-        const response=await fetch(host+"/cgi/search.pl?"+params.toString(),{
-          method:"GET",mode:"cors",headers:{"Accept":"application/json"}
-        });
-        if(!response.ok)throw new Error("Databáze odpověděla chybou "+response.status+".");
-        data=await response.json();
-        if(data&&Array.isArray(data.products))break;
-        throw new Error("Databáze vrátila neplatnou odpověď.");
-      }catch(error){lastError=error;data=null;}
-    }
-    if(!data)throw lastError||new Error("Databáze není dostupná.");
-    // Open Food Facts can reject multiword Czech queries; retry broadly and filter locally.
-    if((data.products||[]).length===0 && term.trim().split(/\s+/).length>1){
-      const broadParams=new URLSearchParams(params);
-      broadParams.set("search_terms",term.trim().split(/\s+/).slice(-1)[0]);
-      for(const host of ["https://world.openfoodfacts.org","https://world.openfoodfacts.net"]){
-        try{
-          const response=await fetch(host+"/cgi/search.pl?"+broadParams.toString(),{method:"GET",mode:"cors",headers:{"Accept":"application/json"}});
-          if(!response.ok)continue;
-          const broader=await response.json();
-          if(broader&&Array.isArray(broader.products)&&broader.products.length){data=broader;break;}
-        }catch(error){}
-      }
-    }
-    const normalizeText=value=>(value||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
-    const cleanFoodName=value=>normalizeText(value)
-      .replace(/^rohlik\.cz\s*/i,"")
-      .replace(/^rohlik\s*[-–:]\s*/i,"")
-      .replace(/\s+/g," ");
-    const searchTokens=normalizeText(term).split(/\s+/).filter(Boolean);
-    const normalized=(data.products||[]).map(p=>{
-      const rawNames=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
-      const names=rawNames.map(cleanFoodName);
-      const nameMatches=names.some(name=>{
-        const words=name.split(/[^a-z0-9]+/).filter(Boolean);
-        if(!searchTokens.every(token=>words.includes(token)))return false;
-        // "Šunka na rohlík" is not a bread product; "Rohlík.cz" is a shop prefix, not food.
-        if(searchTokens.includes("rohlik") && /\bna\s+rohlik\b/.test(name))return false;
-        return true;
-      });
-      const displayName=p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"";
-      return {
-        ...p,
-        product_name:cleanFoodName(displayName),
-        _nameMatch:nameMatches,
-        _csName:!!(p.product_name_cs||p.generic_name_cs),
-        _csLanguage:(p.languages_tags||[]).some(tag=>tag==="en:cs"||tag==="cs"),
-        _czCountry:(p.countries_tags||[]).some(tag=>tag==="en:czech-republic"||tag==="cs:cesko")
-      };
-    });
-    // Značka ani název prodejce se nikdy nepovažují za název potraviny.
-    const candidates=normalized.filter(p=>p._nameMatch);
-    const unique=new Map();
-    candidates.forEach(p=>{
-      if(!p.product_name)return;
-      const n=productNutrition(p,"g");
-      if(!Object.values(n).some(value=>value!==null))return;
-      const key=p.code||[p.product_name,p.brands,p.quantity].join("|");
-      const previous=unique.get(key);
-      const score=(p._csName?5:0)+(p._czCountry?4:0)+(p._csLanguage?3:0);
-      const previousScore=previous?(previous._csName?5:0)+(previous._czCountry?4:0)+(previous._csLanguage?3:0):-1;
-      if(!previous||score>previousScore)unique.set(key,p);
-    });
-    const products=[...unique.values()].sort((a,b)=>{
-      const score=p=>(p._csName?5:0)+(p._czCountry?4:0)+(p._csLanguage?3:0);
-      return score(b)-score(a);
-    });
-    renderFoodResults(products);
-  }catch(error){
-    $("searchStatus").textContent="Vyhledávání se teď nepodařilo. Zkus to prosím znovu za chvíli.";
-  }finally{$("searchFoodBtn").disabled=false;}
+  $("searchStatus").textContent="Hledám ve více bezplatných databázích bez registrace…";
+  $("foodResults").hidden=true;selectedProduct=null;
+  const results=await Promise.allSettled([searchOpenFoodFacts(term),searchKcalori(term),searchCalorTracker(term)]);
+  const products=[];
+  const errors=[];
+  results.forEach((result,index)=>{
+    if(result.status==="fulfilled")products.push(...result.value);
+    else errors.push(["Open Food Facts","kCalori","CalorTracker"][index]);
+  });
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const unique=new Map();
+  products.forEach(p=>{
+    const key=[norm(p.product_name),norm(p.brands),p.source_label].join("|");
+    if(!unique.has(key))unique.set(key,p);
+  });
+  const found=[...unique.values()].sort((a,b)=>{
+    const score=p=>(p.source_label==="Open Food Facts"?8:0)+(p.source_label==="kCalori"?6:0)+(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0)+(p._generic?-2:0);
+    return score(b)-score(a);
+  });
+  renderFoodResults(found);
+  if(found.length){
+    $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+"U značkových výrobků ověř údaje podle obalu.";
+  }else{
+    $("searchStatus").textContent="Nic vhodného jsme nenašli. "+(errors.length?"Nedostupné zdroje: "+errors.join(", ")+". ":"")+"Zkus jiný název nebo údaje vyplň ručně.";
+  }
 }
 $("searchFoodBtn").addEventListener("click",searchFood);
 $("foodSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchFood();}});

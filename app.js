@@ -164,7 +164,7 @@ async function searchKcalori(term){
       .catch(error=>{kcaloriFoodsPromise=null;throw error;});
   }
   const foods=await kcaloriFoodsPromise;
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const tokens=norm(term).split(/\\s+/).filter(Boolean);
   return foods.map(f=>{
     const names=[f.name,f.brand,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean).map(norm);
@@ -217,7 +217,7 @@ async function searchOpenFoodFacts(term){
     }catch(error){lastError=error;}
   }
   if(!data)throw lastError||new Error("Open Food Facts není dostupný.");
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const tokens=norm(term).split(/\\s+/).filter(Boolean);
   return (data.products||[]).map(p=>{
     const raw=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
@@ -240,7 +240,7 @@ async function searchFood(){
     if(result.status==="fulfilled")products.push(...result.value);
     else errors.push(["Open Food Facts","kCalori","CalorTracker"][index]);
   });
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const unique=new Map();
   products.forEach(p=>{
     const key=[norm(p.product_name),norm(p.brands),p.source_label].join("|");

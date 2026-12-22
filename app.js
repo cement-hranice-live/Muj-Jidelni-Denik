@@ -273,6 +273,23 @@ async function searchFood(){
     else errors.push(["Open Food Facts","kCalori","CalorTracker"][index]);
   });
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  // U rohliku nebereme výrobky, které rohlík pouze zmiňují (např. šunka na rohlík).
+  const queryNorm=norm(term);
+  if(queryNorm.includes("rohlik")){
+    const isRelevantRoll=p=>{
+      const name=norm([p.product_name,p.generic_name,p.generic_name_cs].filter(Boolean).join(" "));
+      if(!name.includes("rohlik")||/\\bna rohlik\\b/.test(name))return false;
+      const required=queryNorm.split(/\\s+/).filter(t=>t!=="rohlik");
+      return required.every(t=>name.split(/[^a-z0-9]+/).some(w=>w.startsWith(t)));
+    };
+    let relevant=products.filter(isRelevantRoll);
+    // U složeného dotazu zkusíme širší hledání a následně ověříme všechna zadaná slova.
+    if(!relevant.length&&queryNorm!=="rohlik"){
+      try{products.push(...(await searchOpenFoodFacts("rohlík")));}catch(error){}
+      relevant=products.filter(isRelevantRoll);
+    }
+    products.splice(0,products.length,...relevant);
+  }
   const unique=new Map();
   products.forEach(p=>{
     const key=[norm(p.product_name),norm(p.brands),p.source_label].join("|");

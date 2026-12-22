@@ -109,6 +109,9 @@ function applySelectedProduct(){
   if(!selectedProduct)return;
   const unit=$("quantityUnit").value;
   setNutritionBasis(unit);
+  if(unit==="ks"&&selectedProduct._pieceWeight>0&&!number("pieceWeight")){
+    $("pieceWeight").value=selectedProduct._pieceWeight;
+  }
   let values=productNutrition(selectedProduct,unit==="ks"?"g":unit);
   if(unit==="ks"){
     const weight=number("pieceWeight");
@@ -134,7 +137,7 @@ function applySelectedProduct(){
         ?"Pozor: nutriční hodnoty této položky jsou odhad, nikoli údaje z obalu. Ověř je nebo je uprav ručně."
         :selectedProduct._generic
           ?"Obecná potravina z databáze USDA přes CalorTracker. Nejde o konkrétní značkový výrobek; ověř, zda odpovídá zadané potravině."
-          :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle zadané hmotnosti.":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
+          :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle "+(selectedProduct._pieceSource||"zadané hmotnosti")+".":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
 }
 $("quantityUnit").addEventListener("change",()=>{setNutritionBasis($("quantityUnit").value);applySelectedProduct();});
 $("pieceWeight").addEventListener("input",applySelectedProduct);
@@ -144,6 +147,13 @@ $("manualNutritionBtn").addEventListener("click",()=>{
   $("searchStatus").textContent="Doplň výživové hodnoty na "+($("quantityUnit").value==="ks"?"1 kus":"100 g/ml")+" podle obalu. Hodnotu 0 zadej výslovně, pokud živina není obsažena.";
 });
 
+function pieceWeightFromServing(servingSize,servingQuantity){
+  const grams=Number.parseFloat(String(servingQuantity||"").replace(",","."));
+  const label=String(servingSize||"");
+  if(!(grams>0)||grams>2000)return null;
+  if(!/(^|\\b)1\\s*(piece|pc|pcs|kus|ks|slice|roll|rohl[ií]k|egg|banana|apple|portion|serving)(\\b|$)/i.test(label))return null;
+  return grams;
+}
 function renderFoodResults(products){
   const box=$("foodResults");box.innerHTML="";
   if(!products.length){box.hidden=true;$("searchStatus").textContent="Nic vhodného jsme nenašli. Zkus přesnější název nebo údaje vyplň ručně.";return;}
@@ -208,7 +218,7 @@ async function searchCalorTracker(term){
   }));
 }
 async function searchOpenFoodFacts(term){
-  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,nutriments,code,languages_tags,countries_tags";
+  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,serving_size,serving_quantity,nutriments,code,languages_tags,countries_tags";
   const params=new URLSearchParams({search_terms:term,search_simple:"1",action:"process",json:"1",page_size:"100",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"});
   let data=null,lastError=null;
   for(const host of ["https://world.openfoodfacts.org"]){

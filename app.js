@@ -68,13 +68,32 @@ function nutrientValue(n, keys){
 function productNutrition(product, unit){
   const n=product?.nutriments||{};
   const suffix=unit==="ml"?"_100ml":"_100g";
-  const kcal=nutrientValue(n,["energy-kcal"+suffix,"energy-kcal_value"+suffix,"energy-kcal_100"+unit]);
-  const kj=nutrientValue(n,["energy"+suffix,"energy_value"+suffix]);
+  const fallbackSuffix="_100g";
+  const read=(base)=>{
+    const exact=nutrientValue(n,[base+suffix,base+"_value"+suffix]);
+    if(exact!==null)return {value:exact,fallback:false};
+    if(unit==="ml"){
+      const fallback=nutrientValue(n,[base+fallbackSuffix,base+"_value"+fallbackSuffix]);
+      if(fallback!==null)return {value:fallback,fallback:true};
+    }
+    return {value:null,fallback:false};
+  };
+  const readEnergy=()=>{
+    const kcal=read("energy-kcal");
+    if(kcal.value!==null)return kcal;
+    const kj=read("energy");
+    return kj.value!==null?{value:kj.value/4.184,fallback:kj.fallback}:{value:null,fallback:false};
+  };
+  const kcal=readEnergy();
+  const protein=read("proteins");
+  const carbs=read("carbohydrates");
+  const fat=read("fat");
   return {
-    kcal:kcal!==null?kcal:(kj!==null?kj/4.184:null),
-    protein:nutrientValue(n,["proteins"+suffix,"proteins_value"+suffix]),
-    carbs:nutrientValue(n,["carbohydrates"+suffix,"carbohydrates_value"+suffix]),
-    fat:nutrientValue(n,["fat"+suffix,"fat_value"+suffix])
+    kcal:kcal.value,
+    protein:protein.value,
+    carbs:carbs.value,
+    fat:fat.value,
+    approximate:[kcal,protein,carbs,fat].some(item=>item.fallback)
   };
 }
 function applySelectedProduct(){
@@ -87,12 +106,14 @@ function applySelectedProduct(){
   $("fat").value=values.fat===null?"":Number(values.fat.toFixed(1));
   document.querySelectorAll(".basisUnit").forEach(el=>el.textContent=unit);
   $("basisUnitEnergy").textContent=unit;
-  const missing=Object.entries(values).filter(([,v])=>v===null).map(([k])=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[k]));
+  const missing=Object.entries(values).filter(([k,v])=>!["approximate"].includes(k)&&v===null).map(([k])=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[k]));
   $("nutrientFields").hidden=!missing.length;
   $("manualNutritionBtn").hidden=!missing.length;
   $("searchStatus").textContent=missing.length
     ?"U části údajů databáze chybí hodnoty na 100 "+unit+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
-    :"Výrobek vybrán. Všechny hodnoty jsou převzaty z databáze pro 100 "+unit+". Zkontroluj je podle obalu.";
+    :values.approximate
+      ?"Databáze nemá některé hodnoty na 100 ml, proto byly převzaty z údajů na 100 g jako orientační odhad. U mléka je výsledek přibližný; zkontroluj ho podle obalu."
+      :"Výrobek vybrán. Všechny hodnoty jsou převzaty z databáze pro 100 "+unit+". Zkontroluj je podle obalu.";
 }
 $("quantityUnit").addEventListener("change",applySelectedProduct);
 $("manualNutritionBtn").addEventListener("click",()=>{

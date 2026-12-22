@@ -314,7 +314,7 @@ $("mealForm").addEventListener("submit",async e=>{
   if(missingNutrients.length){
     $("nutrientFields").hidden=false;
     $("manualNutritionBtn").hidden=true;
-    status.textContent="Nelze uložit: chybí "+missingNutrients.map(id=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[id])).join(", ")+". Doplň hodnoty na 100 "+unit+" podle obalu; pokud je hodnota nulová, zadej 0.";
+    status.textContent="Nelze uložit: chybí "+missingNutrients.map(id=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[id])).join(", ")+". Doplň hodnoty na "+(unit==="ks"?"1 kus":"100 "+unit)+" podle obalu; pokud je hodnota nulová, zadej 0.";
     setSaveState("is-error","Doplň hodnoty");
     return;
   }

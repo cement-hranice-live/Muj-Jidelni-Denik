@@ -56,14 +56,15 @@
           <label>Typ jídla<select id="mealType"><option value="Snídaně">Snídaně</option><option value="Dopolední svačina">Dopolední svačina</option><option value="Oběd">Oběd</option><option value="Odpolední svačina">Odpolední svačina</option><option value="Večeře">Večeře</option><option value="Jiné">Jiné</option></select></label>
           <div class="quantity-row">
             <label>Množství<input id="quantity" type="number" min="0.1" max="5000" step="0.1" required placeholder="150"></label>
-            <label>Jednotka<select id="quantityUnit"><option value="g">gramy (g)</option><option value="ml">mililitry (ml)</option></select></label>
+            <label>Jednotka<select id="quantityUnit"><option value="g">gramy (g)</option><option value="ml">mililitry (ml)</option><option value="ks">kusy (ks)</option></select></label>
           </div>
+          <label id="pieceWeightField" class="full" hidden>Hmotnost jednoho kusu (g)<input id="pieceWeight" type="number" min="0.1" max="5000" step="0.1" placeholder="Např. 43"><small class="muted">Při výběru z databáze se hodnoty na 100 g automaticky přepočítají na jeden kus.</small></label>
           <button type="button" id="manualNutritionBtn" class="secondary full">Doplnit výživové hodnoty ručně</button>
           <div class="nutrient-fields full" id="nutrientFields" hidden>
-            <label>Energie / 100 <span id="basisUnitEnergy">g</span> (kcal)<input id="kcal" type="number" min="0" max="1000" step="0.1" placeholder="120"></label>
-            <label>Bílkoviny / 100 <span class="basisUnit">g</span> (g)<input id="protein" type="number" min="0" max="100" step="0.1" placeholder="5"></label>
-            <label>Sacharidy / 100 <span class="basisUnit">g</span> (g)<input id="carbs" type="number" min="0" max="100" step="0.1" placeholder="18"></label>
-            <label>Tuky / 100 <span class="basisUnit">g</span> (g)<input id="fat" type="number" min="0" max="100" step="0.1" placeholder="3"></label>
+            <label>Energie / <span id="basisAmountEnergy">100</span> <span id="basisUnitEnergy">g</span> (kcal)<input id="kcal" type="number" min="0" max="1000" step="0.1" placeholder="120"></label>
+            <label>Bílkoviny / <span class="basisAmount">100</span> <span class="basisUnit">g</span> (g)<input id="protein" type="number" min="0" max="100" step="0.1" placeholder="5"></label>
+            <label>Sacharidy / <span class="basisAmount">100</span> <span class="basisUnit">g</span> (g)<input id="carbs" type="number" min="0" max="100" step="0.1" placeholder="18"></label>
+            <label>Tuky / <span class="basisAmount">100</span> <span class="basisUnit">g</span> (g)<input id="fat" type="number" min="0" max="100" step="0.1" placeholder="3"></label>
           </div>
           <div class="actions full"><button type="submit" class="primary">Uložit jídlo</button><button type="button" id="cancelEditBtn" class="secondary" hidden>Zrušit úpravu</button></div>
           <p class="muted full">Hodnoty se přepočítají podle zadaného množství. Pokud databáze potravinu nenajde nebo jsou údaje neúplné, lze je vyplnit ručně podle obalu.</p>

@@ -153,7 +153,7 @@ function renderFoodResults(products){
     const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity,product.source_label,product._odhad?"ORIENTAČNÍ ODHAD":""].filter(Boolean).join(" · ")||"Bez značky";
     btn.append(name,brand);
     btn.addEventListener("click",()=>{
-      selectedProduct=product;applySelectedProduct();box.hidden=true;
+      selectedProduct=product;if(product._liquid)$("quantityUnit").value="ml";applySelectedProduct();box.hidden=true;
     });
     box.append(btn);
   });
@@ -179,7 +179,7 @@ async function searchKcalori(term){
     if(!score||![f.kcal,f.protein,f.carbs,f.fat].some(v=>Number.isFinite(Number(v))))return null;
     const suffix=f.liquid?"100ml":"100g";
     return {
-      product_name:f.name,brands:f.brand||"",quantity:"",source_label:"kCalori",
+      product_name:f.name,brands:f.brand||"",quantity:"",source_label:"kCalori · Open Food Facts (ODbL)",
       _odhad:!!f._odhad, _searchScore:score,
       nutriments:{
         ["energy-kcal_"+suffix]:Number(f.kcal),
@@ -197,7 +197,7 @@ async function searchCalorTracker(term){
   if(!response.ok)throw new Error("CalorTracker HTTP "+response.status);
   const json=await response.json();
   return (json.data||[]).map(f=>({
-    product_name:f.name,brands:"",quantity:"",source_label:"CalorTracker · USDA",
+    product_name:f.name,brands:"",quantity:"",source_label:"Data: USDA FoodData Central via CalorTracker",
     _generic:true,_url:f.url,_attribution:json.attribution?.text||"Data: USDA FoodData Central via CalorTracker",
     nutriments:{
       "energy-kcal_100g":f.per100g?.energyKcal,
@@ -257,8 +257,10 @@ async function searchFood(){
   renderFoodResults(found);
   if(found.length){
     $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+"U značkových výrobků ověř údaje podle obalu.";
+    $("searchFoodBtn").disabled=false;
   }else{
     $("searchStatus").textContent="Nic vhodného jsme nenašli. "+(errors.length?"Nedostupné zdroje: "+errors.join(", ")+". ":"")+"Zkus jiný název nebo údaje vyplň ručně.";
+    $("searchFoodBtn").disabled=false;
   }
 }
 $("searchFoodBtn").addEventListener("click",searchFood);

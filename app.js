@@ -169,6 +169,17 @@ async function searchFood(){
     const normalized=(data.products||[]).map(p=>{
       const primaryName=p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"";
       const names=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
+      const brandNames=(p.brands||"").split(",").map(normalizeText).filter(Boolean);
+      const isBrandSearch=brandNames.some(brand=>brand===searchTerm||brand.includes(searchTerm));
+      const cleanNames=names.map(name=>{
+        let clean=normalizeText(name);
+        // Open Food Facts sometimes prepends the retailer's brand (e.g. "Rohlik.cz")
+        // to an unrelated product name. Do not treat that prefix as the food name.
+        if(isBrandSearch){
+          for(const brand of brandNames){
+            const escaped=brand.replace(/[.*+?^${}()|[\]\\]/g,"\\    const normalized=(data.products||[]).map(p=>{
+      const primaryName=p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"";
+      const names=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
       return {
         ...p,
         product_name:primaryName,
@@ -179,7 +190,23 @@ async function searchFood(){
       };
     });
     const nameMatches=normalized.filter(p=>p._nameMatch);
-    const candidates=nameMatches.length?nameMatches:normalized;
+    const candidates=nameMatches.length?nameMatches:normalized;");
+            clean=clean.replace(new RegExp("^"+escaped+"\\.cz(?:\\s+|$)"),"").trim();
+          }
+        }
+        return clean;
+      });
+      return {
+        ...p,
+        product_name:primaryName,
+        _nameMatch:cleanNames.some(name=>name.includes(searchTerm)),
+        _csName:!!(p.product_name_cs||p.generic_name_cs),
+        _csLanguage:(p.languages_tags||[]).some(tag=>tag==="en:cs"||tag==="cs"),
+        _czCountry:(p.countries_tags||[]).some(tag=>tag==="en:czech-republic"||tag==="cs:cesko")
+      };
+    });
+    // Never fall back to brand-only matches: a food search must match the product name.
+    const candidates=normalized.filter(p=>p._nameMatch);
     const unique=new Map();
     candidates.forEach(p=>{
       if(!p.product_name)return;

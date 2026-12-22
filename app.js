@@ -151,7 +151,8 @@ function pieceWeightFromServing(servingSize,servingQuantity){
   const grams=Number.parseFloat(String(servingQuantity||"").replace(",","."));
   const label=String(servingSize||"");
   if(!(grams>0)||grams>2000)return null;
-  if(!/^1\\s*(piece|pc|pcs|kus|ks|slice|roll|rohl[ií]k|egg|banana|apple|portion|serving)/i.test(label.trim()))return null;
+  if(!label.trim().toLowerCase().startsWith("1 "))return null;
+  if(!["piece","pc","pcs","kus","ks","slice","roll","rohlík","rohlik","egg","banana","apple"].some(word=>label.toLowerCase().includes(word)))return null;
   return grams;
 }
 async function enrichPieceWeight(product){
@@ -174,7 +175,7 @@ function renderFoodResults(products){
     const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity,product.source_label,product._odhad?"ORIENTAČNÍ ODHAD":""].filter(Boolean).join(" · ")||"Bez značky";
     btn.append(name,brand);
     btn.addEventListener("click",async()=>{
-      selectedProduct=product;if(product._liquid)$("quantityUnit").value="ml";
+      selectedProduct=product;$("pieceWeight").value=product._pieceWeight||"";if(product._liquid)$("quantityUnit").value="ml";
       if($("quantityUnit").value==="ks")await enrichPieceWeight(product);
       applySelectedProduct();box.hidden=true;
     });

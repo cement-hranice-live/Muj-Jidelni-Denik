@@ -164,6 +164,19 @@ async function searchFood(){
       }catch(error){lastError=error;data=null;}
     }
     if(!data)throw lastError||new Error("Databáze není dostupná.");
+    // Open Food Facts can reject multiword Czech queries; retry broadly and filter locally.
+    if((data.products||[]).length===0 && term.trim().split(/\s+/).length>1){
+      const broadParams=new URLSearchParams(params);
+      broadParams.set("search_terms",term.trim().split(/\s+/).slice(-1)[0]);
+      for(const host of ["https://world.openfoodfacts.org","https://world.openfoodfacts.net"]){
+        try{
+          const response=await fetch(host+"/cgi/search.pl?"+broadParams.toString(),{method:"GET",mode:"cors",headers:{"Accept":"application/json"}});
+          if(!response.ok)continue;
+          const broader=await response.json();
+          if(broader&&Array.isArray(broader.products)&&broader.products.length){data=broader;break;}
+        }catch(error){}
+      }
+    }
     const normalizeText=value=>(value||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
     const cleanFoodName=value=>normalizeText(value)
       .replace(/^rohlik\.cz\s*/i,"")

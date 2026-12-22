@@ -164,17 +164,27 @@ async function searchFood(){
       }catch(error){lastError=error;data=null;}
     }
     if(!data)throw lastError||new Error("Databáze není dostupná.");
-    const normalizeText=value=>(value||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
-    const searchTerm=normalizeText(term);
+    const normalizeText=value=>(value||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
+    const cleanFoodName=value=>normalizeText(value)
+      .replace(/^rohlik\.cz\s*/i,"")
+      .replace(/^rohlik\s*[-–:]\s*/i,"")
+      .replace(/\s+/g," ");
+    const searchTokens=normalizeText(term).split(/\s+/).filter(Boolean);
     const normalized=(data.products||[]).map(p=>{
       const rawNames=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
-      const names=rawNames.map(name=>normalizeText(name)
-        .replace(/^rohlik\\.cz\\s*/i,"")
-        .replace(/^rohlik\\s*[-–:]\\s*/i,""));
+      const names=rawNames.map(cleanFoodName);
+      const nameMatches=names.some(name=>{
+        const words=name.split(/[^a-z0-9]+/).filter(Boolean);
+        if(!searchTokens.every(token=>words.includes(token)))return false;
+        // "Šunka na rohlík" is not a bread product; "Rohlík.cz" is a shop prefix, not food.
+        if(searchTokens.includes("rohlik") && /\bna\s+rohlik\b/.test(name))return false;
+        return true;
+      });
+      const displayName=p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"";
       return {
         ...p,
-        product_name:p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"",
-        _nameMatch:names.some(name=>name===searchTerm||name.includes(searchTerm)),
+        product_name:cleanFoodName(displayName),
+        _nameMatch:nameMatches,
         _csName:!!(p.product_name_cs||p.generic_name_cs),
         _csLanguage:(p.languages_tags||[]).some(tag=>tag==="en:cs"||tag==="cs"),
         _czCountry:(p.countries_tags||[]).some(tag=>tag==="en:czech-republic"||tag==="cs:cesko")

@@ -81,8 +81,9 @@ function productNutrition(product, unit){
   const readEnergy=()=>{
     const kcal=read("energy-kcal");
     if(kcal.value!==null)return kcal;
-    const kj=read("energy");
-    return kj.value!==null?{value:kj.value/4.184,fallback:kj.fallback}:{value:null,fallback:false};
+    const kj=read("energy-kj");
+    const legacyKj=kj.value===null?read("energy"):kj;
+    return legacyKj.value!==null?{value:legacyKj.value/4.184,fallback:legacyKj.fallback}:{value:null,fallback:false};
   };
   const kcal=readEnergy();
   const protein=read("proteins");

@@ -142,14 +142,14 @@ async function searchFood(){
   const term=$("foodSearch").value.trim();
   if(term.length<2){$("searchStatus").textContent="Zadej alespoň dva znaky.";return;}
   $("searchFoodBtn").disabled=true;
-  $("searchStatus").textContent="Hledám především české potraviny a nápoje…";
+  $("searchStatus").textContent="Hledám potraviny podle jejich skutečného názvu…";
   $("foodResults").hidden=true;
   selectedProduct=null;
   try{
     const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,nutriments,code,languages_tags,countries_tags";
     const params=new URLSearchParams({
       search_terms:term,search_simple:"1",action:"process",json:"1",
-      page_size:"30",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"
+      page_size:"100",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"
     });
     let data=null,lastError=null;
     for(const host of ["https://world.openfoodfacts.org","https://world.openfoodfacts.net"]){
@@ -167,45 +167,20 @@ async function searchFood(){
     const normalizeText=value=>(value||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
     const searchTerm=normalizeText(term);
     const normalized=(data.products||[]).map(p=>{
-      const primaryName=p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"";
-      const names=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
-      const brandNames=(p.brands||"").split(",").map(normalizeText).filter(Boolean);
-      const isBrandSearch=brandNames.some(brand=>brand===searchTerm||brand.includes(searchTerm));
-      const cleanNames=names.map(name=>{
-        let clean=normalizeText(name);
-        // Open Food Facts sometimes prepends the retailer's brand (e.g. "Rohlik.cz")
-        // to an unrelated product name. Do not treat that prefix as the food name.
-        if(isBrandSearch){
-          for(const brand of brandNames){
-            const escaped=brand.replace(/[.*+?^${}()|[\]\\]/g,"\\    const normalized=(data.products||[]).map(p=>{
-      const primaryName=p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"";
-      const names=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
+      const rawNames=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
+      const names=rawNames.map(name=>normalizeText(name)
+        .replace(/^rohlik\\.cz\\s*/i,"")
+        .replace(/^rohlik\\s*[-–:]\\s*/i,""));
       return {
         ...p,
-        product_name:primaryName,
-        _nameMatch:names.some(name=>normalizeText(name).includes(searchTerm)),
+        product_name:p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"",
+        _nameMatch:names.some(name=>name===searchTerm||name.includes(searchTerm)),
         _csName:!!(p.product_name_cs||p.generic_name_cs),
         _csLanguage:(p.languages_tags||[]).some(tag=>tag==="en:cs"||tag==="cs"),
         _czCountry:(p.countries_tags||[]).some(tag=>tag==="en:czech-republic"||tag==="cs:cesko")
       };
     });
-    const nameMatches=normalized.filter(p=>p._nameMatch);
-    const candidates=nameMatches.length?nameMatches:normalized;");
-            clean=clean.replace(new RegExp("^"+escaped+"\\.cz(?:\\s+|$)"),"").trim();
-          }
-        }
-        return clean;
-      });
-      return {
-        ...p,
-        product_name:primaryName,
-        _nameMatch:cleanNames.some(name=>name.includes(searchTerm)),
-        _csName:!!(p.product_name_cs||p.generic_name_cs),
-        _csLanguage:(p.languages_tags||[]).some(tag=>tag==="en:cs"||tag==="cs"),
-        _czCountry:(p.countries_tags||[]).some(tag=>tag==="en:czech-republic"||tag==="cs:cesko")
-      };
-    });
-    // Never fall back to brand-only matches: a food search must match the product name.
+    // Značka ani název prodejce se nikdy nepovažují za název potraviny.
     const candidates=normalized.filter(p=>p._nameMatch);
     const unique=new Map();
     candidates.forEach(p=>{
@@ -214,12 +189,12 @@ async function searchFood(){
       if(!Object.values(n).some(value=>value!==null))return;
       const key=p.code||[p.product_name,p.brands,p.quantity].join("|");
       const previous=unique.get(key);
-      const score=(p._nameMatch?10:0)+(p._czCountry?4:0)+(p._csLanguage?3:0)+(p._csName?5:0);
-      const previousScore=previous?(previous._nameMatch?10:0)+(previous._czCountry?4:0)+(previous._csLanguage?3:0)+(previous._csName?5:0):-1;
+      const score=(p._csName?5:0)+(p._czCountry?4:0)+(p._csLanguage?3:0);
+      const previousScore=previous?(previous._csName?5:0)+(previous._czCountry?4:0)+(previous._csLanguage?3:0):-1;
       if(!previous||score>previousScore)unique.set(key,p);
     });
     const products=[...unique.values()].sort((a,b)=>{
-      const score=p=>(p._nameMatch?10:0)+(p._csName?5:0)+(p._czCountry?4:0)+(p._csLanguage?3:0);
+      const score=p=>(p._csName?5:0)+(p._czCountry?4:0)+(p._csLanguage?3:0);
       return score(b)-score(a);
     });
     renderFoodResults(products);

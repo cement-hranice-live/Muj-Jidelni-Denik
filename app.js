@@ -202,8 +202,12 @@ async function searchKcalori(term){
     },0);
     if(!score||![f.kcal,f.protein,f.carbs,f.fat].some(v=>Number.isFinite(Number(v))))return null;
     const suffix=f.liquid?"100ml":"100g";
+    const oneItemFood=/(rohl[ií]k|housk|bagel|roll|banan|banana|jabl|apple|vejce|egg|pomeran[cč]|orange|hru[sš]|pear|avokad|avocado|kiwi|brambor|potato|kraj[ií]c|toast|pl[aá]tek)/i.test(f.name||"");
+    const servingWeight=Number(f.serving);
     return {
       product_name:f.name,brands:f.brand||"",quantity:"",source_label:"kCalori · Open Food Facts (ODbL)",
+      _pieceWeight:oneItemFood&&servingWeight>0&&servingWeight<1000?servingWeight:null,
+      _pieceSource:"orientační hmotnost porce z kCalori",
       _odhad:!!f._odhad, _searchScore:score,
       nutriments:{
         ["energy-kcal_"+suffix]:Number(f.kcal),

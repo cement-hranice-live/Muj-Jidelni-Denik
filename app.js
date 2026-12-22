@@ -251,7 +251,7 @@ async function searchFood(){
     if(!unique.has(key))unique.set(key,p);
   });
   const found=[...unique.values()].sort((a,b)=>{
-    const score=p=>(p.source_label==="Open Food Facts"?8:0)+(p.source_label==="kCalori"?6:0)+(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0)+(p._generic?-2:0);
+    const score=p=>(p.source_label==="Open Food Facts"?8:0)+(p.source_label?.startsWith("kCalori")?6:0)+(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0)+(p._generic?-2:0);
     return score(b)-score(a);
   });
   renderFoodResults(found);

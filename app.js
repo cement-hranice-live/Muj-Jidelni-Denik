@@ -278,8 +278,8 @@ async function searchFood(){
   if(queryNorm.includes("rohlik")){
     const isRelevantRoll=p=>{
       const name=norm([p.product_name,p.generic_name,p.generic_name_cs].filter(Boolean).join(" "));
-      if(!name.includes("rohlik")||/\\bna rohlik\\b/.test(name))return false;
-      const required=queryNorm.split(/\\s+/).filter(t=>t!=="rohlik");
+      if(!name.includes("rohlik")||/\bna rohlik\b/.test(name))return false;
+      const required=queryNorm.split(/\s+/).filter(t=>t!=="rohlik");
       return required.every(t=>name.split(/[^a-z0-9]+/).some(w=>w.startsWith(t)));
     };
     let relevant=products.filter(isRelevantRoll);

@@ -127,10 +127,14 @@ function applySelectedProduct(){
   $("nutrientFields").hidden=!missing.length;
   $("manualNutritionBtn").hidden=!missing.length;
   $("searchStatus").textContent=missing.length
-    ?"U části údajů databáze chybí hodnoty na "+(unit==="ks"?"1 kus": "100 "+unit)+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
+    ?"U části údajů databáze chybí hodnoty na "+(unit==="ks"?"1 kus":"100 "+unit)+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
     :values.approximate
       ?"Databáze nemá některé hodnoty na 100 ml, proto byly převzaty z údajů na 100 g jako orientační odhad. U mléka je výsledek přibližný; zkontroluj ho podle obalu."
-       :selectedProduct._odhad\n      ?"Pozor: nutriční hodnoty této položky jsou odhad, nikoli údaje z obalu. Ověř je nebo je uprav ručně."\n      :selectedProduct._generic\n        ?"Obecná potravina z databáze USDA přes CalorTracker. Nejde o konkrétní značkový výrobek; ověř, zda odpovídá zadané potravině."\n        :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle zadané hmotnosti.":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
+      :selectedProduct._odhad
+        ?"Pozor: nutriční hodnoty této položky jsou odhad, nikoli údaje z obalu. Ověř je nebo je uprav ručně."
+        :selectedProduct._generic
+          ?"Obecná potravina z databáze USDA přes CalorTracker. Nejde o konkrétní značkový výrobek; ověř, zda odpovídá zadané potravině."
+          :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle zadané hmotnosti.":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
 }
 $("quantityUnit").addEventListener("change",()=>{setNutritionBasis($("quantityUnit").value);applySelectedProduct();});
 $("pieceWeight").addEventListener("input",applySelectedProduct);
@@ -164,7 +168,7 @@ async function searchKcalori(term){
       .catch(error=>{kcaloriFoodsPromise=null;throw error;});
   }
   const foods=await kcaloriFoodsPromise;
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const tokens=norm(term).split(/\\s+/).filter(Boolean);
   return foods.map(f=>{
     const names=[f.name,f.brand,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean).map(norm);
@@ -217,7 +221,7 @@ async function searchOpenFoodFacts(term){
     }catch(error){lastError=error;}
   }
   if(!data)throw lastError||new Error("Open Food Facts není dostupný.");
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const tokens=norm(term).split(/\\s+/).filter(Boolean);
   return (data.products||[]).map(p=>{
     const raw=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
@@ -240,7 +244,7 @@ async function searchFood(){
     if(result.status==="fulfilled")products.push(...result.value);
     else errors.push(["Open Food Facts","kCalori","CalorTracker"][index]);
   });
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const unique=new Map();
   products.forEach(p=>{
     const key=[norm(p.product_name),norm(p.brands),p.source_label].join("|");

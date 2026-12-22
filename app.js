@@ -139,7 +139,7 @@ function applySelectedProduct(){
           ?"Obecná potravina z databáze USDA přes CalorTracker. Nejde o konkrétní značkový výrobek; ověř, zda odpovídá zadané potravině."
           :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle "+(selectedProduct._pieceSource||"zadané hmotnosti")+".":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
 }
-$("quantityUnit").addEventListener("change",()=>{setNutritionBasis($("quantityUnit").value);applySelectedProduct();});
+$("quantityUnit").addEventListener("change",async()=>{if($("quantityUnit").value==="ks"&&selectedProduct)await enrichPieceWeight(selectedProduct);setNutritionBasis($("quantityUnit").value);applySelectedProduct();});
 $("pieceWeight").addEventListener("input",applySelectedProduct);
 $("manualNutritionBtn").addEventListener("click",()=>{
   $("nutrientFields").hidden=false;
@@ -151,8 +151,19 @@ function pieceWeightFromServing(servingSize,servingQuantity){
   const grams=Number.parseFloat(String(servingQuantity||"").replace(",","."));
   const label=String(servingSize||"");
   if(!(grams>0)||grams>2000)return null;
-  if(!/(^|\\b)1\\s*(piece|pc|pcs|kus|ks|slice|roll|rohl[ií]k|egg|banana|apple|portion|serving)(\\b|$)/i.test(label))return null;
+  if(!/^1\\s*(piece|pc|pcs|kus|ks|slice|roll|rohl[ií]k|egg|banana|apple|portion|serving)/i.test(label.trim()))return null;
   return grams;
+}
+async function enrichPieceWeight(product){
+  if(product._pieceWeight>0||!product._apiUrl)return;
+  try{
+    const response=await fetch(product._apiUrl,{headers:{"Accept":"application/json"}});
+    if(!response.ok)return;
+    const json=await response.json();
+    const portions=json.data?.portions||[];
+    const portion=portions.find(p=>p.label&&p.label.trim().startsWith("1 ")&&["piece","roll","slice","egg","medium","small","large","whole","clove","fillet","patty","sausage"].some(word=>p.label.toLowerCase().includes(word))&&!["cup","tablespoon","teaspoon","ounce","pound"].some(word=>p.label.toLowerCase().includes(word)));
+    if(portion&&Number(portion.grams)>0){product._pieceWeight=Number(portion.grams);product._pieceSource="porce USDA ("+portion.label+")";}
+  }catch(error){}
 }
 function renderFoodResults(products){
   const box=$("foodResults");box.innerHTML="";
@@ -162,8 +173,10 @@ function renderFoodResults(products){
     const name=document.createElement("strong");name.textContent=product.product_name||"Neznámý výrobek";
     const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity,product.source_label,product._odhad?"ORIENTAČNÍ ODHAD":""].filter(Boolean).join(" · ")||"Bez značky";
     btn.append(name,brand);
-    btn.addEventListener("click",()=>{
-      selectedProduct=product;if(product._liquid)$("quantityUnit").value="ml";applySelectedProduct();box.hidden=true;
+    btn.addEventListener("click",async()=>{
+      selectedProduct=product;if(product._liquid)$("quantityUnit").value="ml";
+      if($("quantityUnit").value==="ks")await enrichPieceWeight(product);
+      applySelectedProduct();box.hidden=true;
     });
     box.append(btn);
   });
@@ -208,7 +221,7 @@ async function searchCalorTracker(term){
   const json=await response.json();
   return (json.data||[]).map(f=>({
     product_name:f.name,brands:"",quantity:"",source_label:"Data: USDA FoodData Central via CalorTracker",
-    _generic:true,_url:f.url,_attribution:json.attribution?.text||"Data: USDA FoodData Central via CalorTracker",
+    _generic:true,_url:f.url,_apiUrl:f.apiUrl,_attribution:json.attribution?.text||"Data: USDA FoodData Central via CalorTracker",
     nutriments:{
       "energy-kcal_100g":f.per100g?.energyKcal,
       "proteins_100g":f.per100g?.proteinG,
@@ -237,7 +250,7 @@ async function searchOpenFoodFacts(term){
     const raw=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
     const names=raw.map(norm);
     const match=names.some(name=>tokens.every(t=>name.split(/[^a-z0-9]+/).includes(t)));
-    return {...p,product_name:p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"",source_label:"Open Food Facts",_nameMatch:match,_csName:!!(p.product_name_cs||p.generic_name_cs),_czCountry:(p.countries_tags||[]).some(t=>t==="en:czech-republic"||t==="cs:cesko")};
+    return {...p,product_name:p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"",source_label:"Open Food Facts",_pieceWeight:pieceWeightFromServing(p.serving_size,p.serving_quantity),_pieceSource:"porce uvedená v Open Food Facts",_nameMatch:match,_csName:!!(p.product_name_cs||p.generic_name_cs),_czCountry:(p.countries_tags||[]).some(t=>t==="en:czech-republic"||t==="cs:cesko")};
   }).filter(p=>p._nameMatch&&p.product_name&&Object.values(productNutrition(p,"g")).some(v=>v!==null&&v!==false))
     .sort((a,b)=>((b._csName?3:0)+(b._czCountry?2:0))-((a._csName?3:0)+(a._czCountry?2:0))).slice(0,12);
 }

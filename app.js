@@ -97,30 +97,47 @@ function productNutrition(product, unit){
     approximate:[kcal,protein,carbs,fat].some(item=>item.fallback)
   };
 }
+function setNutritionBasis(unit){
+  const perPiece=unit==="ks";
+  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent=perPiece?"ks":unit);
+  document.querySelectorAll(".basisAmount").forEach(el=>el.textContent=perPiece?"1":"100");
+  $("basisUnitEnergy").textContent=perPiece?"ks":unit;
+  $("basisAmountEnergy").textContent=perPiece?"1":"100";
+  $("pieceWeightField").hidden=!perPiece;
+}
 function applySelectedProduct(){
   if(!selectedProduct)return;
-  const unit=$("quantityUnit").value, values=productNutrition(selectedProduct,unit);
+  const unit=$("quantityUnit").value;
+  setNutritionBasis(unit);
+  let values=productNutrition(selectedProduct,unit==="ks"?"g":unit);
+  if(unit==="ks"){
+    const weight=number("pieceWeight");
+    if(weight>0){
+      for(const key of ["kcal","protein","carbs","fat"]) values[key]=values[key]===null?null:values[key]*weight/100;
+    }else{
+      values={kcal:null,protein:null,carbs:null,fat:null,approximate:false};
+    }
+  }
   $("foodName").value=[selectedProduct.product_name,selectedProduct.brands].filter(Boolean).join(" – ").slice(0,100);
   $("kcal").value=values.kcal===null?"":Number(values.kcal.toFixed(1));
   $("protein").value=values.protein===null?"":Number(values.protein.toFixed(1));
   $("carbs").value=values.carbs===null?"":Number(values.carbs.toFixed(1));
   $("fat").value=values.fat===null?"":Number(values.fat.toFixed(1));
-  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent=unit);
-  $("basisUnitEnergy").textContent=unit;
   const missing=Object.entries(values).filter(([k,v])=>!["approximate"].includes(k)&&v===null).map(([k])=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[k]));
   $("nutrientFields").hidden=!missing.length;
   $("manualNutritionBtn").hidden=!missing.length;
   $("searchStatus").textContent=missing.length
-    ?"U části údajů databáze chybí hodnoty na 100 "+unit+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
+    ?"U části údajů databáze chybí hodnoty na "+(unit==="ks"?"1 kus": "100 "+unit)+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
     :values.approximate
       ?"Databáze nemá některé hodnoty na 100 ml, proto byly převzaty z údajů na 100 g jako orientační odhad. U mléka je výsledek přibližný; zkontroluj ho podle obalu."
-      :"Výrobek vybrán. Všechny hodnoty jsou převzaty z databáze pro 100 "+unit+". Zkontroluj je podle obalu.";
+      :"Výrobek vybrán. Všechny hodnoty jsou automaticky přepočítány "+(unit==="ks"?"na jeden kus podle zadané hmotnosti.":"na 100 "+unit+".")+" Zkontroluj je podle obalu.";
 }
-$("quantityUnit").addEventListener("change",applySelectedProduct);
+$("quantityUnit").addEventListener("change",()=>{setNutritionBasis($("quantityUnit").value);applySelectedProduct();});
+$("pieceWeight").addEventListener("input",applySelectedProduct);
 $("manualNutritionBtn").addEventListener("click",()=>{
   $("nutrientFields").hidden=false;
   $("manualNutritionBtn").hidden=true;
-  $("searchStatus").textContent="Doplň výživové hodnoty na 100 g/ml podle obalu. Hodnotu 0 zadej výslovně, pokud živina není obsažena.";
+  $("searchStatus").textContent="Doplň výživové hodnoty na "+($("quantityUnit").value==="ks"?"1 kus":"100 g/ml")+" podle obalu. Hodnotu 0 zadej výslovně, pokud živina není obsažena.";
 });
 
 function renderFoodResults(products){
@@ -242,8 +259,8 @@ function resetMealEditor(){
   $("nutrientFields").hidden=true;
   $("manualNutritionBtn").hidden=false;
   selectedProduct=null;
-  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent="g");
-  $("basisUnitEnergy").textContent="g";
+  $("pieceWeight").value="";
+  setNutritionBasis("g");
 }
 function editMeal(meal){
   editingMealId=meal.id;
@@ -254,13 +271,12 @@ function editMeal(meal){
   $("quantity").value=meal.grams??"";
   $("quantityUnit").value=meal.quantity_unit||"g";
   const amount=Number(meal.grams)||0;
-  const factor=amount>0?100/amount:0;
+  const factor=amount>0?(meal.quantity_unit==="ks"?1/amount:100/amount):0;
   $("kcal").value=((Number(meal.energy_kcal)||0)*factor).toFixed(1);
   $("protein").value=((Number(meal.protein_g)||0)*factor).toFixed(1);
   $("carbs").value=((Number(meal.carbs_g)||0)*factor).toFixed(1);
   $("fat").value=((Number(meal.fat_g)||0)*factor).toFixed(1);
-  document.querySelectorAll(".basisUnit").forEach(el=>el.textContent=$("quantityUnit").value);
-  $("basisUnitEnergy").textContent=$("quantityUnit").value;
+  setNutritionBasis($("quantityUnit").value);
   const saveButton=$("mealForm").querySelector('button[type="submit"]');
   saveButton.textContent="Uložit změny";
   saveButton.classList.remove("is-saving","is-saved","is-error");
@@ -302,7 +318,7 @@ $("mealForm").addEventListener("submit",async e=>{
     setSaveState("is-error","Doplň hodnoty");
     return;
   }
-  const factor=amount/100;
+  const factor=unit==="ks"?amount:amount/100;
   const payload={
     user_id:currentUser.id,
     entry_date:dateValue(),
@@ -325,7 +341,7 @@ $("mealForm").addEventListener("submit",async e=>{
     const {data:updatedRow,error}=result;
     if(error|| (editingMealId&&!updatedRow)){
       status.textContent=error?.message&&error.message.includes("quantity_unit")
-        ?"Databáze ještě nemá připravenou jednotku g/ml. Je potřeba dokončit aktualizaci databáze."
+        ?"Databáze ještě nemá připravenou jednotku g/ml/ks. Je potřeba dokončit aktualizaci databáze."
         :(!updatedRow&&editingMealId?"Záznam se nepodařilo upravit. Zkontroluj prosím přihlášení a zkus to znovu.":"Jídlo se nepodařilo uložit: "+(error?.message||"neznámá chyba"));
       setSaveState("is-error","Neuloženo – zkusit znovu");
       return;

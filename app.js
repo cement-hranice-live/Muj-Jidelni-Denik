@@ -169,7 +169,7 @@ async function searchKcalori(term){
   }
   const foods=await kcaloriFoodsPromise;
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
-  const tokens=norm(term).split(/\\s+/).filter(Boolean);
+  const tokens=norm(term).split(/\s+/).filter(Boolean);
   return foods.map(f=>{
     const names=[f.name,f.brand,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean).map(norm);
     const score=names.reduce((best,name)=>{
@@ -222,7 +222,7 @@ async function searchOpenFoodFacts(term){
   }
   if(!data)throw lastError||new Error("Open Food Facts není dostupný.");
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
-  const tokens=norm(term).split(/\\s+/).filter(Boolean);
+  const tokens=norm(term).split(/\s+/).filter(Boolean);
   return (data.products||[]).map(p=>{
     const raw=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
     const names=raw.map(norm);

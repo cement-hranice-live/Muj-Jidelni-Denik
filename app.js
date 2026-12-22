@@ -109,10 +109,21 @@ function applySelectedProduct(){
   if(!selectedProduct)return;
   const unit=$("quantityUnit").value;
   setNutritionBasis(unit);
+  const normalizedName=[selectedProduct.product_name,selectedProduct.generic_name,selectedProduct.generic_name_cs].filter(Boolean).join(" ").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+  const isPlainRoll=/\\brohlik\\b/.test(normalizedName)&&!/(celozrnn|semink|slunecnic|makov|banket|mini|sladk)/.test(normalizedName);
+  // Standard plain Czech roll: 43 g; values below are a labelled fallback only when the chosen database lacks a nutrient.
+  if(isPlainRoll&&!selectedProduct._pieceWeight){
+    selectedProduct._pieceWeight=43;
+    selectedProduct._pieceSource="orientační standardní hmotnost rohlíku (43 g)";
+  }
   if(unit==="ks"&&selectedProduct._pieceWeight>0&&!number("pieceWeight")){
     $("pieceWeight").value=selectedProduct._pieceWeight;
   }
   let values=productNutrition(selectedProduct,unit==="ks"?"g":unit);
+  if(isPlainRoll){
+    const defaults={kcal:326,protein:10,carbs:58,fat:5.4};
+    for(const key of Object.keys(defaults))if(values[key]===null){values[key]=defaults[key];values.approximate=true;}
+  }
   if(unit==="ks"){
     const weight=number("pieceWeight");
     if(weight>0){

@@ -61,7 +61,7 @@ async function loadProfile(){
     return;
   }
   profile=data;
-  if(!profile){$("profileResults").hidden=true;$("profileStatus").textContent="Vyplň údaje a ulož profil.";return;}
+  if(!profile){$("profileResults").hidden=true;$("profileStatus").textContent="Vyplň údaje a ulož profil.";$("profilePanel").hidden=false;updateProfileToggle(false);return;}
   $("profileAge").value=profile.age;
   $("profileHeight").value=profile.height_cm;
   $("profileWeight").value=profile.weight_kg;
@@ -69,6 +69,7 @@ async function loadProfile(){
   $("profileActivity").value=String(profile.activity_factor);
   $("profileSaveBtn").textContent="Uložit změny";
   $("profileStatus").textContent="Profil je uložený.";
+  $("profilePanel").hidden=true;updateProfileToggle(false);
   renderProfileResults(profile);
 }
 async function saveProfile(e){
@@ -90,6 +91,7 @@ async function saveProfile(e){
       if(historyError)console.warn("Historii hmotnosti se nepodařilo uložit:",historyError.message);
     }
     profile=data;renderProfileResults(profile);
+    $("profilePanel").hidden=true;updateProfileToggle(false);
     $("profileSaveBtn").textContent="Uložit změny";
     $("profileStatus").textContent="Profil byl bezpečně uložen.";
   }catch(error){
@@ -97,6 +99,17 @@ async function saveProfile(e){
   }finally{$("profileSaveBtn").disabled=false;}
 }
 $("profileForm").addEventListener("submit",saveProfile);
+function updateProfileToggle(open){
+  const btn=$("profileToggleBtn");if(!btn)return;
+  btn.setAttribute("aria-expanded",String(open));
+  btn.setAttribute("aria-label",open?"Skrýt profil":"Zobrazit profil");
+  btn.title=open?"Skrýt profil":"Zobrazit profil";
+  btn.classList.toggle("is-open",open);
+}
+$("profileToggleBtn").addEventListener("click",()=>{
+  const open=$("profilePanel").hidden;
+  $("profilePanel").hidden=!open;updateProfileToggle(open);
+});
 
 async function showSession(session){
   currentUser=session?.user||null;

@@ -20,7 +20,44 @@ function totals(){
   const t=meals.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;if(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""){a.fiber+=Number(m.fiber_g)||0;a.fiberCount++;}return a;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0,fiberCount:0});
   $("totalEnergy").textContent=kcalToKj(t.kcal);$("totalIntake").textContent=kcalToKj(t.kcal);$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
   $("totalFiber").textContent=t.fiberCount?t.fiber.toFixed(1)+" g":"—";
+  updateNutritionGauge(t);
   updateEnergyGauge(t.kcal);
+}
+function updateNutritionGauge(t){
+  const ring=$(".gauge-status-ring");
+  const label=$("nutritionGaugeStatus");
+  if(!ring||!label)return;
+  const complete=meals.length>0&&meals.every(m=>
+    ["energy_kcal","protein_g","carbs_g","fat_g","fiber_g"].every(key=>
+      m[key]!==null&&m[key]!==undefined&&m[key]!==""&&Number.isFinite(Number(m[key]))
+    )
+  );
+  if(!complete||!(t.kcal>0)){
+    ring.style.stroke="#b8becb";
+    label.textContent=meals.length?"Pro vyhodnocení doplň chybějící údaje o živinách.":"Zatím bez záznamů pro vyhodnocení.";
+    label.style.color="#788196";
+    return;
+  }
+  const proteinShare=t.protein*4/t.kcal*100;
+  const carbsShare=t.carbs*4/t.kcal*100;
+  const fatShare=t.fat*9/t.kcal*100;
+  const fiberDensity=t.fiber/(t.kcal/1000);
+  const ranges=[
+    {value:proteinShare,min:10,max:20},
+    {value:carbsShare,min:45,max:65},
+    {value:fatShare,min:20,max:35},
+    {value:fiberDensity,min:10,max:20}
+  ];
+  const deviations=ranges.map(r=>r.value<r.min?(r.min-r.value)/(r.max-r.min):r.value>r.max?(r.value-r.max)/(r.max-r.min):0);
+  const worst=Math.max(...deviations);
+  let color,status;
+  if(worst===0){color="#249b69";status="Poměr všech čtyř živin je v orientačních rozmezích.";}
+  else if(worst<=0.25){color="#e0bd35";status="Některá hodnota se mírně odchyluje od orientačního rozmezí.";}
+  else if(worst<=0.75){color="#e58a32";status="U některých živin je výraznější odchylka.";}
+  else{color="#d84b4b";status="Poměr živin se výrazněji odchyluje od orientačních rozmezí.";}
+  ring.style.stroke=color;
+  label.textContent=status;
+  label.style.color=color;
 }
 function basalEnergy(p){
   const age=Number(p?.age),height=Number(p?.height_cm),weight=Number(p?.weight_kg);

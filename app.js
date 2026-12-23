@@ -296,7 +296,7 @@ async function searchFood(){
       const brand=norm(p.brands||"");
       const words=name.split(/[^a-z0-9]+/).filter(Boolean);
       // Značka Rohlík.cz / Rohlík BEZ KOMPROMISU nesmí být zaměněna za název pečiva.
-      if(/rohlik/.test(brand)||/^rohlik(?:\.cz| bez kompromisu)?(?:$|\s)/.test(name))return false;
+      if(/rohlik/.test(brand)||/^rohlik(?:\.cz| bez kompromisu)(?:$|\s)/.test(name))return false;
       // Slovo musí být přímo v názvu potraviny; nestačí výskyt v doplňkovém popisu.
       if(!words.includes("rohlik"))return false;
       // Hotová jídla a obložené výrobky nejsou samostatné pečivo.

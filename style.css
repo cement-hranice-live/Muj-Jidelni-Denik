@@ -5,7 +5,7 @@
   --page:#f5f6fb;--pale:#edf2ff;--shadow:0 8px 26px rgba(43,55,90,.07)
 }
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#f1f4ff 0,#f8f8fc 260px,#f6f7fb 100%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:linear-gradient(145deg,#155b55 0%,#1d7468 42%,#164f50 100%);background-attachment:fixed;color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .shell{max-width:900px;margin:0 auto;padding:25px 20px 44px}
 .topbar{display:flex;align-items:center;gap:14px;margin:4px 0 25px}
 .brand-mark{width:54px;height:54px;flex:0 0 54px;border-radius:18px;background:linear-gradient(145deg,#647ee5,#8a69c9);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:850;box-shadow:0 7px 16px #647ee544}

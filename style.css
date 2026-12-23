@@ -108,8 +108,11 @@ footer a:hover{text-decoration:underline}
 .kcal-gauge{position:relative;width:min(230px,65vw);aspect-ratio:1}
 .kcal-gauge-svg{display:block;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
 .kcal-gauge-svg circle{fill:none}
-.gauge-track{stroke:#e9eaf4;stroke-width:13}
-.gauge-accent{stroke:url(#kcalGradient);stroke-width:13;stroke-linecap:round;stroke-dasharray:440 622}
+.gauge-segment{fill:none;stroke-width:13;stroke-linecap:butt}
+.gauge-green{stroke:#249b69}
+.gauge-yellow{stroke:#e6c63c}
+.gauge-orange{stroke:#e58a32}
+.gauge-red{stroke:#d84b4b}
 .gauge-inner{stroke:#eff0f8;stroke-width:1.5}
 .kcal-gauge-value{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:1px}
 .kcal-gauge-value strong{color:#303b68;font-size:clamp(35px,9vw,48px);font-weight:850;letter-spacing:-2px;line-height:1.12;font-variant-numeric:tabular-nums}

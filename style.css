@@ -306,3 +306,16 @@ footer a:hover{text-decoration:underline}
 }
 
 #calendarSection{scroll-margin-top:88px}
+
+
+/* Navigační položky bez samostatných rámečků */
+.section-nav .nav-tab,
+.section-nav .nav-tab:hover,
+.section-nav .nav-tab:focus,
+.section-nav .nav-tab:focus-visible,
+.section-nav .nav-tab.active{
+  border:0!important;
+  outline:0;
+  background:transparent!important;
+  box-shadow:none!important;
+}

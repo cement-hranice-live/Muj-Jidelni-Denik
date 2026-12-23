@@ -15,8 +15,40 @@ function dateValue(){return $("entryDate").value || new Date().toISOString().sli
 function number(id){return Number($(id).value)||0;}
 function totals(){
   const t=meals.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;if(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""){a.fiber+=Number(m.fiber_g)||0;a.fiberCount++;}return a;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0,fiberCount:0});
-  $("totalEnergy").textContent=Math.round(t.kcal);$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
+  $("totalEnergy").textContent=Math.round(t.kcal).toLocaleString("cs-CZ");$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
   $("totalFiber").textContent=t.fiberCount?t.fiber.toFixed(1)+" g":"—";
+  updateEnergyGauge(t.kcal);
+}
+function updateEnergyGauge(actual){
+  const target=profile?estimateDailyEnergy(profile):null;
+  const gauge=$(".kcal-gauge");
+  const arc=$(".gauge-accent");
+  const recommendation=$("recommendedEnergy");
+  const status=$("energyStatus");
+  if(!target||!Number.isFinite(target)){
+    recommendation.textContent="Doporučený příjem se zobrazí po vyplnění profilu.";
+    status.textContent="Orientační výpočet podle profilu";
+    if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="#d99a45";}
+    if(gauge)gauge.setAttribute("aria-label","Zatím není nastaven orientační denní příjem energie");
+    return;
+  }
+  const ratio=actual/target;
+  const progress=Math.min(ratio,1);
+  const circumference=622;
+  const color=ratio<0.9?"#e59a3b":ratio<=1.1?"#269b78":"#d95363";
+  const label=actual<=0?"Zatím bez záznamu":ratio<0.9?"Pod orientačním rozmezím":ratio<=1.1?"V orientačním rozmezí":"Nad orientačním rozmezím";
+  if(arc){arc.style.strokeDasharray=circumference+" "+circumference;arc.style.strokeDashoffset=String(circumference*(1-progress));arc.style.stroke=color;}
+  if(gauge)gauge.setAttribute("aria-label","Skutečný příjem "+Math.round(actual)+" kilokalorií. Orientační denní potřeba "+Math.round(target)+" kilokalorií.");
+  recommendation.textContent="Orientační potřeba: "+Math.round(target).toLocaleString("cs-CZ")+" kcal / den";
+  status.textContent=label;
+  status.style.color=color;
+  status.style.background=ratio<0.9?"#fff3df":ratio<=1.1?"#e4f6ed":"#ffeaed";
+}
+function estimateDailyEnergy(p){
+  const age=Number(p.age),height=Number(p.height_cm),weight=Number(p.weight_kg),activity=Number(p.activity_factor||1.2);
+  if(!(age>=18&&height>0&&weight>0&&activity>0))return null;
+  const bmr=10*weight+6.25*height-5*age+(p.sex==="male"?5:-161);
+  return bmr*activity;
 }
 function renderMeals(){
   const list=$("mealList");list.innerHTML="";
@@ -63,12 +95,13 @@ function renderProfileResults(p){
   if(!(age>=18&&height>0&&weight>0))return;
   const bmi=weight/Math.pow(height/100,2);
   const bmr=10*weight+6.25*height-5*age+(p.sex==="male"?5:-161);
-  const tdee=bmr*Number(p.activity_factor||1.2);
+  const tdee=estimateDailyEnergy(p);
   $("profileBmi").textContent=bmi.toFixed(1);
   $("profileBmiText").textContent=bmi<18.5?"Pod orientačním rozmezím pro dospělé":bmi<25?"V orientačním rozmezí pro dospělé":bmi<30?"Nad orientačním rozmezím pro dospělé":"Výrazně nad orientačním rozmezím pro dospělé";
   $("profileBmr").textContent=Math.round(bmr).toLocaleString("cs-CZ");
   $("profileTdee").textContent=Math.round(tdee).toLocaleString("cs-CZ");
   $("profileResults").hidden=false;
+  updateEnergyGauge(meals.reduce((sum,m)=>sum+(Number(m.energy_kcal)||0),0));
 }
 async function loadProfile(){
   const {data,error}=await client.from("user_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();

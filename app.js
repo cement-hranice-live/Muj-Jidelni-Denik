@@ -49,19 +49,36 @@ function updateEnergyGauge(actual){
   if(expenditure===null){
     recommendation.textContent="Výdej se zobrazí po vyplnění profilu.";
     status.textContent="Orientační výpočet";
-    if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="";}
+    if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="#aeb4c5";}
     if(gauge)gauge.setAttribute("aria-label","Příjem energie "+kcalToKj(actual)+" kilojoulů. Pro výpočet výdeje doplň profil.");
     return;
   }
   const ratio=expenditure>0?actual/expenditure:0;
   const circumference=622;
   const progress=Math.min(ratio,1);
-  if(arc){arc.style.strokeDasharray=circumference+" "+circumference;arc.style.strokeDashoffset=String(circumference*(1-progress));arc.style.stroke="";}
+  if(arc){
+    arc.style.strokeDasharray=circumference+" "+circumference;
+    arc.style.strokeDashoffset=String(circumference*(1-progress));
+  }
   if(gauge)gauge.setAttribute("aria-label","Příjem "+kcalToKj(actual)+" kilojoulů. Odhad výdeje "+kcalToKj(expenditure)+" kilojoulů.");
   recommendation.textContent="Odhad výdeje dnes: "+kcalToKj(expenditure)+" kJ";
-  status.textContent="Rozdíl příjem − výdej: "+(difference>0?"+":"")+kcalToKj(difference)+" kJ";
-  status.style.color="#4c5c9b";
-  status.style.background="#edf1ff";
+  if(actual<=0){
+    if(arc)arc.style.stroke="#aeb4c5";
+    status.textContent="Zatím bez záznamu jídel.";
+    status.style.color="#687087";status.style.background="#f0f2f7";
+    return;
+  }
+  const deviation=Math.abs(difference)/expenditure;
+  let state,color,bg;
+  if(deviation<=0.10){state="Blízko orientačnímu odhadu";color="#249b69";bg="#e8f6ef";}
+  else if(deviation<=0.20){state="Menší rozdíl oproti odhadu";color="#c5a329";bg="#fbf5dc";}
+  else if(deviation<=0.35){state="Větší rozdíl oproti odhadu";color="#e58a32";bg="#fff0e2";}
+  else{state="Výraznější rozdíl oproti odhadu";color="#d84b4b";bg="#fdeaea";}
+  if(arc)arc.style.stroke=color;
+  const direction=difference<0?"pod":difference>0?"nad":"na úrovni";
+  status.textContent=state+" · příjem je "+direction+" odhadovaným výdejem";
+  status.style.color=color;
+  status.style.background=bg;
 }
 function renderMeals(){
   const list=$("mealList");list.innerHTML="";

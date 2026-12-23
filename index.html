@@ -8,7 +8,7 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=petrol-bg-1">
+  <link rel="stylesheet" href="./style.css?v=layout-unified-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -36,14 +36,14 @@
     </section>
 
     <section id="diaryPanel" hidden>
-      <div class="welcome-row"><div><p class="eyebrow">DNEŠNÍ PŘEHLED</p><h2 id="welcomeTitle">Můj den</h2></div><div class="header-actions"><button id="profileToggleBtn" class="profile-avatar-btn" type="button" aria-label="Zobrazit profil" aria-expanded="false" title="Zobrazit profil">👤</button><button id="logoutBtn" class="secondary small">Odhlásit</button></div></div>
+      <div class="welcome-row"><div class="welcome-title-group"><p class="eyebrow">DNEŠNÍ PŘEHLED</p><div class="welcome-title-line"><h2 id="welcomeTitle">Můj den</h2><span id="selectedDateLabel" class="selected-date-label"></span></div></div><div class="header-actions"><button id="profileToggleBtn" class="profile-avatar-btn" type="button" aria-label="Zobrazit profil" aria-expanded="false" title="Zobrazit profil">👤</button></div></div>
       <nav class="section-nav" aria-label="Hlavní navigace deníku">
         <a href="#overviewSection" class="nav-tab active"><span>📊</span> Přehled</a>
         <a href="#mealSection" class="nav-tab"><span>🍽️</span> Jídelníček</a>
         <a href="#activitySection" class="nav-tab"><span>🏃</span> Aktivity</a>
       </nav>
       <section class="panel profile-panel" id="profilePanel">
-        <div class="section-heading"><div><p class="eyebrow">OSOBNÍ NASTAVENÍ</p><h2>Můj profil</h2></div><span class="profile-icon">👤</span></div>
+        <div class="section-heading"><div><p class="eyebrow">OSOBNÍ NASTAVENÍ</p><h2>Můj profil</h2></div><button id="logoutBtn" class="secondary small">Odhlásit se</button></div>
         <p class="muted profile-intro">Vyplň základní údaje. Uloží se bezpečně k tvému účtu a příště už je nebudeš zadávat znovu.</p>
         <form id="profileForm" class="profile-form">
           <label>Věk (roky)<input id="profileAge" type="number" min="18" max="110" required placeholder="Např. 35"></label>
@@ -60,7 +60,6 @@
         </div>
         <p class="profile-note">BMI je pouze orientační ukazatel. Základ výdeje se odhaduje jako klidový metabolismus × 1,2; zaznamenané aktivity se přičítají zvlášť, aby se stejný pohyb nezapočítal dvakrát. Jde o orientační výpočet, nikoli zdravotní doporučení.</p>
       </section>
-      <div class="panel date-panel"><label>Datum<input type="date" id="entryDate"></label></div>
       <section class="daily-dashboard" id="overviewSection" aria-label="Denní souhrn živin">
         <article class="kcal-card">
           <div class="kcal-heading"><div><p class="eyebrow">ENERGIE ZA CELÝ DEN</p><h2>Kalorický přehled</h2></div><span class="kcal-icon" aria-hidden="true">⚡</span></div>
@@ -115,6 +114,7 @@
           <p class="muted full">Hodnoty se přepočítají podle zadaného množství. Pokud databáze potravinu nenajde nebo jsou údaje neúplné, lze je vyplnit ručně podle obalu.</p>
         </form>
       </section>
+      <div class="panel date-panel"><label>Vybraný den<input type="date" id="entryDate"></label></div>
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow">ZÁZNAMY</p><h2>Jídla během dne</h2></div></div>
         <div id="mealList" class="meal-list"><p class="muted">Zatím tu nejsou žádné záznamy.</p></div>
@@ -142,6 +142,6 @@
     </section>
     <footer>Soukromý přehled jídel a živin.<br><small>Zdroje nutričních údajů: <a href="https://kcalori.cz/data" target="_blank" rel="noopener">kCalori</a> a <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL 1.0) · <a href="https://calortracker.com/developers" target="_blank" rel="noopener">USDA FoodData Central přes CalorTracker</a> (CC0).</small><br><small>Vyhledávání kombinuje několik bezplatných databází bez registrace. Údaje z obalů se mohou lišit.</small></footer>
   </main>
-  <script src="./app.js?v=activity9"></script>
+  <script src="./app.js?v=layout-unified-1"></script>
 </body>
 </html>

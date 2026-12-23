@@ -211,20 +211,20 @@ footer a:hover{text-decoration:underline}
 }
 .section-nav::-webkit-scrollbar{display:none}
 .nav-tab{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  flex:1 1 0;min-width:0;min-height:48px;padding:9px 7px;
-  border:1px solid rgba(255,255,255,.16);border-radius:13px;
-  color:#e7edff;background:rgba(255,255,255,.075);
-  text-decoration:none;font-size:14px;font-weight:850;white-space:nowrap;
-  transition:background .18s,color .18s,box-shadow .18s,border-color .18s
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  flex:1 1 0;min-width:0;min-height:48px;padding:5px 2px;
+  border:0;border-radius:0;
+  color:#e7edff;background:transparent;
+  text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap;
+  transition:color .18s,opacity .18s
 }
-.nav-tab span{font-size:18px}
-.nav-tab:hover{background:rgba(255,255,255,.17);color:#fff;border-color:rgba(255,255,255,.35)}
-.nav-tab.active{color:#26385f;background:#fff;border-color:#fff;box-shadow:0 4px 13px rgba(8,18,44,.22)}
+.nav-tab span{font-size:18px;line-height:1.15}
+.nav-tab:hover{color:#fff;opacity:.85}
+.nav-tab.active{color:#fff;background:transparent;box-shadow:inset 0 -3px 0 #fff}
 #overviewSection,#mealSection,#activitySection,#profilePanel{scroll-margin-top:88px}
 @media(max-width:520px){
- .section-nav{top:0;gap:6px;margin:0 -3px 18px;padding:8px;border-radius:16px}
- .nav-tab{min-height:45px;padding:9px 13px;font-size:12px;gap:6px}
+ .section-nav{top:0;gap:2px;margin:0 -3px 18px;padding:6px;border-radius:16px}
+ .nav-tab{min-height:46px;padding:5px 1px;font-size:10px;gap:3px}
  .nav-tab span{font-size:16px}
 }
 

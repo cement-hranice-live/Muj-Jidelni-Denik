@@ -173,3 +173,27 @@ footer a:hover{text-decoration:underline}
 .gauge-accent{stroke:#269b78;stroke-dasharray:622 622;stroke-dashoffset:622;transition:stroke-dashoffset .45s ease,stroke .25s ease}
 .kcal-recommendation{margin:8px 0 0;text-align:center;color:#596582;font-size:13px;font-weight:750}
 .energy-status{display:table;margin:8px auto 0;padding:5px 11px;border-radius:20px;background:#fff3df;color:#b87926;font-size:12px;font-weight:800;text-align:center}
+
+/* Evidence denních aktivit a souhrn příjmu/výdeje */
+.energy-balance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-5px 0 18px}
+.balance-card{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px;border:1px solid #e6e9f4;border-radius:16px;background:#fff;box-shadow:0 5px 16px rgba(43,55,90,.04)}
+.balance-card span{font-size:12px;font-weight:800;color:#68738d}
+.balance-card strong{font-size:clamp(19px,4vw,25px);color:#35436d;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.balance-card small{font-size:10px;color:#8790a3}
+.balance-card.intake{background:linear-gradient(145deg,#f0f4ff,#fff);border-color:#dfe6fb}
+.balance-card.expenditure{background:linear-gradient(145deg,#eefaf5,#fff);border-color:#d9f0e4}
+.balance-card.difference{background:linear-gradient(145deg,#fff8eb,#fff);border-color:#f4e8cf}
+.activity-panel{border-top:4px solid #58a987}
+.activity-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.activity-estimate{margin:0;padding:11px 13px;border-radius:12px;background:#eff8f3;color:#278461;font-size:13px;font-weight:750}
+.activity-list-heading{display:flex;align-items:center;gap:7px;margin:18px 0 9px;color:#68738d;font-size:12px}
+.activity-list-heading h3{margin:0 auto 0 0;font-size:14px;color:#34436b}
+.activity-list-heading strong{font-size:15px;color:#278461}
+.activity-list{display:grid;gap:8px}
+.activity-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid #e3f0e9;border-left:4px solid #58a987;border-radius:13px;background:#f5fbf7}
+.activity-item strong{display:block;color:#34436b;font-size:14px}
+.activity-item small{display:block;color:#7a8798;font-size:12px}
+.activity-actions{text-align:right;white-space:nowrap;flex-shrink:0}
+.activity-actions strong{font-size:13px;color:#278461}
+.activity-note{margin:13px 0 0;padding:10px 12px;border-radius:12px;background:#f7f8fc;color:#778096;font-size:11px}
+@media(max-width:520px){.energy-balance-grid{grid-template-columns:1fr 1fr}.balance-card:last-child{grid-column:1/-1}.activity-form{grid-template-columns:1fr}.activity-form>*{grid-column:1}.activity-item{align-items:flex-start}.activity-actions{white-space:normal}}

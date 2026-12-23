@@ -57,7 +57,7 @@ function renderProfileResults(p){
 async function loadProfile(){
   const {data,error}=await client.from("user_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
   if(error){
-    $("profileStatus").textContent=error.message.includes("user_profiles")?"Nejprve je potřeba dokončit jednorázové nastavení profilu v databázi.":"Profil se nepodařilo načíst: "+error.message;
+    $("profileStatus").textContent="Profil se nepodařilo načíst: "+error.message;
     return;
   }
   profile=data;

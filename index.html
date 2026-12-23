@@ -8,7 +8,7 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=colorful1">
+  <link rel="stylesheet" href="./style.css?v=gauge1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -38,11 +38,33 @@
     <section id="diaryPanel" hidden>
       <div class="welcome-row"><div><p class="eyebrow">DNEŠNÍ PŘEHLED</p><h2 id="welcomeTitle">Můj den</h2></div><button id="logoutBtn" class="secondary small">Odhlásit</button></div>
       <div class="panel date-panel"><label>Datum<input type="date" id="entryDate"></label></div>
-      <section class="summary-grid">
-        <article class="summary-card"><span>Energie</span><strong id="totalEnergy">0</strong><small>kcal · orientační součet</small></article>
-        <article class="summary-card"><span>Bílkoviny</span><strong id="totalProtein">0 g</strong><small>součet za den</small></article>
-        <article class="summary-card"><span>Sacharidy</span><strong id="totalCarbs">0 g</strong><small>součet za den</small></article>
-        <article class="summary-card"><span>Tuky</span><strong id="totalFat">0 g</strong><small>součet za den</small></article>
+      <section class="daily-dashboard" aria-label="Denní souhrn živin">
+        <article class="kcal-card">
+          <div class="kcal-heading"><div><p class="eyebrow">ENERGIE ZA CELÝ DEN</p><h2>Kalorický přehled</h2></div><span class="kcal-icon" aria-hidden="true">⚡</span></div>
+          <div class="kcal-gauge-wrap">
+            <div class="kcal-gauge" role="img" aria-label="Celkový příjem energie v kilokaloriích">
+              <svg class="kcal-gauge-svg" viewBox="0 0 240 240" aria-hidden="true">
+                <defs>
+                  <linearGradient id="kcalGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#6c83e8"/>
+                    <stop offset="55%" stop-color="#8b70d1"/>
+                    <stop offset="100%" stop-color="#e58caf"/>
+                  </linearGradient>
+                </defs>
+                <circle class="gauge-track" cx="120" cy="120" r="99"/>
+                <circle class="gauge-accent" cx="120" cy="120" r="99"/>
+                <circle class="gauge-inner" cx="120" cy="120" r="78"/>
+              </svg>
+              <div class="kcal-gauge-value"><strong id="totalEnergy">0</strong><span>kcal</span></div>
+            </div>
+          </div>
+          <p class="kcal-caption">Celková energie ze všech dnešních jídel</p>
+        </article>
+        <div class="macro-grid" aria-label="Součet makroživin">
+          <article class="macro-card protein-card"><span class="macro-icon" aria-hidden="true">💪</span><span class="macro-label">Bílkoviny</span><strong id="totalProtein">0 g</strong><small>celkem za den</small></article>
+          <article class="macro-card carbs-card"><span class="macro-icon" aria-hidden="true">🌾</span><span class="macro-label">Sacharidy</span><strong id="totalCarbs">0 g</strong><small>celkem za den</small></article>
+          <article class="macro-card fat-card"><span class="macro-icon" aria-hidden="true">🥑</span><span class="macro-label">Tuky</span><strong id="totalFat">0 g</strong><small>celkem za den</small></article>
+        </div>
       </section>
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow" id="mealFormEyebrow">NOVÝ ZÁZNAM</p><h2 id="mealFormTitle">Přidat jídlo</h2></div></div>

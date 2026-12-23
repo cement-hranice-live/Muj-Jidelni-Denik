@@ -14,8 +14,9 @@ function message(text, error=false){$("authMessage").textContent=text;$("authMes
 function dateValue(){return $("entryDate").value || new Date().toISOString().slice(0,10);}
 function number(id){return Number($(id).value)||0;}
 function totals(){
-  const t=meals.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;return a;},{kcal:0,protein:0,carbs:0,fat:0});
+  const t=meals.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;if(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""){a.fiber+=Number(m.fiber_g)||0;a.fiberCount++;}return a;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0,fiberCount:0});
   $("totalEnergy").textContent=Math.round(t.kcal);$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
+  $("totalFiber").textContent=t.fiberCount?t.fiber.toFixed(1)+" g":"—";
 }
 function renderMeals(){
   const list=$("mealList");list.innerHTML="";
@@ -26,12 +27,12 @@ function renderMeals(){
   const orderedTypes=[...mealOrder.filter(type=>groups.has(type)),...[...groups.keys()].filter(type=>!mealOrder.includes(type))];
   orderedTypes.forEach(type=>{
     const entries=groups.get(type);
-    const sum=entries.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;return a;},{kcal:0,protein:0,carbs:0,fat:0});
+    const sum=entries.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;if(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""){a.fiber+=Number(m.fiber_g)||0;a.fiberCount++;}return a;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0,fiberCount:0});
     const group=document.createElement("section");group.className="meal-group";
     const heading=document.createElement("div");heading.className="meal-group-heading";
     const headingText=document.createElement("div");
     const title=document.createElement("h3");title.textContent=type;
-    const detail=document.createElement("small");detail.textContent="Bílkoviny "+sum.protein.toFixed(1)+" g · Sacharidy "+sum.carbs.toFixed(1)+" g · Tuky "+sum.fat.toFixed(1)+" g";
+    const detail=document.createElement("small");detail.textContent="Bílkoviny "+sum.protein.toFixed(1)+" g · Sacharidy "+sum.carbs.toFixed(1)+" g · Tuky "+sum.fat.toFixed(1)+" g"+(sum.fiberCount?" · Vláknina "+sum.fiber.toFixed(1)+" g":"");
     headingText.append(title,detail);
     const energy=document.createElement("strong");energy.className="meal-group-energy";energy.textContent=Math.round(sum.kcal)+" kcal";
     heading.append(headingText,energy);group.append(heading);
@@ -40,7 +41,7 @@ function renderMeals(){
       const left=document.createElement("div"),right=document.createElement("div");right.className="right";
       const foodTitle=document.createElement("strong");foodTitle.textContent=m.food_name;
       const meta=document.createElement("small");meta.textContent=(m.grams??"")+" "+(m.quantity_unit||"g");
-      const nutrition=document.createElement("small");nutrition.className="meal-nutrition";nutrition.textContent="Bílkoviny "+(Number(m.protein_g)||0).toFixed(1)+" g · Sacharidy "+(Number(m.carbs_g)||0).toFixed(1)+" g · Tuky "+(Number(m.fat_g)||0).toFixed(1)+" g";
+      const nutrition=document.createElement("small");nutrition.className="meal-nutrition";nutrition.textContent="Bílkoviny "+(Number(m.protein_g)||0).toFixed(1)+" g · Sacharidy "+(Number(m.carbs_g)||0).toFixed(1)+" g · Tuky "+(Number(m.fat_g)||0).toFixed(1)+" g"+(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""?" · Vláknina "+Number(m.fiber_g).toFixed(1)+" g":"");
       const itemEnergy=document.createElement("strong");itemEnergy.textContent=Math.round(Number(m.energy_kcal)||0)+" kcal";
       const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
       const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
@@ -175,12 +176,14 @@ function productNutrition(product, unit){
   const protein=read("proteins");
   const carbs=read("carbohydrates");
   const fat=read("fat");
+  const fiber=read("fiber");
   return {
     kcal:kcal.value,
     protein:protein.value,
     carbs:carbs.value,
     fat:fat.value,
-    approximate:[kcal,protein,carbs,fat].some(item=>item.fallback)
+    fiber:fiber.value,
+    approximate:[kcal,protein,carbs,fat,fiber].some(item=>item.fallback)
   };
 }
 function setNutritionBasis(unit){
@@ -217,9 +220,9 @@ function applySelectedProduct(){
   if(unit==="ks"){
     const weight=number("pieceWeight");
     if(weight>0){
-      for(const key of ["kcal","protein","carbs","fat"]) values[key]=values[key]===null?null:values[key]*weight/100;
+      for(const key of ["kcal","protein","carbs","fat","fiber"]) values[key]=values[key]===null?null:values[key]*weight/100;
     }else{
-      values={kcal:null,protein:null,carbs:null,fat:null,approximate:false};
+      values={kcal:null,protein:null,carbs:null,fat:null,fiber:null,approximate:false};
     }
   }
   $("foodName").value=[selectedProduct.product_name,selectedProduct.brands].filter(Boolean).join(" – ").slice(0,100);
@@ -227,7 +230,8 @@ function applySelectedProduct(){
   $("protein").value=values.protein===null?"":Number(values.protein.toFixed(1));
   $("carbs").value=values.carbs===null?"":Number(values.carbs.toFixed(1));
   $("fat").value=values.fat===null?"":Number(values.fat.toFixed(1));
-  const missing=Object.entries(values).filter(([k,v])=>!["approximate"].includes(k)&&v===null).map(([k])=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[k]));
+  $("fiber").value=values.fiber===null?"":Number(values.fiber.toFixed(1));
+  const missing=Object.entries(values).filter(([k,v])=>!["approximate","fiber"].includes(k)&&v===null).map(([k])=>({kcal:"energie",protein:"bílkoviny",carbs:"sacharidy",fat:"tuky"}[k]));
   $("nutrientFields").hidden=!missing.length;
   $("manualNutritionBtn").hidden=!missing.length;
   $("searchStatus").textContent=missing.length
@@ -314,7 +318,8 @@ async function searchKcalori(term){
         ["energy-kcal_"+suffix]:Number(f.kcal),
         ["proteins_"+suffix]:Number(f.protein),
         ["carbohydrates_"+suffix]:Number(f.carbs),
-        ["fat_"+suffix]:Number(f.fat)
+        ["fat_"+suffix]:Number(f.fat),
+        ["fiber_"+suffix]:f.fiber??f.fiber_g??f.fibre
       },
       _liquid:!!f.liquid
     };
@@ -332,7 +337,8 @@ async function searchCalorTracker(term){
       "energy-kcal_100g":f.per100g?.energyKcal,
       "proteins_100g":f.per100g?.proteinG,
       "carbohydrates_100g":f.per100g?.carbsG,
-      "fat_100g":f.per100g?.fatG
+      "fat_100g":f.per100g?.fatG,
+      "fiber_100g":f.per100g?.fiberG
     }
   }));
 }
@@ -452,6 +458,7 @@ function editMeal(meal){
   $("protein").value=((Number(meal.protein_g)||0)*factor).toFixed(1);
   $("carbs").value=((Number(meal.carbs_g)||0)*factor).toFixed(1);
   $("fat").value=((Number(meal.fat_g)||0)*factor).toFixed(1);
+  $("fiber").value=meal.fiber_g===null||meal.fiber_g===undefined?"":(Number(meal.fiber_g)*factor).toFixed(1);
   setNutritionBasis($("quantityUnit").value);
   const saveButton=$("mealForm").querySelector('button[type="submit"]');
   saveButton.textContent="Uložit změny";
@@ -487,6 +494,13 @@ $("mealForm").addEventListener("submit",async e=>{
   }
   const nutrientIds=["kcal","protein","carbs","fat"];
   const missingNutrients=nutrientIds.filter(id=>$(id).value.trim()===""||!Number.isFinite(Number($(id).value))||Number($(id).value)<0);
+  const fiberValue=$("fiber").value.trim();
+  if(fiberValue!==""&&(!Number.isFinite(Number(fiberValue))||Number(fiberValue)<0)){
+    $("nutrientFields").hidden=false;
+    status.textContent="Zkontroluj prosím hodnotu vlákniny. Může zůstat prázdná, pokud ji databáze neuvádí.";
+    setSaveState("is-error","Zkontroluj vlákninu");
+    return;
+  }
   if(missingNutrients.length){
     $("nutrientFields").hidden=false;
     $("manualNutritionBtn").hidden=true;
@@ -505,7 +519,8 @@ $("mealForm").addEventListener("submit",async e=>{
     energy_kcal:number("kcal")*factor,
     protein_g:number("protein")*factor,
     carbs_g:number("carbs")*factor,
-    fat_g:number("fat")*factor
+    fat_g:number("fat")*factor,
+    fiber_g:$("fiber").value.trim()===""?null:Number($("fiber").value)*factor
   };
   saveButton.disabled=true;
   setSaveState("is-saving","Ukládám…");

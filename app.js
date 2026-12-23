@@ -7,8 +7,10 @@ const $ = (id) => document.getElementById(id);
 const authPanel = $("authPanel"), diaryPanel = $("diaryPanel"), setupNotice = $("setupNotice");
 let currentUser = null;
 let meals = [];
+let activities = [];
 let selectedProduct = null;
 let editingMealId = null;
+let editingActivityId = null;
 
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}
 function dateValue(){return $("entryDate").value || new Date().toISOString().slice(0,10);}
@@ -20,36 +22,46 @@ function totals(){
   $("totalFiber").textContent=t.fiberCount?t.fiber.toFixed(1)+" g":"—";
   updateEnergyGauge(t.kcal);
 }
+function basalEnergy(p){
+  const age=Number(p?.age),height=Number(p?.height_cm),weight=Number(p?.weight_kg);
+  if(!(age>=18&&height>0&&weight>0))return null;
+  return 10*weight+6.25*height-5*age+(p.sex==="male"?5:-161);
+}
+function estimateDailyEnergy(p){
+  const bmr=basalEnergy(p);
+  return bmr===null?null:bmr*1.2;
+}
+function activityEnergyTotal(){
+  return activities.reduce((sum,a)=>sum+(Number(a.energy_kcal)||0),0);
+}
 function updateEnergyGauge(actual){
-  const target=profile?estimateDailyEnergy(profile):null;
+  const base=profile?estimateDailyEnergy(profile):null;
+  const activity=activityEnergyTotal();
+  const expenditure=base===null?null:base+activity;
+  const difference=expenditure===null?null:actual-expenditure;
   const gauge=$(".kcal-gauge");
   const arc=$(".gauge-accent");
   const recommendation=$("recommendedEnergy");
   const status=$("energyStatus");
-  if(!target||!Number.isFinite(target)){
-    recommendation.textContent="Doporučený příjem se zobrazí po vyplnění profilu.";
-    status.textContent="Orientační výpočet podle profilu";
-    if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="#d99a45";}
-    if(gauge)gauge.setAttribute("aria-label","Zatím není nastaven orientační denní příjem energie");
+  $("totalExpenditure").textContent=expenditure===null?"—":kcalToKj(expenditure);
+  $("totalDifference").textContent=difference===null?"—":(difference>0?"+":"")+kcalToKj(difference);
+  $("activityEnergyTotal").textContent=kcalToKj(activity);
+  if(expenditure===null){
+    recommendation.textContent="Výdej se zobrazí po vyplnění profilu.";
+    status.textContent="Orientační výpočet";
+    if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="#8b73c8";}
+    if(gauge)gauge.setAttribute("aria-label","Příjem energie "+kcalToKj(actual)+" kilojoulů. Pro výpočet výdeje doplň profil.");
     return;
   }
-  const ratio=actual/target;
-  const progress=Math.min(ratio,1);
+  const ratio=expenditure>0?actual/expenditure:0;
   const circumference=622;
-  const color=ratio<0.9?"#e59a3b":ratio<=1.1?"#269b78":"#d95363";
-  const label=actual<=0?"Zatím bez záznamu":ratio<0.9?"Pod orientačním rozmezím":ratio<=1.1?"V orientačním rozmezí":"Nad orientačním rozmezím";
-  if(arc){arc.style.strokeDasharray=circumference+" "+circumference;arc.style.strokeDashoffset=String(circumference*(1-progress));arc.style.stroke=color;}
-  if(gauge)gauge.setAttribute("aria-label","Skutečný příjem "+kcalToKj(actual)+" kilojoulů. Orientační denní potřeba "+kcalToKj(target)+" kilojoulů.");
-  recommendation.textContent="Orientační potřeba: "+kcalToKj(target)+" kJ / den";
-  status.textContent=label;
-  status.style.color=color;
-  status.style.background=ratio<0.9?"#fff3df":ratio<=1.1?"#e4f6ed":"#ffeaed";
-}
-function estimateDailyEnergy(p){
-  const age=Number(p.age),height=Number(p.height_cm),weight=Number(p.weight_kg),activity=Number(p.activity_factor||1.2);
-  if(!(age>=18&&height>0&&weight>0&&activity>0))return null;
-  const bmr=10*weight+6.25*height-5*age+(p.sex==="male"?5:-161);
-  return bmr*activity;
+  const progress=Math.min(ratio,1);
+  if(arc){arc.style.strokeDasharray=circumference+" "+circumference;arc.style.strokeDashoffset=String(circumference*(1-progress));arc.style.stroke="#7185d8";}
+  if(gauge)gauge.setAttribute("aria-label","Příjem "+kcalToKj(actual)+" kilojoulů. Odhad výdeje "+kcalToKj(expenditure)+" kilojoulů.");
+  recommendation.textContent="Odhad výdeje dnes: "+kcalToKj(expenditure)+" kJ";
+  status.textContent="Rozdíl příjem − výdej: "+(difference>0?"+":"")+kcalToKj(difference)+" kJ";
+  status.style.color="#4c5c9b";
+  status.style.background="#edf1ff";
 }
 function renderMeals(){
   const list=$("mealList");list.innerHTML="";
@@ -89,6 +101,104 @@ async function loadMeals(){
   if(error){message("Záznamy se nepodařilo načíst: "+error.message,true);return;}
   meals=data||[];renderMeals();
 }
+const activityTypes={
+  walk:{label:"Chůze – běžná",met:3.5},brisk_walk:{label:"Chůze – svižná",met:4.5},
+  run:{label:"Běh",met:8},bike:{label:"Jízda na kole",met:6.8},
+  swim:{label:"Plavání",met:6},strength:{label:"Posilování",met:5},
+  hike:{label:"Turistika",met:6},yoga:{label:"Jóga / protahování",met:2.5},
+  football:{label:"Fotbal / intenzivní sport",met:7},other:{label:"Jiná aktivita",met:4}
+};
+function estimateActivityKcal(type,minutes){
+  const weight=Number(profile?.weight_kg)||0;
+  const met=activityTypes[type]?.met||4;
+  if(!(weight>0&&minutes>0))return 0;
+  return Math.round((met-1)*weight*minutes/60);
+}
+function refreshActivityEstimate(){
+  const minutes=Number($("activityDuration").value)||0;
+  const kcal=estimateActivityKcal($("activityType").value,minutes);
+  $("activityEstimate").textContent=profile&&minutes>0?"Orientační výdej: "+kcalToKj(kcal)+" kJ":"Pro odhad výdeje nejprve vyplň profil a dobu aktivity.";
+}
+function renderActivities(){
+  const list=$("activityList");
+  list.innerHTML="";
+  if(!activities.length){
+    list.innerHTML='<p class="muted">Pro tento den zatím nejsou zaznamenané aktivity.</p>';
+  }else{
+    activities.forEach(a=>{
+      const row=document.createElement("div");row.className="activity-item";
+      const info=document.createElement("div");
+      const title=document.createElement("strong");title.textContent=activityTypes[a.activity_type]?.label||a.activity_type;
+      const meta=document.createElement("small");meta.textContent=Number(a.duration_minutes)+" min";
+      info.append(title,meta);
+      const right=document.createElement("div");right.className="activity-actions";
+      const energy=document.createElement("strong");energy.textContent=kcalToKj(a.energy_kcal)+" kJ";
+      const edit=document.createElement("button");edit.type="button";edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editActivity(a));
+      const del=document.createElement("button");del.type="button";del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteActivity(a.id));
+      right.append(energy,edit,del);row.append(info,right);list.append(row);
+    });
+  }
+  $("activityEnergyTotal").textContent=kcalToKj(activityEnergyTotal());
+  const foodKcal=meals.reduce((sum,m)=>sum+(Number(m.energy_kcal)||0),0);
+  updateEnergyGauge(foodKcal);
+}
+async function loadActivities(){
+  const {data,error}=await client.from("activity_entries").select("*").eq("activity_date",dateValue()).order("created_at");
+  if(error){$("activityStatus").textContent="Aktivity se nepodařilo načíst: "+error.message;return;}
+  activities=data||[];renderActivities();
+}
+function resetActivityEditor(){
+  editingActivityId=null;
+  $("activityForm").reset();
+  $("activityFormTitle").textContent="Přidat aktivitu";
+  $("saveActivityBtn").textContent="Uložit aktivitu";
+  $("cancelActivityBtn").hidden=true;
+  refreshActivityEstimate();
+}
+function editActivity(activity){
+  editingActivityId=activity.id;
+  $("activityType").value=activity.activity_type;
+  $("activityDuration").value=activity.duration_minutes;
+  $("activityFormTitle").textContent="Upravit aktivitu";
+  $("saveActivityBtn").textContent="Uložit změny";
+  $("cancelActivityBtn").hidden=false;
+  refreshActivityEstimate();
+  $("activityForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function deleteActivity(id){
+  const {error}=await client.from("activity_entries").delete().eq("id",id).eq("user_id",currentUser.id);
+  if(error){$("activityStatus").textContent="Aktivitu se nepodařilo smazat: "+error.message;return;}
+  $("activityStatus").textContent="Aktivita byla smazána.";
+  await loadActivities();
+}
+$("activityType").addEventListener("change",refreshActivityEstimate);
+$("activityDuration").addEventListener("input",refreshActivityEstimate);
+$("cancelActivityBtn").addEventListener("click",resetActivityEditor);
+$("activityForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!client||!currentUser)return;
+  const type=$("activityType").value,minutes=Number($("activityDuration").value);
+  if(!activityTypes[type]||!(minutes>0&&minutes<=1440)){ $("activityStatus").textContent="Zkontroluj typ aktivity a délku v minutách.";return; }
+  if(!profile){$("activityStatus").textContent="Nejprve vyplň profil, aby šlo odhadnout výdej.";return;}
+  const energy=estimateActivityKcal(type,minutes);
+  const payload={user_id:currentUser.id,activity_date:dateValue(),activity_type:type,duration_minutes:minutes,energy_kcal:energy};
+  $("saveActivityBtn").disabled=true;
+  $("activityStatus").textContent="Ukládám aktivitu…";
+  try{
+    const result=editingActivityId
+      ?await client.from("activity_entries").update(payload).eq("id",editingActivityId).eq("user_id",currentUser.id).select("id").maybeSingle()
+      :await client.from("activity_entries").insert(payload);
+    if(result.error||(editingActivityId&&!result.data)){
+      $("activityStatus").textContent="Aktivitu se nepodařilo uložit: "+(result.error?.message||"záznam nebyl nalezen.");return;
+    }
+    const wasEditing=!!editingActivityId;
+    resetActivityEditor();
+    $("activityStatus").textContent=wasEditing?"Změny aktivity byly uloženy.":"Aktivita byla uložena.";
+    await loadActivities();
+  }catch(error){
+    $("activityStatus").textContent="Při ukládání nastala chyba: "+error.message;
+  }finally{$("saveActivityBtn").disabled=false;}
+});
 
 let profile = null;
 function renderProfileResults(p){
@@ -164,7 +274,7 @@ $("profileToggleBtn").addEventListener("click",()=>{
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
-  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);await loadProfile();await loadMeals();}
+  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);await loadProfile();await loadMeals();await loadActivities();}
 }
 async function auth(){
   if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}
@@ -175,7 +285,7 @@ async function auth(){
 }
 $("authForm").addEventListener("submit",e=>{e.preventDefault();auth();});
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
-$("entryDate").addEventListener("change",loadMeals);
+$("entryDate").addEventListener("change",async()=>{await loadMeals();await loadActivities();});
 
 function nutrientValue(n, keys){
   for(const key of keys){

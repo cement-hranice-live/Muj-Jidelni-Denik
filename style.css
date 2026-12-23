@@ -227,3 +227,45 @@ footer a:hover{text-decoration:underline}
  .nav-tab{min-height:45px;padding:9px 13px;font-size:12px;gap:6px}
  .nav-tab span{font-size:16px}
 }
+
+
+/* Sjednocený horní panel, datum a vzhled všech informačních karet */
+.welcome-row{position:relative;align-items:center;min-height:54px;padding-right:58px}
+.welcome-title-group{min-width:0}
+.welcome-title-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.selected-date-label{color:#e4f4ef;font-size:14px;font-weight:700;letter-spacing:.1px}
+.header-actions{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.profile-avatar-btn{width:48px;height:48px;border:2px solid rgba(255,255,255,.9);background:linear-gradient(145deg,#e8f5f0,#cce5dc);box-shadow:0 4px 14px rgba(0,35,32,.25)}
+.profile-avatar-btn:hover,.profile-avatar-btn.is-open{background:#fff;border-color:#fff}
+.date-panel{border:1px solid #e8eaf3;border-radius:21px;background:rgba(255,255,255,.96);box-shadow:var(--shadow);padding:16px 20px}
+.date-panel label{max-width:320px}
+.profile-panel{border-top:1px solid #e8eaf3}
+.activity-panel{border-top:1px solid #e8eaf3}
+
+/* Karty a rámečky mají společný čistý vzhled; barevné stavy zůstávají v údajích */
+.kcal-card,.macro-card,.balance-card,.summary-card,.meal-group,.activity-item{
+  background:#fff!important;
+  border:1px solid #e5e9ef!important;
+  border-radius:18px;
+  box-shadow:0 5px 17px rgba(24,54,51,.07);
+}
+.kcal-card{background:#fff!important}
+.macro-card{color:var(--ink)}
+.macro-icon{background:#f0f3f5!important}
+.macro-label{color:#526477!important}
+.balance-card{border-left:4px solid #9aadb0!important}
+.balance-card.intake,.balance-card.expenditure,.balance-card.difference{background:#fff!important}
+.summary-card:before{display:none}
+.meal-group-heading,.meal-group:nth-child(3n+2) .meal-group-heading,.meal-group:nth-child(3n+3) .meal-group-heading{
+  background:#f3f6f5;border-bottom:1px solid #e5e9ef
+}
+.meal-item,.meal-item:nth-child(4n+2),.meal-item:nth-child(4n+3),.meal-item:nth-child(4n+4){
+  background:#f8faf9;border-left-color:#9aadb0
+}
+.kcal-gauge{filter:none}
+@media(max-width:520px){
+  .welcome-row{padding-right:52px}
+  .selected-date-label{font-size:12px}
+  .profile-avatar-btn{width:44px;height:44px}
+  .date-panel label{max-width:none}
+}

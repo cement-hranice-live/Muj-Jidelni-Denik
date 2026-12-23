@@ -145,3 +145,9 @@ footer a:hover{text-decoration:underline}
 .profile-stat small{font-size:10px;color:#7b8499}
 .profile-note{margin:13px 0 0;padding:10px 12px;border-radius:12px;background:#f7f8fc;color:#778096;font-size:11px}
 @media(max-width:520px){.profile-form{grid-template-columns:1fr}.profile-form>*{grid-column:1}.profile-results{grid-template-columns:1fr}.profile-stat{padding:10px}.profile-stat strong{font-size:23px}}
+
+/* Profil se otevírá z kompaktní ikony v horní liště */
+.header-actions{display:flex;align-items:center;gap:9px}
+.profile-avatar-btn{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #e1e4f2;border-radius:50%;background:linear-gradient(145deg,#f0edff,#e6edff);font-size:20px;box-shadow:0 3px 10px rgba(67,66,125,.08)}
+.profile-avatar-btn.is-open{background:#e5e9ff;border-color:#aab5e8;box-shadow:0 0 0 3px #788ce01c}
+@media(max-width:390px){.header-actions{gap:6px}.profile-avatar-btn{width:38px;height:38px}}

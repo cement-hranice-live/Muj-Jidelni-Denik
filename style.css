@@ -151,3 +151,16 @@ footer a:hover{text-decoration:underline}
 .profile-avatar-btn{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #e1e4f2;border-radius:50%;background:linear-gradient(145deg,#f0edff,#e6edff);font-size:20px;box-shadow:0 3px 10px rgba(67,66,125,.08)}
 .profile-avatar-btn.is-open{background:#e5e9ff;border-color:#aab5e8;box-shadow:0 0 0 3px #788ce01c}
 @media(max-width:390px){.header-actions{gap:6px}.profile-avatar-btn{width:38px;height:38px}}
+
+
+/* Přehled jídel rozdělený podle denních chodů */
+.meal-list{gap:15px}
+.meal-group{overflow:hidden;border:1px solid #e8eaf3;border-radius:17px;background:#fff}
+.meal-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:linear-gradient(110deg,#f1f3ff,#f8f6ff);border-bottom:1px solid #eceefa}
+.meal-group:nth-child(3n+2) .meal-group-heading{background:linear-gradient(110deg,#eefaf5,#f7fcf9)}
+.meal-group:nth-child(3n+3) .meal-group-heading{background:linear-gradient(110deg,#fff5e9,#fffaf4)}
+.meal-group-heading h3{margin:0;color:#34436b;font-size:15px}
+.meal-group-heading small{display:block;margin-top:2px;color:#778198;font-size:11px}
+.meal-group-energy{flex-shrink:0;color:#45578e;font-size:15px;white-space:nowrap}
+.meal-group .meal-item{margin:8px;border-radius:12px}
+.meal-group .meal-item+.meal-item{margin-top:0}

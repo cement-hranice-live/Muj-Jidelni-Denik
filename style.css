@@ -202,8 +202,8 @@ footer a:hover{text-decoration:underline}
 /* Výrazná samostatná navigační lišta – trvale viditelná při posouvání */
 .section-nav{
   position:sticky;top:0;z-index:100;
-  display:flex;align-items:stretch;gap:9px;
-  margin:0 -4px 22px;padding:10px;overflow-x:auto;scrollbar-width:none;
+  display:flex;align-items:stretch;gap:7px;
+  margin:0 -4px 22px;padding:10px;overflow:hidden;
   background:linear-gradient(135deg,#263a68 0%,#394f83 55%,#51477e 100%);
   border:1px solid #7182ad;border-radius:19px;
   box-shadow:0 10px 28px rgba(27,42,79,.28),0 2px 6px rgba(27,42,79,.14);
@@ -212,7 +212,7 @@ footer a:hover{text-decoration:underline}
 .section-nav::-webkit-scrollbar{display:none}
 .nav-tab{
   display:flex;align-items:center;justify-content:center;gap:8px;
-  flex:1 0 auto;min-height:48px;padding:11px 16px;
+  flex:1 1 0;min-width:0;min-height:48px;padding:9px 7px;
   border:1px solid rgba(255,255,255,.16);border-radius:13px;
   color:#e7edff;background:rgba(255,255,255,.075);
   text-decoration:none;font-size:14px;font-weight:850;white-space:nowrap;

@@ -392,3 +392,74 @@ footer a{color:#287d70}
 .kcal-icon{background:#e8f3ef}
 .kcal-gauge-value span{color:#568078}
 .nav-tab.active,.nav-tab:hover,.nav-tab:focus-visible{color:#247b63!important}
+
+
+/* Minimalisticky vzhled bez zbytecnych karticek a ramecku */
+.panel,.notice,.date-panel{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:22px 2px!important;
+}
+.panel{
+  border-bottom:1px solid rgba(255,255,255,.2)!important;
+  margin-bottom:22px!important;
+}
+.section-heading{margin-bottom:18px}
+.kcal-card,.macro-card,.balance-card,.summary-card,.meal-group,.activity-item,.profile-stat{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.kcal-card{
+  border-bottom:1px solid rgba(255,255,255,.2)!important;
+  padding:18px 8px 22px!important;
+}
+.kcal-heading h2,.kcal-gauge-value strong{color:#fff!important}
+.kcal-caption,.kcal-gauge-value span,.kcal-recommendation{color:#e2f2ed!important}
+.nutrition-gauge-status{color:#f0faf7!important}
+.energy-status{background:rgba(255,255,255,.18)!important;color:#fff!important}
+.macro-grid{gap:4px!important}
+.macro-card{padding:14px 4px!important}
+.macro-card strong{color:#fff!important}
+.macro-label,.macro-card small{color:#e2f2ed!important}
+.macro-icon{background:rgba(255,255,255,.16)!important}
+.energy-balance-grid{gap:4px!important}
+.balance-card{padding:12px 8px!important;border-right:1px solid rgba(255,255,255,.18)!important}
+.balance-card:last-child{border-right:0!important}
+.balance-card span,.balance-card small{color:#d8eee8!important}
+.balance-card strong{color:#fff!important}
+.meal-group{overflow:visible!important;margin-bottom:18px!important}
+.meal-group-heading,.meal-group:nth-child(3n+2) .meal-group-heading,.meal-group:nth-child(3n+3) .meal-group-heading{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid #dce9e5!important;
+  padding:10px 2px!important;
+}
+.meal-group-heading h3,.meal-group-energy{color:#245b55!important}
+.meal-group .meal-item,.meal-item,.meal-item:nth-child(4n+2),.meal-item:nth-child(4n+3),.meal-item:nth-child(4n+4){
+  margin:0!important;
+  padding:12px 3px!important;
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid #e6eeeb!important;
+  border-radius:0!important;
+}
+.meal-item strong{color:#254b49!important}
+.activity-item{padding:12px 2px!important;border-bottom:1px solid #e6eeeb!important}
+.profile-results{gap:12px!important}
+.profile-stat{padding:10px 4px!important;border-bottom:1px solid #e6eeeb!important}
+.profile-stat span,.profile-stat strong,.profile-stat small{color:#254b49!important}
+.profile-note,.activity-note,.activity-estimate{
+  background:rgba(255,255,255,.14)!important;
+  color:#e8f5f1!important;
+  border:0!important;
+}
+.nutrient-fields{border:0!important;border-radius:14px!important}
+@media(max-width:520px){
+  .panel,.date-panel{padding:18px 1px!important}
+  .energy-balance-grid{gap:0!important}
+  .balance-card{padding:10px 5px!important}
+}

@@ -326,3 +326,28 @@ footer a:hover{text-decoration:underline}
   border:1px solid #e5e9ef!important;
   border-radius:18px;
 }
+
+
+/* Oprava barvy navigace a odstranění levých šedých pruhů bilance */
+.section-nav{
+  background:#fff!important;
+  border:1px solid #e5e9ef!important;
+  box-shadow:0 5px 17px rgba(24,54,51,.07)!important;
+}
+.section-nav .nav-tab{
+  color:#526477!important;
+}
+.section-nav .nav-tab:hover,
+.section-nav .nav-tab:focus-visible{
+  color:#247b63!important;
+}
+.section-nav .nav-tab.active{
+  color:#247b63!important;
+  box-shadow:none!important;
+}
+.energy-balance-grid .balance-card,
+.energy-balance-grid .balance-card.intake,
+.energy-balance-grid .balance-card.expenditure,
+.energy-balance-grid .balance-card.difference{
+  border-left:1px solid #e5e9ef!important;
+}

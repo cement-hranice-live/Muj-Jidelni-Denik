@@ -40,10 +40,68 @@ async function loadMeals(){
   if(error){message("Záznamy se nepodařilo načíst: "+error.message,true);return;}
   meals=data||[];renderMeals();
 }
+
+let profile = null;
+function renderProfileResults(p){
+  const age=Number(p.age),height=Number(p.height_cm),weight=Number(p.weight_kg);
+  if(!(age>=18&&height>0&&weight>0))return;
+  const bmi=weight/Math.pow(height/100,2);
+  const bmr=10*weight+6.25*height-5*age+(p.sex==="male"?5:-161);
+  const tdee=bmr*Number(p.activity_factor||1.2);
+  $("profileBmi").textContent=bmi.toFixed(1);
+  $("profileBmiText").textContent=bmi<18.5?"Pod orientačním rozmezím pro dospělé":bmi<25?"V orientačním rozmezí pro dospělé":bmi<30?"Nad orientačním rozmezím pro dospělé":"Výrazně nad orientačním rozmezím pro dospělé";
+  $("profileBmr").textContent=Math.round(bmr).toLocaleString("cs-CZ");
+  $("profileTdee").textContent=Math.round(tdee).toLocaleString("cs-CZ");
+  $("profileResults").hidden=false;
+}
+async function loadProfile(){
+  const {data,error}=await client.from("user_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
+  if(error){
+    $("profileStatus").textContent=error.message.includes("user_profiles")?"Nejprve je potřeba dokončit jednorázové nastavení profilu v databázi.":"Profil se nepodařilo načíst: "+error.message;
+    return;
+  }
+  profile=data;
+  if(!profile){$("profileResults").hidden=true;$("profileStatus").textContent="Vyplň údaje a ulož profil.";return;}
+  $("profileAge").value=profile.age;
+  $("profileHeight").value=profile.height_cm;
+  $("profileWeight").value=profile.weight_kg;
+  $("profileSex").value=profile.sex;
+  $("profileActivity").value=String(profile.activity_factor);
+  $("profileSaveBtn").textContent="Uložit změny";
+  $("profileStatus").textContent="Profil je uložený.";
+  renderProfileResults(profile);
+}
+async function saveProfile(e){
+  e.preventDefault();
+  if(!currentUser)return;
+  const age=Number($("profileAge").value),height=Number($("profileHeight").value),weight=Number($("profileWeight").value);
+  if(!(age>=18&&age<=110&&height>=120&&height<=230&&weight>=30&&weight<=300)){
+    $("profileStatus").textContent="Zkontroluj prosím zadané hodnoty.";return;
+  }
+  const payload={user_id:currentUser.id,age,height_cm:height,weight_kg:weight,sex:$("profileSex").value,activity_factor:Number($("profileActivity").value),updated_at:new Date().toISOString()};
+  if(!payload.sex){$("profileStatus").textContent="Vyber pohlaví pro výpočet.";return;}
+  const oldWeight=Number(profile?.weight_kg)||0;
+  $("profileSaveBtn").disabled=true;$("profileStatus").textContent="Ukládám profil…";
+  try{
+    const {data,error}=await client.from("user_profiles").upsert(payload,{onConflict:"user_id"}).select().single();
+    if(error)throw error;
+    if(!oldWeight||Math.abs(oldWeight-weight)>=0.05){
+      const {error:historyError}=await client.from("weight_history").insert({user_id:currentUser.id,weight_kg:weight,recorded_on:new Date().toISOString().slice(0,10)});
+      if(historyError)console.warn("Historii hmotnosti se nepodařilo uložit:",historyError.message);
+    }
+    profile=data;renderProfileResults(profile);
+    $("profileSaveBtn").textContent="Uložit změny";
+    $("profileStatus").textContent="Profil byl bezpečně uložen.";
+  }catch(error){
+    $("profileStatus").textContent=error.message.includes("user_profiles")||error.message.includes("weight_history")?"Databáze ještě nemá připravenou tabulku profilu. Dokonči prosím jednorázové nastavení podle návodu.":"Profil se nepodařilo uložit: "+error.message;
+  }finally{$("profileSaveBtn").disabled=false;}
+}
+$("profileForm").addEventListener("submit",saveProfile);
+
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
-  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);await loadMeals();}
+  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);await loadProfile();await loadMeals();}
 }
 async function auth(){
   if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}

@@ -210,7 +210,7 @@ async function searchKcalori(term){
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const tokens=norm(term).split(/\s+/).filter(Boolean);
   return foods.map(f=>{
-    const names=[f.name,f.brand,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean).map(norm);
+    const names=[f.name,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean).map(norm);
     const score=names.reduce((best,name)=>{
       const words=name.split(/[^a-z0-9]+/).filter(Boolean);
       return Math.max(best,tokens.every(t=>words.some(w=>w===t||w.startsWith(t)))?tokens.length*10+(name===norm(term)?10:0):0);
@@ -288,17 +288,24 @@ async function searchFood(){
     else errors.push(["Open Food Facts","kCalori","CalorTracker"][index]);
   });
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
-  // U rohliku nebereme výrobky, které rohlík pouze zmiňují (např. šunka na rohlík).
+  // U rohlíku hledáme pouze skutečné pečivo podle názvu potraviny, nikdy podle značky.
   const queryNorm=norm(term);
-  if(queryNorm.includes("rohlik")){
+  if(queryNorm.split(/\s+/).includes("rohlik")){
     const isRelevantRoll=p=>{
-      const name=norm([p.product_name,p.generic_name,p.generic_name_cs].filter(Boolean).join(" "));
-      if(!name.includes("rohlik")||/\bna rohlik\b/.test(name))return false;
+      const name=norm(p.product_name||"");
+      const brand=norm(p.brands||"");
+      const words=name.split(/[^a-z0-9]+/).filter(Boolean);
+      // Značka Rohlík.cz / Rohlík BEZ KOMPROMISU nesmí být zaměněna za název pečiva.
+      if(/rohlik/.test(brand)||/^rohlik(?:\.cz| bez kompromisu)?(?:$|\s)/.test(name))return false;
+      // Slovo musí být přímo v názvu potraviny; nestačí výskyt v doplňkovém popisu.
+      if(!words.includes("rohlik"))return false;
+      // Hotová jídla a obložené výrobky nejsou samostatné pečivo.
+      if(/\b(?:se|s)\s+(?:staroces|sal[aá]m|sunk|gulas|vep[rř]ov|syrem)\w*/.test(name))return false;
       const required=queryNorm.split(/\s+/).filter(t=>t!=="rohlik");
-      return required.every(t=>name.split(/[^a-z0-9]+/).some(w=>w.startsWith(t)));
+      return required.every(t=>words.some(w=>w===t||w.startsWith(t)));
     };
     let relevant=products.filter(isRelevantRoll);
-    // U složeného dotazu zkusíme širší hledání a následně ověříme všechna zadaná slova.
+    // U složeného dotazu rozšíříme hledání, ale výsledek znovu ověříme jen podle názvu potraviny.
     if(!relevant.length&&queryNorm!=="rohlik"){
       try{products.push(...(await searchOpenFoodFacts("rohlík")));}catch(error){}
       relevant=products.filter(isRelevantRoll);

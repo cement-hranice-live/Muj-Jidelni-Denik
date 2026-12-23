@@ -109,13 +109,13 @@ function applySelectedProduct(){
   if(!selectedProduct)return;
   const unit=$("quantityUnit").value;
   setNutritionBasis(unit);
-  const normalizedName=[selectedProduct.product_name,selectedProduct.generic_name,selectedProduct.generic_name_cs].filter(Boolean).join(" ").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
-  const isPlainRoll=/\\brohlik\\b/.test(normalizedName)&&!/(celozrnn|semink|slunecnic|makov|banket|mini|sladk)/.test(normalizedName);
-  // Orientační hmotnosti běžného kusového pečiva; přesná hmotnost z databáze má vždy přednost.
+  const normalizedName=[selectedProduct.product_name,selectedProduct.generic_name,selectedProduct.generic_name_cs].filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const isPlainRoll=/\brohlik\b/.test(normalizedName)&&!/(celozrnn|semink|slunecnic|makov|banket|mini|sladk)/.test(normalizedName);
+  // Orientační hmotnosti běžného kusového pečiva; přesná hmotnost uvedená v názvu má přednost.
   let commonPiece=null;
-  if(isPlainRoll)commonPiece={grams:43,label:"běžný rohlík"};
-  else if(/\\brazenka\\b/.test(normalizedName))commonPiece={grams:/sypan/.test(normalizedName)?60:43,label:"raženka"};
-  else if(/\\bhousk/.test(normalizedName))commonPiece={grams:43,label:"běžná houska"};
+  if(isPlainRoll){const declared=String(selectedProduct.product_name||"").match(/\b(\d{2,4})\s*g\b/i);const grams=declared?Number(declared[1]):43;commonPiece={grams,label:declared?"hmotnost uvedená v názvu":"běžný rohlík"};}
+  else if(/\brazenka\b/.test(normalizedName))commonPiece={grams:/sypan/.test(normalizedName)?60:43,label:"raženka"};
+  else if(/\bhousk/.test(normalizedName))commonPiece={grams:43,label:"běžná houska"};
   if(commonPiece&&!selectedProduct._pieceWeight){
     selectedProduct._pieceWeight=commonPiece.grams;
     selectedProduct._pieceSource="orientační hmotnost "+commonPiece.label+" ("+commonPiece.grams+" g)";

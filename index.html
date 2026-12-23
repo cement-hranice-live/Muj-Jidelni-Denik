@@ -8,17 +8,11 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=layout-unified-1">
+  <link rel="stylesheet" href="./style.css?v=centered-day-header-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <div class="brand-mark">J</div>
-      <div><p class="eyebrow">OSOBNÍ PŘEHLED</p><h1>Můj jídelní deník</h1></div>
-      <span class="lock">🔒 Soukromé</span>
-    </header>
-
     <section id="setupNotice" class="notice">
       <strong>Ještě dokončujeme připojení.</strong>
       <p>Až bude nastavená databáze, půjde se přihlásit a ukládat záznamy bezpečně pod vlastním účtem.</p>
@@ -36,7 +30,7 @@
     </section>
 
     <section id="diaryPanel" hidden>
-      <div class="welcome-row"><div class="welcome-title-group"><p class="eyebrow">DNEŠNÍ PŘEHLED</p><div class="welcome-title-line"><h2 id="welcomeTitle">Můj den</h2><span id="selectedDateLabel" class="selected-date-label"></span></div></div><div class="header-actions"><button id="profileToggleBtn" class="profile-avatar-btn" type="button" aria-label="Zobrazit profil" aria-expanded="false" title="Zobrazit profil">👤</button></div></div>
+      <div class="welcome-row"><div class="welcome-title-group"><h2 id="welcomeTitle">Můj den</h2><span id="selectedDateLabel" class="selected-date-label"></span></div><div class="header-actions"><button id="profileToggleBtn" class="profile-avatar-btn" type="button" aria-label="Zobrazit profil" aria-expanded="false" title="Zobrazit profil">👤</button></div></div>
       <nav class="section-nav" aria-label="Hlavní navigace deníku">
         <a href="#overviewSection" class="nav-tab active"><span>📊</span> Přehled</a>
         <a href="#mealSection" class="nav-tab"><span>🍽️</span> Jídelníček</a>

@@ -8,7 +8,7 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=centered-day-header-1">
+  <link rel="stylesheet" href="./style.css?v=calendar-nav-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -34,6 +34,7 @@
       <nav class="section-nav" aria-label="Hlavní navigace deníku">
         <a href="#overviewSection" class="nav-tab active"><span>📊</span> Přehled</a>
         <a href="#mealSection" class="nav-tab"><span>🍽️</span> Jídelníček</a>
+        <a href="#calendarSection" class="nav-tab"><span>📅</span> Kalendář</a>
         <a href="#activitySection" class="nav-tab"><span>🏃</span> Aktivity</a>
       </nav>
       <section class="panel profile-panel" id="profilePanel">
@@ -108,7 +109,7 @@
           <p class="muted full">Hodnoty se přepočítají podle zadaného množství. Pokud databáze potravinu nenajde nebo jsou údaje neúplné, lze je vyplnit ručně podle obalu.</p>
         </form>
       </section>
-      <div class="panel date-panel"><label>Vybraný den<input type="date" id="entryDate"></label></div>
+      <div class="panel date-panel" id="calendarSection"><div class="section-heading"><div><p class="eyebrow">KALENDÁŘ</p><h2>Vyber den</h2></div></div><label>Vybraný den<input type="date" id="entryDate"></label></div>
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow">ZÁZNAMY</p><h2>Jídla během dne</h2></div></div>
         <div id="mealList" class="meal-list"><p class="muted">Zatím tu nejsou žádné záznamy.</p></div>

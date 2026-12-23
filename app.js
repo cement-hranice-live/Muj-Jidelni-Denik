@@ -27,17 +27,18 @@ function updateNutritionGauge(t){
   const ring=$(".gauge-status-ring");
   const label=$("nutritionGaugeStatus");
   if(!ring||!label)return;
-  const coreComplete=meals.length>0&&meals.every(m=>
-    ["energy_kcal","protein_g","carbs_g","fat_g"].every(key=>
-      m[key]!==null&&m[key]!==undefined&&m[key]!==""&&Number.isFinite(Number(m[key]))
-    )
-  );
-  if(!coreComplete||!(t.kcal>0)){
-    ring.style.stroke="#b8becb";
-    label.textContent=meals.length?"Pro vyhodnocení doplň údaje o energii a základních živinách.":"Zatím bez záznamů pro vyhodnocení.";
+
+  // Vyhodnocujeme denní součty, ne každou potravinu zvlášť.
+  // Jedna položka s prázdným údajem tak nezablokuje celý tachometr.
+  const hasMeals=meals.length>0&&t.kcal>0;
+  const hasMacros=t.protein>0||t.carbs>0||t.fat>0;
+  if(!hasMeals||!hasMacros){
+    ring.style.setProperty("stroke","#b8becb","important");
+    label.textContent=meals.length?"Pro vyhodnocení zatím chybí souhrnné údaje o živinách.":"Zatím bez záznamů pro vyhodnocení.";
     label.style.color="#788196";
     return;
   }
+
   const proteinShare=t.protein*4/t.kcal*100;
   const carbsShare=t.carbs*4/t.kcal*100;
   const fatShare=t.fat*9/t.kcal*100;
@@ -46,19 +47,19 @@ function updateNutritionGauge(t){
     {value:carbsShare,min:45,max:65},
     {value:fatShare,min:20,max:35}
   ];
-  const fiberComplete=meals.every(m=>m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""&&Number.isFinite(Number(m.fiber_g)));
-  if(fiberComplete){
+  if(t.fiberCount>0){
     ranges.push({value:t.fiber/(t.kcal/1000),min:10,max:20});
   }
   const deviations=ranges.map(r=>r.value<r.min?(r.min-r.value)/(r.max-r.min):r.value>r.max?(r.value-r.max)/(r.max-r.min):0);
   const worst=Math.max(...deviations);
   let color,status;
-  if(worst===0){color="#249b69";status="Dostupné hodnoty živin jsou v orientačních rozmezích.";}
-  else if(worst<=0.25){color="#e0bd35";status="Některá hodnota se mírně odchyluje od orientačního rozmezí.";}
+  if(worst===0){color="#249b69";status="Souhrnné hodnoty živin jsou v orientačních rozmezích.";}
+  else if(worst<=0.25){color="#e0bd35";status="Některá souhrnná hodnota se mírně odchyluje od orientačního rozmezí.";}
   else if(worst<=0.75){color="#e58a32";status="U některých živin je výraznější odchylka.";}
   else{color="#d84b4b";status="Poměr živin se výrazněji odchyluje od orientačních rozmezí.";}
-  if(!fiberComplete)status+=" Vláknina není u všech jídel uvedena, proto se do barvy zatím nezapočítává.";
-  ring.style.stroke=color;
+  if(t.fiberCount===0)status+=" Vláknina zatím není v součtu zahrnuta.";
+  else if(t.fiberCount<meals.length)status+=" Vláknina není uvedena u všech položek.";
+  ring.style.setProperty("stroke",color,"important");
   label.textContent=status;
   label.style.color=color;
 }

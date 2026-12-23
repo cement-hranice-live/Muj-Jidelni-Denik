@@ -269,3 +269,38 @@ footer a:hover{text-decoration:underline}
   .profile-avatar-btn{width:44px;height:44px}
   .date-panel label{max-width:none}
 }
+
+
+/* Čistá hlavička deníku: nadpis uprostřed, datum pod ním, profil vpravo */
+.welcome-row{
+  min-height:0;
+  justify-content:center;
+  margin:4px 0 22px;
+  padding:0 58px;
+  text-align:center;
+}
+.welcome-title-group{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+.welcome-title-line{justify-content:center}
+.welcome-title-group h2{
+  color:#fff;
+  font-size:clamp(30px,7vw,40px);
+  line-height:1.15;
+  letter-spacing:-1px;
+  font-weight:850;
+}
+.selected-date-label{
+  color:#e4f4ef;
+  font-size:15px;
+  font-weight:700;
+}
+.header-actions{right:0}
+@media(max-width:520px){
+  .welcome-row{margin:2px 0 18px;padding:0 50px}
+  .welcome-title-group h2{font-size:32px}
+  .selected-date-label{font-size:13px}
+}

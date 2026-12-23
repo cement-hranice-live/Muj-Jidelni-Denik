@@ -311,6 +311,18 @@ $("profileToggleBtn").addEventListener("click",()=>{
   $("profilePanel").hidden=!open;updateProfileToggle(open);
 });
 
+// Ovládání záložek hlavní navigace
+document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    document.querySelectorAll(".section-nav .nav-tab").forEach(item=>item.classList.remove("active"));
+    tab.classList.add("active");
+    if(tab.id==="profileNavTab"){
+      $("profilePanel").hidden=false;
+      updateProfileToggle(true);
+    }
+  });
+});
+
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;

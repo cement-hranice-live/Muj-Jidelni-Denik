@@ -115,7 +115,7 @@ footer a:hover{text-decoration:underline}
 .kcal-gauge-value strong{color:#303b68;font-size:clamp(35px,9vw,48px);font-weight:850;letter-spacing:-2px;line-height:1.12;font-variant-numeric:tabular-nums}
 .kcal-gauge-value span{margin-top:5px;color:#7b80a0;font-size:14px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
 .kcal-caption{margin:0;text-align:center;color:#8589a4;font-size:12px}
-.macro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.macro-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .macro-card{display:flex;min-width:0;flex-direction:column;align-items:center;gap:3px;padding:14px 7px 13px;border:1px solid transparent;border-radius:18px;text-align:center;box-shadow:0 5px 16px rgba(43,55,90,.045)}
 .macro-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:3px;border-radius:12px;font-size:17px}
 .macro-label{font-size:12px;font-weight:800;white-space:nowrap}
@@ -130,7 +130,11 @@ footer a:hover{text-decoration:underline}
 .fat-card{background:linear-gradient(145deg,#fff1f6,#ffe8f0);border-color:#f5dce7}
 .fat-card .macro-icon{background:#fbdce8}
 .fat-card .macro-label{color:#c15e83}
+.fiber-card{background:linear-gradient(145deg,#eff9e9,#e5f4dc);border-color:#dceecd}
+.fiber-card .macro-icon{background:#d9edcb}
+.fiber-card .macro-label{color:#548c3c}
 @media(min-width:700px){.daily-dashboard{grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr);align-items:stretch}.kcal-card{display:flex;flex-direction:column;justify-content:center}.macro-grid{align-content:center;gap:12px}.macro-card{padding:20px 10px}.macro-card strong{font-size:26px}}
+@media(max-width:520px){.macro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.macro-grid{gap:7px}.macro-card{padding:12px 4px}.macro-label{font-size:11px}.macro-card small{font-size:9px}.kcal-card{padding:16px 12px 13px}}
 
 /* Profil a orientační výpočty */

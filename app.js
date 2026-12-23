@@ -299,6 +299,8 @@ async function searchFood(){
       if(/rohlik/.test(brand)||/^rohlik(?:\.cz| bez kompromisu)(?:$|\s)/.test(name))return false;
       // Slovo musí být přímo v názvu potraviny; nestačí výskyt v doplňkovém popisu.
       if(!words.includes("rohlik"))return false;
+      // Výrobky typu „šunka na rohlík“ nejsou rohlíkové pečivo.
+      if(/\bna\s+rohlik\b/.test(name))return false;
       // Hotová jídla a obložené výrobky nejsou samostatné pečivo.
       if(/\b(?:se|s)\s+(?:staroces|sal[aá]m|sunk|gulas|vep[rř]ov|syrem)\w*/.test(name))return false;
       const required=queryNorm.split(/\s+/).filter(t=>t!=="rohlik");

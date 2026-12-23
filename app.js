@@ -41,6 +41,7 @@ function updateEnergyGauge(actual){
   const difference=expenditure===null?null:actual-expenditure;
   const gauge=$(".kcal-gauge");
   const arc=$(".gauge-accent");
+  const track=$(".gauge-track");
   const recommendation=$("recommendedEnergy");
   const status=$("energyStatus");
   $("totalExpenditure").textContent=expenditure===null?"—":kcalToKj(expenditure);
@@ -50,6 +51,7 @@ function updateEnergyGauge(actual){
     recommendation.textContent="Výdej se zobrazí po vyplnění profilu.";
     status.textContent="Orientační výpočet";
     if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="#aeb4c5";}
+    if(track)track.style.stroke="#aeb4c5";
     if(gauge)gauge.setAttribute("aria-label","Příjem energie "+kcalToKj(actual)+" kilojoulů. Pro výpočet výdeje doplň profil.");
     return;
   }
@@ -64,6 +66,7 @@ function updateEnergyGauge(actual){
   recommendation.textContent="Odhad výdeje dnes: "+kcalToKj(expenditure)+" kJ";
   if(actual<=0){
     if(arc)arc.style.stroke="#aeb4c5";
+    if(track)track.style.stroke="#aeb4c5";
     status.textContent="Zatím bez záznamu jídel.";
     status.style.color="#687087";status.style.background="#f0f2f7";
     return;
@@ -75,6 +78,7 @@ function updateEnergyGauge(actual){
   else if(deviation<=0.35){state="Větší rozdíl oproti odhadu";color="#e58a32";bg="#fff0e2";}
   else{state="Výraznější rozdíl oproti odhadu";color="#d84b4b";bg="#fdeaea";}
   if(arc)arc.style.stroke=color;
+  if(track)track.style.stroke=color;
   const direction=difference<0?"pod":difference>0?"nad":"na úrovni";
   status.textContent=state+" · příjem je "+direction+" odhadovaným výdejem";
   status.style.color=color;

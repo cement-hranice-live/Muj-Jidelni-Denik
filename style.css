@@ -351,3 +351,44 @@ footer a:hover{text-decoration:underline}
 .energy-balance-grid .balance-card.difference{
   border-left:1px solid #e5e9ef!important;
 }
+
+
+/* Moderní zeleno-tyrkysová paleta místo fialové a sjednocená typografie */
+:root{
+  --navy:#245b55;
+  --blue:#398b80;
+  --purple:#398b80;
+  --pale:#eaf5f2;
+}
+body{
+  font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+  letter-spacing:.005em;
+}
+h2,h3,.meal-item strong,.meal-group-heading h3,
+.activity-list-heading h3,.balance-card strong,
+.kcal-gauge-value strong,.profile-stat strong{
+  color:#254b49;
+  font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.eyebrow{color:#398b80}
+.brand-mark{background:linear-gradient(145deg,#2c8b7b,#55ad96);box-shadow:0 7px 16px #2c8b7b33}
+.primary{background:linear-gradient(135deg,#267f70,#39a18a);box-shadow:0 5px 13px #267f7030}
+.secondary{background:#e8f3f0;color:#286e63}
+input:focus,select:focus{border-color:#55a493;box-shadow:0 0 0 3px #55a49324}
+.food-result{background:#f2f8f6;border-color:#deebe6}
+.food-result:hover{background:#e8f4f0;border-color:#9bc9ba}
+.edit{background:#e8f3f0;color:#286e63}
+footer a{color:#287d70}
+.profile-icon,.profile-avatar-btn{background:linear-gradient(145deg,#e7f4ef,#d6ebe3);border-color:#cfe4dc}
+.profile-avatar-btn.is-open{background:#fff;border-color:#8bbdaf;box-shadow:0 0 0 3px #55a49324}
+.profile-stat{background:#f5faf8;border-color:#e0eee8}
+.profile-stat span{color:#397b70}
+.profile-stat strong{color:#285d55}
+.nutrient-fields{background:#f5faf8;border-color:#e0eee8}
+.meal-group-heading,.meal-group:nth-child(3n+2) .meal-group-heading,
+.meal-group:nth-child(3n+3) .meal-group-heading{background:#f1f7f5}
+.energy-status{background:#edf5f1;color:#397b70}
+.kcal-card{background:radial-gradient(circle at 50% 48%,#edf7f3 0,#fff 58%)}
+.kcal-icon{background:#e8f3ef}
+.kcal-gauge-value span{color:#568078}
+.nav-tab.active,.nav-tab:hover,.nav-tab:focus-visible{color:#247b63!important}

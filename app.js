@@ -14,6 +14,14 @@ let editingActivityId = null;
 
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}
 function dateValue(){return $("entryDate").value || new Date().toISOString().slice(0,10);}
+function updateSelectedDateLabel(){
+  const label=$("selectedDateLabel");
+  const input=$("entryDate");
+  if(!label||!input)return;
+  const value=input.value||new Date().toISOString().slice(0,10);
+  const date=new Date(value+"T00:00:00");
+  label.textContent=date.toLocaleDateString("cs-CZ",{day:"numeric",month:"long",year:"numeric"});
+}
 function number(id){return Number($(id).value)||0;}
 function kcalToKj(value){return Math.round((Number(value)||0)*4.184).toLocaleString("cs-CZ");}
 function totals(){
@@ -326,7 +334,7 @@ document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
-  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);await loadProfile();await loadMeals();await loadActivities();}
+  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);updateSelectedDateLabel();await loadProfile();await loadMeals();await loadActivities();}
 }
 async function auth(){
   if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}
@@ -337,7 +345,7 @@ async function auth(){
 }
 $("authForm").addEventListener("submit",e=>{e.preventDefault();auth();});
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
-$("entryDate").addEventListener("change",async()=>{await loadMeals();await loadActivities();});
+$("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();await loadMeals();await loadActivities();});
 
 function nutrientValue(n, keys){
   for(const key of keys){

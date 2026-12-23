@@ -37,6 +37,24 @@
 
     <section id="diaryPanel" hidden>
       <div class="welcome-row"><div><p class="eyebrow">DNEŠNÍ PŘEHLED</p><h2 id="welcomeTitle">Můj den</h2></div><button id="logoutBtn" class="secondary small">Odhlásit</button></div>
+      <section class="panel profile-panel" id="profilePanel">
+        <div class="section-heading"><div><p class="eyebrow">OSOBNÍ NASTAVENÍ</p><h2>Můj profil</h2></div><span class="profile-icon">👤</span></div>
+        <p class="muted profile-intro">Vyplň základní údaje. Uloží se bezpečně k tvému účtu a příště už je nebudeš zadávat znovu.</p>
+        <form id="profileForm" class="profile-form">
+          <label>Věk (roky)<input id="profileAge" type="number" min="18" max="110" required placeholder="Např. 35"></label>
+          <label>Výška (cm)<input id="profileHeight" type="number" min="120" max="230" step="0.1" required placeholder="Např. 168"></label>
+          <label>Aktuální hmotnost (kg)<input id="profileWeight" type="number" min="30" max="300" step="0.1" required placeholder="Např. 72"></label>
+          <label>Pohlaví pro výpočet metabolismu<select id="profileSex" required><option value="">Vyber</option><option value="female">Žena</option><option value="male">Muž</option></select></label>
+          <label class="full">Běžná úroveň pohybu<select id="profileActivity" required><option value="1.2">Spíše sedavý režim</option><option value="1.375">Lehký pohyb 1–3 dny týdně</option><option value="1.55">Střední pohyb 3–5 dní týdně</option><option value="1.725">Vysoká aktivita 6–7 dní týdně</option><option value="1.9">Velmi vysoká fyzická zátěž</option></select></label>
+          <div class="actions full"><button type="submit" class="primary" id="profileSaveBtn">Uložit profil</button><span id="profileStatus" class="muted" aria-live="polite"></span></div>
+        </form>
+        <div id="profileResults" class="profile-results" hidden>
+          <div class="profile-stat"><span>BMI</span><strong id="profileBmi">—</strong><small id="profileBmiText">Orientační ukazatel</small></div>
+          <div class="profile-stat"><span>Klidový metabolismus</span><strong id="profileBmr">—</strong><small>kcal / den · orientační odhad</small></div>
+          <div class="profile-stat"><span>Odhad denní potřeby</span><strong id="profileTdee">—</strong><small>kcal / den při zvolené aktivitě</small></div>
+        </div>
+        <p class="profile-note">BMI je pouze orientační ukazatel. Výpočet metabolismu a denní potřeby je odhad, skutečná potřeba se může lišit. Aplikace neurčuje diagnózu ani automatický cíl změny hmotnosti.</p>
+      </section>
       <div class="panel date-panel"><label>Datum<input type="date" id="entryDate"></label></div>
       <section class="daily-dashboard" aria-label="Denní souhrn živin">
         <article class="kcal-card">

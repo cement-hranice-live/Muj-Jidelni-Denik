@@ -49,14 +49,14 @@ function updateEnergyGauge(actual){
   if(expenditure===null){
     recommendation.textContent="Výdej se zobrazí po vyplnění profilu.";
     status.textContent="Orientační výpočet";
-    if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="#8b73c8";}
+    if(arc){arc.style.strokeDasharray="0 622";arc.style.stroke="";}
     if(gauge)gauge.setAttribute("aria-label","Příjem energie "+kcalToKj(actual)+" kilojoulů. Pro výpočet výdeje doplň profil.");
     return;
   }
   const ratio=expenditure>0?actual/expenditure:0;
   const circumference=622;
   const progress=Math.min(ratio,1);
-  if(arc){arc.style.strokeDasharray=circumference+" "+circumference;arc.style.strokeDashoffset=String(circumference*(1-progress));arc.style.stroke="#7185d8";}
+  if(arc){arc.style.strokeDasharray=circumference+" "+circumference;arc.style.strokeDashoffset=String(circumference*(1-progress));arc.style.stroke="";}
   if(gauge)gauge.setAttribute("aria-label","Příjem "+kcalToKj(actual)+" kilojoulů. Odhad výdeje "+kcalToKj(expenditure)+" kilojoulů.");
   recommendation.textContent="Odhad výdeje dnes: "+kcalToKj(expenditure)+" kJ";
   status.textContent="Rozdíl příjem − výdej: "+(difference>0?"+":"")+kcalToKj(difference)+" kJ";

@@ -8,7 +8,7 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=gauge1">
+  <link rel="stylesheet" href="./style.css?v=activity1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -76,7 +76,7 @@
               <div class="kcal-gauge-value"><strong id="totalEnergy">0</strong><span>kJ</span></div>
             </div>
           </div>
-          <p class="kcal-caption">Skutečný příjem ze všech dnešních jídel</p><p id="recommendedEnergy" class="kcal-recommendation">Orientační potřeba se zobrazí po vyplnění profilu.</p><p id="energyStatus" class="energy-status">Orientační výpočet podle profilu</p>
+          <p class="kcal-caption">Příjem energie ze všech dnešních jídel</p><p id="recommendedEnergy" class="kcal-recommendation">Odhad výdeje se zobrazí po vyplnění profilu.</p><p id="energyStatus" class="energy-status">Rozdíl příjem − výdej</p>
         </article>
         <div class="macro-grid" aria-label="Součet makroživin">
           <article class="macro-card protein-card"><span class="macro-icon" aria-hidden="true">💪</span><span class="macro-label">Bílkoviny</span><strong id="totalProtein">0 g</strong><small>celkem za den</small></article>
@@ -84,6 +84,11 @@
           <article class="macro-card fat-card"><span class="macro-icon" aria-hidden="true">🥑</span><span class="macro-label">Tuky</span><strong id="totalFat">0 g</strong><small>celkem za den</small></article>
           <article class="macro-card fiber-card"><span class="macro-icon" aria-hidden="true">🌿</span><span class="macro-label">Vláknina</span><strong id="totalFiber">—</strong><small>jen známé hodnoty</small></article>
         </div>
+      </section>
+      <section class="energy-balance-grid" aria-label="Přehled příjmu a výdeje">
+        <article class="balance-card intake"><span>Příjem z jídel</span><strong id="totalIntake">—</strong><small>kJ za den</small></article>
+        <article class="balance-card expenditure"><span>Výdej celkem</span><strong id="totalExpenditure">—</strong><small>kJ · základ + aktivity</small></article>
+        <article class="balance-card difference"><span>Rozdíl</span><strong id="totalDifference">—</strong><small>příjem − výdej (kJ)</small></article>
       </section>
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow" id="mealFormEyebrow">NOVÝ ZÁZNAM</p><h2 id="mealFormTitle">Přidat jídlo</h2></div></div>
@@ -116,9 +121,29 @@
         <div class="section-heading"><div><p class="eyebrow">ZÁZNAMY</p><h2>Jídla během dne</h2></div></div>
         <div id="mealList" class="meal-list"><p class="muted">Zatím tu nejsou žádné záznamy.</p></div>
       </section>
+      <section class="panel activity-panel">
+        <div class="section-heading"><div><p class="eyebrow">POHYB BĚHEM DNE</p><h2 id="activityFormTitle">Přidat aktivitu</h2></div><span class="profile-icon">🏃</span></div>
+        <form id="activityForm" class="activity-form">
+          <label>Typ aktivity
+            <select id="activityType">
+              <option value="walk">Chůze – běžná</option><option value="brisk_walk">Chůze – svižná</option>
+              <option value="run">Běh</option><option value="bike">Jízda na kole</option>
+              <option value="swim">Plavání</option><option value="strength">Posilování</option>
+              <option value="hike">Turistika</option><option value="yoga">Jóga / protahování</option>
+              <option value="football">Fotbal / intenzivní sport</option><option value="other">Jiná aktivita</option>
+            </select>
+          </label>
+          <label>Doba trvání (minuty)<input id="activityDuration" type="number" min="1" max="1440" step="1" required placeholder="Např. 45"></label>
+          <p id="activityEstimate" class="activity-estimate full">Orientační výdej se vypočítá podle profilu a délky aktivity.</p>
+          <div class="actions full"><button type="submit" class="primary" id="saveActivityBtn">Uložit aktivitu</button><button type="button" class="secondary" id="cancelActivityBtn" hidden>Zrušit úpravu</button><span id="activityStatus" class="muted" aria-live="polite"></span></div>
+        </form>
+        <div class="activity-list-heading"><h3>Aktivity za vybraný den</h3><strong id="activityEnergyTotal">0</strong><small>kJ</small></div>
+        <div id="activityList" class="activity-list"><p class="muted">Pro tento den zatím nejsou zaznamenané aktivity.</p></div>
+        <p class="activity-note">Výdej z aktivity je orientační odhad podle délky, druhu pohybu a hmotnosti v profilu. Pro omezení dvojího započítání se denní základ počítá jako klidový metabolismus × 1,2 a zaznamenané aktivity se přičítají zvlášť.</p>
+      </section>
     </section>
     <footer>Soukromý přehled jídel a živin.<br><small>Zdroje nutričních údajů: <a href="https://kcalori.cz/data" target="_blank" rel="noopener">kCalori</a> a <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL 1.0) · <a href="https://calortracker.com/developers" target="_blank" rel="noopener">USDA FoodData Central přes CalorTracker</a> (CC0).</small><br><small>Vyhledávání kombinuje několik bezplatných databází bez registrace. Údaje z obalů se mohou lišit.</small></footer>
   </main>
-  <script src="./app.js?v=kj1"></script>
+  <script src="./app.js?v=activity1"></script>
 </body>
 </html>

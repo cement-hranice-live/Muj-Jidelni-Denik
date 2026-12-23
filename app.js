@@ -20,20 +20,35 @@ function totals(){
 function renderMeals(){
   const list=$("mealList");list.innerHTML="";
   if(!meals.length){list.innerHTML='<p class="muted">Zatím tu nejsou žádné záznamy.</p>';totals();return;}
-  meals.forEach(m=>{
-    const row=document.createElement("div");row.className="meal-item";
-    const left=document.createElement("div"),right=document.createElement("div");right.className="right";
-    const title=document.createElement("strong");title.textContent=m.food_name;
-    const unit=m.quantity_unit||"g";
-    const meta=document.createElement("small");meta.textContent=m.meal_type+" · "+m.grams+" "+unit;
-    const nutrition=document.createElement("small");
-    nutrition.className="meal-nutrition";
-    nutrition.textContent="Bílkoviny "+(Number(m.protein_g)||0).toFixed(1)+" g · Sacharidy "+(Number(m.carbs_g)||0).toFixed(1)+" g · Tuky "+(Number(m.fat_g)||0).toFixed(1)+" g";
-    const energy=document.createElement("strong");energy.textContent=Math.round(Number(m.energy_kcal)||0)+" kcal";
-    const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
-    const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
-    left.append(title,meta,nutrition);right.append(energy,edit,del);row.append(left,right);list.append(row);
-  });totals();
+  const mealOrder=["Snídaně","Dopolední svačina","Oběd","Odpolední svačina","Večeře","Jiné"];
+  const groups=new Map();
+  meals.forEach(m=>{const type=m.meal_type||"Jiné";if(!groups.has(type))groups.set(type,[]);groups.get(type).push(m);});
+  const orderedTypes=[...mealOrder.filter(type=>groups.has(type)),...[...groups.keys()].filter(type=>!mealOrder.includes(type))];
+  orderedTypes.forEach(type=>{
+    const entries=groups.get(type);
+    const sum=entries.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;return a;},{kcal:0,protein:0,carbs:0,fat:0});
+    const group=document.createElement("section");group.className="meal-group";
+    const heading=document.createElement("div");heading.className="meal-group-heading";
+    const headingText=document.createElement("div");
+    const title=document.createElement("h3");title.textContent=type;
+    const detail=document.createElement("small");detail.textContent="Bílkoviny "+sum.protein.toFixed(1)+" g · Sacharidy "+sum.carbs.toFixed(1)+" g · Tuky "+sum.fat.toFixed(1)+" g";
+    headingText.append(title,detail);
+    const energy=document.createElement("strong");energy.className="meal-group-energy";energy.textContent=Math.round(sum.kcal)+" kcal";
+    heading.append(headingText,energy);group.append(heading);
+    entries.forEach(m=>{
+      const row=document.createElement("div");row.className="meal-item";
+      const left=document.createElement("div"),right=document.createElement("div");right.className="right";
+      const foodTitle=document.createElement("strong");foodTitle.textContent=m.food_name;
+      const meta=document.createElement("small");meta.textContent=(m.grams??"")+" "+(m.quantity_unit||"g");
+      const nutrition=document.createElement("small");nutrition.className="meal-nutrition";nutrition.textContent="Bílkoviny "+(Number(m.protein_g)||0).toFixed(1)+" g · Sacharidy "+(Number(m.carbs_g)||0).toFixed(1)+" g · Tuky "+(Number(m.fat_g)||0).toFixed(1)+" g";
+      const itemEnergy=document.createElement("strong");itemEnergy.textContent=Math.round(Number(m.energy_kcal)||0)+" kcal";
+      const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
+      const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
+      left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);row.append(left,right);group.append(row);
+    });
+    list.append(group);
+  });
+  totals();
 }
 async function loadMeals(){
   const {data,error}=await client.from("meal_entries").select("*").eq("entry_date",dateValue()).order("created_at");

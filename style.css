@@ -304,3 +304,5 @@ footer a:hover{text-decoration:underline}
   .welcome-title-group h2{font-size:32px}
   .selected-date-label{font-size:13px}
 }
+
+#calendarSection{scroll-margin-top:88px}

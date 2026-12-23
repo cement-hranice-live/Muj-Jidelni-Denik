@@ -37,6 +37,12 @@
 
     <section id="diaryPanel" hidden>
       <div class="welcome-row"><div><p class="eyebrow">DNEŠNÍ PŘEHLED</p><h2 id="welcomeTitle">Můj den</h2></div><div class="header-actions"><button id="profileToggleBtn" class="profile-avatar-btn" type="button" aria-label="Zobrazit profil" aria-expanded="false" title="Zobrazit profil">👤</button><button id="logoutBtn" class="secondary small">Odhlásit</button></div></div>
+      <nav class="section-nav" aria-label="Hlavní navigace deníku">
+        <a href="#overviewSection" class="nav-tab active"><span>📊</span> Přehled</a>
+        <a href="#mealSection" class="nav-tab"><span>🍽️</span> Jídelníček</a>
+        <a href="#activitySection" class="nav-tab"><span>🏃</span> Aktivity</a>
+        <a href="#profilePanel" class="nav-tab" id="profileNavTab"><span>👤</span> Profil</a>
+      </nav>
       <section class="panel profile-panel" id="profilePanel">
         <div class="section-heading"><div><p class="eyebrow">OSOBNÍ NASTAVENÍ</p><h2>Můj profil</h2></div><span class="profile-icon">👤</span></div>
         <p class="muted profile-intro">Vyplň základní údaje. Uloží se bezpečně k tvému účtu a příště už je nebudeš zadávat znovu.</p>
@@ -56,7 +62,7 @@
         <p class="profile-note">BMI je pouze orientační ukazatel. Základ výdeje se odhaduje jako klidový metabolismus × 1,2; zaznamenané aktivity se přičítají zvlášť, aby se stejný pohyb nezapočítal dvakrát. Jde o orientační výpočet, nikoli zdravotní doporučení.</p>
       </section>
       <div class="panel date-panel"><label>Datum<input type="date" id="entryDate"></label></div>
-      <section class="daily-dashboard" aria-label="Denní souhrn živin">
+      <section class="daily-dashboard" id="overviewSection" aria-label="Denní souhrn živin">
         <article class="kcal-card">
           <div class="kcal-heading"><div><p class="eyebrow">ENERGIE ZA CELÝ DEN</p><h2>Kalorický přehled</h2></div><span class="kcal-icon" aria-hidden="true">⚡</span></div>
           <div class="kcal-gauge-wrap">
@@ -83,7 +89,7 @@
         <article class="balance-card expenditure"><span>Výdej celkem</span><strong id="totalExpenditure">—</strong><small>kJ · základ + aktivity</small></article>
         <article class="balance-card difference"><span>Rozdíl</span><strong id="totalDifference">—</strong><small>příjem − výdej (kJ)</small></article>
       </section>
-      <section class="panel">
+      <section class="panel" id="mealSection">
         <div class="section-heading"><div><p class="eyebrow" id="mealFormEyebrow">NOVÝ ZÁZNAM</p><h2 id="mealFormTitle">Přidat jídlo</h2></div></div>
         <form id="mealForm" class="meal-form">
           <label class="full">Vyhledat potravinu na internetu
@@ -114,7 +120,7 @@
         <div class="section-heading"><div><p class="eyebrow">ZÁZNAMY</p><h2>Jídla během dne</h2></div></div>
         <div id="mealList" class="meal-list"><p class="muted">Zatím tu nejsou žádné záznamy.</p></div>
       </section>
-      <section class="panel activity-panel">
+      <section class="panel activity-panel" id="activitySection">
         <div class="section-heading"><div><p class="eyebrow">POHYB BĚHEM DNE</p><h2 id="activityFormTitle">Přidat aktivitu</h2></div><span class="profile-icon">🏃</span></div>
         <form id="activityForm" class="activity-form">
           <label>Typ aktivity

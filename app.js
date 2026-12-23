@@ -18,7 +18,7 @@ function number(id){return Number($(id).value)||0;}
 function kcalToKj(value){return Math.round((Number(value)||0)*4.184).toLocaleString("cs-CZ");}
 function totals(){
   const t=meals.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;if(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""){a.fiber+=Number(m.fiber_g)||0;a.fiberCount++;}return a;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0,fiberCount:0});
-  $("totalEnergy").textContent=kcalToKj(t.kcal);$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
+  $("totalEnergy").textContent=kcalToKj(t.kcal);$("totalIntake").textContent=kcalToKj(t.kcal);$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
   $("totalFiber").textContent=t.fiberCount?t.fiber.toFixed(1)+" g":"—";
   updateEnergyGauge(t.kcal);
 }

@@ -111,6 +111,7 @@ footer a:hover{text-decoration:underline}
 .gauge-status-ring{fill:none;stroke:#b8becb;stroke-width:13;transition:stroke .25s ease}
 .gauge-inner{stroke:#eff0f8;stroke-width:1.5}
 .nutrition-gauge-status{max-width:330px;margin:8px auto 0;text-align:center;font-size:12px;font-weight:750;line-height:1.4;min-height:34px}
+.nutrition-gauge-note{display:block;max-width:340px;margin:5px auto 0;text-align:center;color:#8a90a4;font-size:10px;line-height:1.4}
 .kcal-gauge-value{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:1px}
 .kcal-gauge-value strong{color:#303b68;font-size:clamp(35px,9vw,48px);font-weight:850;letter-spacing:-2px;line-height:1.12;font-variant-numeric:tabular-nums}
 .kcal-gauge-value span{margin-top:5px;color:#7b80a0;font-size:14px;font-weight:750;letter-spacing:1px;text-transform:uppercase}

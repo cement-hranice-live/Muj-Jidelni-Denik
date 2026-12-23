@@ -13,9 +13,10 @@ let editingMealId = null;
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}
 function dateValue(){return $("entryDate").value || new Date().toISOString().slice(0,10);}
 function number(id){return Number($(id).value)||0;}
+function kcalToKj(value){return Math.round((Number(value)||0)*4.184).toLocaleString("cs-CZ");}
 function totals(){
   const t=meals.reduce((a,m)=>{a.kcal+=Number(m.energy_kcal)||0;a.protein+=Number(m.protein_g)||0;a.carbs+=Number(m.carbs_g)||0;a.fat+=Number(m.fat_g)||0;if(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""){a.fiber+=Number(m.fiber_g)||0;a.fiberCount++;}return a;},{kcal:0,protein:0,carbs:0,fat:0,fiber:0,fiberCount:0});
-  $("totalEnergy").textContent=Math.round(t.kcal).toLocaleString("cs-CZ");$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
+  $("totalEnergy").textContent=kcalToKj(t.kcal);$("totalProtein").textContent=t.protein.toFixed(1)+" g";$("totalCarbs").textContent=t.carbs.toFixed(1)+" g";$("totalFat").textContent=t.fat.toFixed(1)+" g";
   $("totalFiber").textContent=t.fiberCount?t.fiber.toFixed(1)+" g":"—";
   updateEnergyGauge(t.kcal);
 }
@@ -38,8 +39,8 @@ function updateEnergyGauge(actual){
   const color=ratio<0.9?"#e59a3b":ratio<=1.1?"#269b78":"#d95363";
   const label=actual<=0?"Zatím bez záznamu":ratio<0.9?"Pod orientačním rozmezím":ratio<=1.1?"V orientačním rozmezí":"Nad orientačním rozmezím";
   if(arc){arc.style.strokeDasharray=circumference+" "+circumference;arc.style.strokeDashoffset=String(circumference*(1-progress));arc.style.stroke=color;}
-  if(gauge)gauge.setAttribute("aria-label","Skutečný příjem "+Math.round(actual)+" kilokalorií. Orientační denní potřeba "+Math.round(target)+" kilokalorií.");
-  recommendation.textContent="Orientační potřeba: "+Math.round(target).toLocaleString("cs-CZ")+" kcal / den";
+  if(gauge)gauge.setAttribute("aria-label","Skutečný příjem "+kcalToKj(actual)+" kilojoulů. Orientační denní potřeba "+kcalToKj(target)+" kilojoulů.");
+  recommendation.textContent="Orientační potřeba: "+kcalToKj(target)+" kJ / den";
   status.textContent=label;
   status.style.color=color;
   status.style.background=ratio<0.9?"#fff3df":ratio<=1.1?"#e4f6ed":"#ffeaed";
@@ -66,7 +67,7 @@ function renderMeals(){
     const title=document.createElement("h3");title.textContent=type;
     const detail=document.createElement("small");detail.textContent="Bílkoviny "+sum.protein.toFixed(1)+" g · Sacharidy "+sum.carbs.toFixed(1)+" g · Tuky "+sum.fat.toFixed(1)+" g"+(sum.fiberCount?" · Vláknina "+sum.fiber.toFixed(1)+" g":"");
     headingText.append(title,detail);
-    const energy=document.createElement("strong");energy.className="meal-group-energy";energy.textContent=Math.round(sum.kcal)+" kcal";
+    const energy=document.createElement("strong");energy.className="meal-group-energy";energy.textContent=kcalToKj(sum.kcal)+" kJ";
     heading.append(headingText,energy);group.append(heading);
     entries.forEach(m=>{
       const row=document.createElement("div");row.className="meal-item";
@@ -74,7 +75,7 @@ function renderMeals(){
       const foodTitle=document.createElement("strong");foodTitle.textContent=m.food_name;
       const meta=document.createElement("small");meta.textContent=(m.grams??"")+" "+(m.quantity_unit||"g");
       const nutrition=document.createElement("small");nutrition.className="meal-nutrition";nutrition.textContent="Bílkoviny "+(Number(m.protein_g)||0).toFixed(1)+" g · Sacharidy "+(Number(m.carbs_g)||0).toFixed(1)+" g · Tuky "+(Number(m.fat_g)||0).toFixed(1)+" g"+(m.fiber_g!==null&&m.fiber_g!==undefined&&m.fiber_g!==""?" · Vláknina "+Number(m.fiber_g).toFixed(1)+" g":"");
-      const itemEnergy=document.createElement("strong");itemEnergy.textContent=Math.round(Number(m.energy_kcal)||0)+" kcal";
+      const itemEnergy=document.createElement("strong");itemEnergy.textContent=kcalToKj(m.energy_kcal)+" kJ";
       const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
       const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
       left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);row.append(left,right);group.append(row);

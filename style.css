@@ -319,3 +319,10 @@ footer a:hover{text-decoration:underline}
   background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* Sjednocení rámečku hlavní navigace s ostatními kartami */
+.section-nav{
+  border:1px solid #e5e9ef!important;
+  border-radius:18px;
+}

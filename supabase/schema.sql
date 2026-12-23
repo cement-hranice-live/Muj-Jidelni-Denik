@@ -7,6 +7,7 @@ create table if not exists public.meal_entries (
   food_name text not null check (char_length(food_name) between 1 and 100),
   meal_type text not null,
   grams numeric(8,1) not null check (grams > 0 and grams <= 5000),
+  quantity_unit text not null default 'g' check (quantity_unit in ('g', 'ml', 'ks')),
   energy_kcal numeric(9,2) not null default 0 check (energy_kcal >= 0),
   protein_g numeric(8,2) not null default 0 check (protein_g >= 0),
   carbs_g numeric(8,2) not null default 0 check (carbs_g >= 0),

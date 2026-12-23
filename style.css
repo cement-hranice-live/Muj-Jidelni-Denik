@@ -132,3 +132,16 @@ footer a:hover{text-decoration:underline}
 .fat-card .macro-label{color:#c15e83}
 @media(min-width:700px){.daily-dashboard{grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr);align-items:stretch}.kcal-card{display:flex;flex-direction:column;justify-content:center}.macro-grid{align-content:center;gap:12px}.macro-card{padding:20px 10px}.macro-card strong{font-size:26px}}
 @media(max-width:390px){.macro-grid{gap:7px}.macro-card{padding:12px 4px}.macro-label{font-size:11px}.macro-card small{font-size:9px}.kcal-card{padding:16px 12px 13px}}
+
+/* Profil a orientační výpočty */
+.profile-panel{border-top:4px solid #8b73c8}
+.profile-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#f0edff;font-size:20px}
+.profile-intro{margin:-7px 0 15px}
+.profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.profile-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.profile-stat{display:flex;flex-direction:column;gap:4px;min-width:0;padding:13px 10px;border:1px solid #e8e8f4;border-radius:15px;background:linear-gradient(145deg,#f8f7ff,#fff);text-align:center}
+.profile-stat span{font-size:11px;font-weight:800;color:#6d76a0}
+.profile-stat strong{font-size:clamp(20px,4vw,27px);color:#35436d;font-variant-numeric:tabular-nums}
+.profile-stat small{font-size:10px;color:#7b8499}
+.profile-note{margin:13px 0 0;padding:10px 12px;border-radius:12px;background:#f7f8fc;color:#778096;font-size:11px}
+@media(max-width:520px){.profile-form{grid-template-columns:1fr}.profile-form>*{grid-column:1}.profile-results{grid-template-columns:1fr}.profile-stat{padding:10px}.profile-stat strong{font-size:23px}}

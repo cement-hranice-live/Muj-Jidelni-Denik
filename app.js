@@ -24,7 +24,7 @@ function totals(){
   updateEnergyGauge(t.kcal);
 }
 function updateNutritionGauge(t){
-  const ring=$(".gauge-status-ring");
+  const ring=document.querySelector(".gauge-status-ring");
   const label=$("nutritionGaugeStatus");
   if(!ring||!label)return;
 
@@ -80,7 +80,7 @@ function updateEnergyGauge(actual){
   const activity=activityEnergyTotal();
   const expenditure=base===null?null:base+activity;
   const difference=expenditure===null?null:actual-expenditure;
-  const gauge=$(".kcal-gauge");
+  const gauge=document.querySelector(".kcal-gauge");
   const recommendation=$("recommendedEnergy");
   const status=$("energyStatus");
   $("totalExpenditure").textContent=expenditure===null?"—":kcalToKj(expenditure);

@@ -184,7 +184,6 @@ const balancedDay=context.aggregateMealNutrition([
   {energy_kcal:500,protein_g:20,carbs_g:65,fat_g:17.775,fiber_g:7.5},
   {energy_kcal:500,protein_g:20,carbs_g:65,fat_g:17.775,fiber_g:7.5}
 ]);
-console.log("DEBUG balanced",balancedDay,context.evaluateDailyBalance(balancedDay,1000));
 assert.equal(context.evaluateDailyBalance(balancedDay,1000).state,"good");
 assert.equal(context.evaluateDailyBalance(balancedDay,1150).state,"near");
 assert.equal(context.evaluateDailyBalance(balancedDay,1600).state,"outside");

@@ -538,7 +538,7 @@ function foodSearchTerms(term){
     mrkev:["carrot","carrots"],mrkve:["carrot","carrots"],carrot:["mrkev","mrkve"],carrots:["mrkev","mrkve"],
     rajce:["tomato","tomatoes"],rajcata:["tomato","tomatoes"],tomato:["rajce","rajcata"],tomatoes:["rajce","rajcata"],
     okurka:["cucumber","cucumbers"],okurky:["cucumber","cucumbers"],cucumber:["okurka","okurky"],
-    cibule:["onion","onions"],cibule:["onion","onions"],onion:["cibule"],onions:["cibule"],
+    cibule:["onion","onions"],onion:["cibule"],onions:["cibule"],
     cesnek:["garlic"],garlic:["cesnek"],
     brambor:["potato","potatoes"],brambory:["potato","potatoes"],potato:["brambor","brambory"],potatoes:["brambor","brambory"],
     brokolice:["broccoli"],broccoli:["brokolice"],
@@ -547,12 +547,12 @@ function foodSearchTerms(term){
     cuketa:["zucchini","courgette"],zucchini:["cuketa"],courgette:["cuketa"],
     mleko:["milk"],milk:["mleko"],
     jogurt:["yogurt"],yogurt:["jogurt"],
-    vejce:["egg","eggs"],vejce:["egg","eggs"],egg:["vejce"],eggs:["vejce"],
+    vejce:["egg","eggs"],egg:["vejce"],eggs:["vejce"],
     ryze:["rice"],rice:["ryze"],
-    ovesne vlocky:["oats","rolled oats"],oats:["ovesne vločky"],"rolled oats":["ovesne vločky"],
+    "ovesne vlocky":["oats","rolled oats"],oats:["ovesne vlocky"],"rolled oats":["ovesne vlocky"],
     chleb:["bread"],bread:["chleb"],
     testoviny:["pasta"],pasta:["testoviny"],
-    "kureci prsa":["chicken breast"],"kuřecí prsa":["chicken breast"],"chicken breast":["kureci prsa","kuřecí prsa"],
+    "kureci prsa":["chicken breast"],"kureci prsa":["chicken breast"],"chicken breast":["kureci prsa","kuřecí prsa"],
     kure:["chicken"],chicken:["kure"]
   };
   return [...new Set([String(term).trim(),...(aliases[key]||[])])];

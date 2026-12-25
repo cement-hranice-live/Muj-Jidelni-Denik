@@ -49,6 +49,18 @@ assert.equal(incomplete.carbs, 20);
 assert.equal(incomplete.fat, null);
 assert.equal(incomplete.fiber, null);
 
+const exactMl = context.productNutrition({
+  nutriments: {
+    "energy-kcal_100ml": 52,
+    "proteins_100ml": 3.4,
+    "carbohydrates_100ml": 4.8,
+    "fat_100ml": 1.5
+  }
+}, "ml");
+assert.equal(exactMl.kcal, 52);
+assert.equal(exactMl.protein, 3.4);
+assert.equal(exactMl.approximate, false);
+
 // ml fallback from per-100-g data is explicitly marked as approximate.
 const liquidFallback = context.productNutrition({
   nutriments: {

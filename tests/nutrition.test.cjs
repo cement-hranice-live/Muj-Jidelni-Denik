@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "kcalToKj", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "kcalToKj", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal", "nutritionDataStatus"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -171,3 +171,11 @@ assert.equal(context.kcalToKj(0),"0", "A real zero energy value must remain zero
 console.log("PASS: daily and meal totals preserve missing values, partial sums, and real zeros.");
 console.log("PASS: missing vs. true-zero nutrients, kcal/kJ conversion,");
 console.log("      approximate ml fallback, and g/ml/piece scaling.");
+
+assert.equal(context.nutritionDataStatus(2,2),"complete");
+assert.equal(context.nutritionDataStatus(1,2),"partial");
+assert.equal(context.nutritionDataStatus(0,2),"missing");
+assert.equal(context.nutritionDataStatus(0,0),"missing");
+assert.match(source,/updateNutrientCardStatus\("proteinDataStatus"/);
+assert.match(source,/Částečné údaje/);
+console.log("PASS: nutrient indicators distinguish complete, partial, and missing source data.");

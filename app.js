@@ -134,7 +134,7 @@ function updateEnergyGauge(actual){
   }
   recommendation.textContent="Odhad výdeje dnes: "+kcalToKj(expenditure)+" kJ";
   if(actualValue===null){
-    status.textContent="Součet příjmu nelze porovnat, protože u některých jídel chybí energie.";
+    status.textContent=meals.length?"Součet příjmu nelze porovnat, protože u některých jídel chybí energie.":"Zatím bez záznamu jídel.";
     status.style.color="#687087";status.style.background="#f0f2f7";
     return;
   }

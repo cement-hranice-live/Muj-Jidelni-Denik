@@ -383,7 +383,7 @@ function renderHistory(mealRows,activityRows,range){
     const key=cursor.getFullYear()+"-"+String(cursor.getMonth()+1).padStart(2,"0")+"-"+String(cursor.getDate()).padStart(2,"0");
     dateKeys.push(key);cursor.setDate(cursor.getDate()+1);
   }
-  const populated=days.filter(day=>byDay.get(day).meals.length>0);
+  const populated=[...byDay.keys()].filter(day=>byDay.get(day).meals.length>0);
   const total=aggregateMealNutrition(mealRows);
   const activityMinutes=activityRows.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0);
   const activeDays=new Set(activityRows.map(row=>row.activity_date)).size;

@@ -241,9 +241,17 @@ async function loadMeals(){
 const activityTypes={
   walk:{label:"Chůze – běžná",met:3.5},brisk_walk:{label:"Chůze – svižná",met:4.5},
   run:{label:"Běh",met:8},bike:{label:"Jízda na kole",met:6.8},
-  swim:{label:"Plavání",met:6},strength:{label:"Posilování",met:5},
-  hike:{label:"Turistika",met:6},yoga:{label:"Jóga / protahování",met:2.5},
-  football:{label:"Fotbal / intenzivní sport",met:7},other:{label:"Jiná aktivita",met:4}
+  swim:{label:"Plavání",met:6},climbing:{label:"Lezení",met:5.5},
+  strength:{label:"Posilování",met:5},hike:{label:"Turistika",met:6},
+  yoga:{label:"Jóga / protahování",met:2.5},dance:{label:"Tanec",met:5},
+  tennis:{label:"Tenis",met:7.3},basketball:{label:"Basketbal",met:6.5},
+  handball:{label:"Házená",met:8},football:{label:"Fotbal",met:7},
+  skating:{label:"Bruslení",met:7},other:{label:"Jiný sport / pohyb",met:4},
+  ironing:{label:"Žehlení",met:2.3},vacuuming:{label:"Vysávání",met:3.3},
+  mopping:{label:"Vytírání podlahy",met:3.5},cleaning:{label:"Běžný úklid",met:3.3},
+  windows:{label:"Mytí oken",met:3.2},cooking:{label:"Vaření",met:2.5},
+  gardening:{label:"Práce na zahradě",met:4.5},shopping:{label:"Nákup / pochůzky",met:3},
+  stairs:{label:"Chůze do schodů",met:6},other_home:{label:"Jiná domácí činnost",met:3}
 };
 function estimateActivityKcal(type,minutes){
   const weight=Number(profile?.weight_kg)||0;

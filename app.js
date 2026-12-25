@@ -557,16 +557,60 @@ function updateProfileToggle(open){
 }
 
 /* Osobní zaměření a měsíční kalendář návyků */
-let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"regularity",goals:[]};
+let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"regularity",goals:[]},personalSettingsCloudReady=false;
 function settingsStorageKey(){return "diary-personal-settings-"+(currentUser?.id||"");}
-function loadPersonalSettings(){
- try{const saved=JSON.parse(localStorage.getItem(settingsStorageKey())||"null");if(saved&&typeof saved==="object"){const allowed=["meals","activity"];personalSettings={focus:["regularity","variety","fitness","general"].includes(saved.focus)?saved.focus:"regularity",goals:Array.isArray(saved.goals)?saved.goals.filter(x=>allowed.includes(x)):[]};}}catch(error){console.warn("Nastavení návyků se nepodařilo načíst:",error);}
- $("personalFocus").value=personalSettings.focus;$("goalMeals").checked=personalSettings.goals.includes("meals");$("goalActivity").checked=personalSettings.goals.includes("activity");updateGoalHint();
+function normalizePersonalSettings(saved){
+ const allowed=["meals","activity"];
+ return {focus:["regularity","variety","fitness","general"].includes(saved?.focus)?saved.focus:"regularity",goals:Array.isArray(saved?.goals)?[...new Set(saved.goals.filter(x=>allowed.includes(x)))]:[]};
 }
-function savePersonalSettings(){
- personalSettings={focus:$("personalFocus").value,goals:[...($("goalMeals").checked?["meals"]:[]),...($("goalActivity").checked?["activity"]:[])]};
- try{localStorage.setItem(settingsStorageKey(),JSON.stringify(personalSettings));$("goalSettingsStatus").textContent="Nastavení návyků je uloženo v tomto zařízení.";}catch(error){$("goalSettingsStatus").textContent="Nastavení se nepodařilo uložit v tomto zařízení.";}
+function applyPersonalSettings(saved){
+ personalSettings=normalizePersonalSettings(saved);
+ $("personalFocus").value=personalSettings.focus;
+ $("goalMeals").checked=personalSettings.goals.includes("meals");
+ $("goalActivity").checked=personalSettings.goals.includes("activity");
  updateGoalHint();renderCalendar();
+}
+async function loadPersonalSettings(){
+ personalSettingsCloudReady=false;
+ const key=settingsStorageKey();
+ let localSettings=null;
+ try{localSettings=JSON.parse(localStorage.getItem(key)||"null");}catch(error){console.warn("Místní nastavení není čitelné:",error);}
+ const {data,error}=await client.from("user_preferences").select("focus,goals").eq("user_id",currentUser.id).maybeSingle();
+ if(error){
+  console.warn("Nastavení z cloudu se nepodařilo načíst:",error.message);
+  applyPersonalSettings(localSettings||{});
+  $("goalSettingsStatus").textContent="Cloudové nastavení není dostupné. Zobrazuji nastavení uložené v tomto zařízení.";
+  return;
+ }
+ if(data){
+  personalSettingsCloudReady=true;
+  applyPersonalSettings(data);
+  try{localStorage.setItem(key,JSON.stringify(personalSettings));}catch(error){}
+  $("goalSettingsStatus").textContent="Nastavení profilu je synchronizováno s účtem.";
+  return;
+ }
+ // Při prvním přihlášení převedeme dosavadní nastavení z tohoto zařízení do cloudu.
+ const initial=normalizePersonalSettings(localSettings||{});
+ const {error:saveError}=await client.from("user_preferences").upsert({user_id:currentUser.id,focus:initial.focus,goals:initial.goals,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ applyPersonalSettings(initial);
+ if(!saveError)personalSettingsCloudReady=true;
+ if(saveError){
+  console.warn("První synchronizace nastavení se nepodařila:",saveError.message);
+  $("goalSettingsStatus").textContent="Nastavení zůstalo v tomto zařízení. Pro synchronizaci je potřeba dokončit aktualizaci databáze.";
+ }else{
+  try{localStorage.setItem(key,JSON.stringify(initial));}catch(error){}
+  $("goalSettingsStatus").textContent="Dosavadní nastavení bylo uloženo k účtu a bude dostupné i na dalších zařízeních.";
+ }
+}
+async function savePersonalSettings(){
+ personalSettings=normalizePersonalSettings({focus:$("personalFocus").value,goals:[...($("goalMeals").checked?["meals"]:[]),...($("goalActivity").checked?["activity"]:[])]});
+ try{localStorage.setItem(settingsStorageKey(),JSON.stringify(personalSettings));}catch(error){}
+ updateGoalHint();renderCalendar();
+ if(!client||!currentUser){$("goalSettingsStatus").textContent="Nastavení čeká na přihlášení.";return;}
+ if(!personalSettingsCloudReady){$("goalSettingsStatus").textContent="Nastavení je uloženo v tomto zařízení. Cloud se nepodařilo ověřit, proto zatím neodesílám změny.";return;}
+ $("goalSettingsStatus").textContent="Synchronizuji nastavení s účtem…";
+ const {error}=await client.from("user_preferences").upsert({user_id:currentUser.id,focus:personalSettings.focus,goals:personalSettings.goals,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ $("goalSettingsStatus").textContent=error?"Nastavení se nepodařilo synchronizovat: "+error.message:"Nastavení profilu je synchronizováno s účtem.";
 }
 function updateGoalHint(){const hint=$("calendarGoalHint");if(!hint)return;hint.textContent=personalSettings.goals.length?"Smajlík hodnotí pouze vybrané návyky. Nastavení můžeš kdykoliv změnit v profilu.":"Nemáš vybraný žádný denní návyk. V profilu si můžeš zapnout sledování jídel nebo pohybu.";}
 function calendarIso(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
@@ -577,12 +621,26 @@ function evaluateCalendarDay(day){
  if(personalSettings.goals.includes("activity")){total++;if(entry.activities.length)completed++;}
  if(completed===total)return {emoji:"😀",state:"good",label:"Vybrané návyky splněny"};if(completed>0)return {emoji:"😐",state:"partial",label:"Část návyků zaznamenána"};return {emoji:"🙁",state:"missed",label:"Vybrané návyky zatím nejsou zaznamenány"};
 }
+function createCalendarFace(state,delay=0){
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("viewBox","0 0 44 44");svg.setAttribute("aria-hidden","true");svg.classList.add("calendar-face","face-"+state);
+ const make=(tag,attrs)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,String(value)));return el;};
+ svg.append(make("circle",{class:"face-disc",cx:22,cy:22,r:19}));
+ const eyes=make("g",{class:"calendar-face-eyes"});
+ eyes.append(make("ellipse",{cx:16,cy:18,rx:1.8,ry:2.6}),make("ellipse",{cx:28,cy:18,rx:1.8,ry:2.6}));
+ eyes.style.animationDelay=(-delay)+"s";svg.append(eyes);
+ const mouth=state==="good"?"M15 26Q22 35 29 26":state==="missed"?"M15 31Q22 23 29 31":"M16 29H28";
+ svg.append(make("path",{class:"face-mouth",d:mouth}));
+ svg.style.animationDelay=(-delay*.6)+"s";
+ return svg;
+}
 function renderCalendar(){
  const grid=$("calendarGrid");if(!grid)return;grid.replaceChildren();const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();$("calendarMonthLabel").textContent=new Date(year,month,1).toLocaleDateString("cs-CZ",{month:"long",year:"numeric"});
  const offset=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate(),count=Math.ceil((offset+days)/7)*7,today=calendarIso(new Date()),selected=$("entryDate").value;
+ document.querySelectorAll("[data-calendar-face]").forEach(el=>{el.replaceChildren(createCalendarFace(el.dataset.calendarFace,el.dataset.calendarFace==="good"?0:el.dataset.calendarFace==="partial"?1.3:2.6));});
  for(let i=0;i<count;i++){const n=i-offset+1,d=new Date(year,month,n),iso=calendarIso(d),inside=n>=1&&n<=days,b=document.createElement("button");b.type="button";b.className="calendar-day";if(!inside)b.classList.add("outside-month");if(iso===today)b.classList.add("is-today");if(iso===selected)b.classList.add("is-selected");
  const num=document.createElement("span");num.className="calendar-day-number";num.textContent=String(d.getDate());b.append(num);
- if(inside){const result=iso<=today?evaluateCalendarDay(iso):null,mood=document.createElement("span");mood.className="calendar-day-mood"+(result?" mood-"+result.state:"");mood.textContent=result?result.emoji:"·";b.append(mood);b.setAttribute("aria-label",d.toLocaleDateString("cs-CZ")+". "+(result?.label||"Bez vyhodnocení"));b.addEventListener("click",async()=>{$("entryDate").value=iso;updateSelectedDateLabel();await loadMeals();await loadActivities();renderCalendar();});}else{b.disabled=true;b.setAttribute("aria-hidden","true");}grid.append(b);}
+ if(inside){const result=iso<=today?evaluateCalendarDay(iso):null,mood=document.createElement("span");mood.className="calendar-day-mood"+(result?" mood-"+result.state:"");if(result)mood.append(createCalendarFace(result.state,(d.getDate()%7)*.7));else mood.textContent="·";b.append(mood);b.setAttribute("aria-label",d.toLocaleDateString("cs-CZ")+". "+(result?.label||"Bez vyhodnocení"));b.addEventListener("click",async()=>{$("entryDate").value=iso;updateSelectedDateLabel();await loadMeals();await loadActivities();renderCalendar();});}else{b.disabled=true;b.setAttribute("aria-hidden","true");}grid.append(b);}
 }
 async function loadCalendarMonth(){
  if(!client||!currentUser)return;const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),start=calendarIso(new Date(y,m,1)),end=calendarIso(new Date(y,m+1,0));
@@ -616,7 +674,7 @@ document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
-  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);calendarMonth=new Date();updateSelectedDateLabel();loadPersonalSettings();await loadProfile();await loadMeals();await loadActivities();await loadCalendarMonth();}
+  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);calendarMonth=new Date();updateSelectedDateLabel();await loadPersonalSettings();await loadProfile();await loadMeals();await loadActivities();await loadCalendarMonth();}
 }
 async function auth(){
   if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}

@@ -128,8 +128,8 @@
 <div class="calendar-toolbar"><button type="button" class="secondary small" id="calendarPrev" aria-label="Předchozí měsíc">‹</button><strong id="calendarMonthLabel">—</strong><button type="button" class="secondary small" id="calendarNext" aria-label="Další měsíc">›</button></div>
 <div class="calendar-weekdays" aria-hidden="true"><span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span></div>
 <div id="calendarGrid" class="calendar-grid" aria-label="Dny v měsíci"></div>
-<div class="calendar-legend"><span>😀 splněno</span><span>😐 částečně</span><span>🙁 zatím nesplněno</span><span>· bez údajů</span></div>
-<label class="calendar-date-picker">Vybraný den<input type="date" id="entryDate"></label>
+<div class="calendar-legend"><span><span data-calendar-face="good"></span> splněno</span><span><span data-calendar-face="partial"></span> částečně</span><span><span data-calendar-face="missed"></span> zatím nesplněno</span><span>· bez údajů</span></div>
+<input type="date" id="entryDate" hidden aria-hidden="true">
 <p id="calendarGoalHint" class="muted">Nejprve si v profilu vyber denní návyky.</p></section>
       <section class="panel history-panel" id="historySection">
         <div class="section-heading"><div><p class="eyebrow">VÝVOJ V ČASE</p><h2>Historie a statistiky</h2></div><span class="profile-icon">📈</span></div>

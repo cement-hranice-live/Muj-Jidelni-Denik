@@ -638,7 +638,7 @@ function localizedGenericFoodName(name,query){
   if(!item)return name;
   const source=norm(name);
   if(!item.prefix.some(word=>source===word||source.startsWith(word+",")||source.startsWith(word+" ")))return name;
-  if(item.rawOnly&&!/\\braw\\b/.test(source))return name;
+  if(item.rawOnly&&!/\braw\b/.test(source))return name;
   if(item.contains&&!item.contains.every(word=>source.includes(word)))return name;
   return item.label;
 }

@@ -559,14 +559,54 @@ function updateProfileToggle(open){
 /* Osobní zaměření a měsíční kalendář návyků */
 let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"regularity",goals:[]};
 function settingsStorageKey(){return "diary-personal-settings-"+(currentUser?.id||"");}
-function loadPersonalSettings(){
- try{const saved=JSON.parse(localStorage.getItem(settingsStorageKey())||"null");if(saved&&typeof saved==="object"){const allowed=["meals","activity"];personalSettings={focus:["regularity","variety","fitness","general"].includes(saved.focus)?saved.focus:"regularity",goals:Array.isArray(saved.goals)?saved.goals.filter(x=>allowed.includes(x)):[]};}}catch(error){console.warn("Nastavení návyků se nepodařilo načíst:",error);}
- $("personalFocus").value=personalSettings.focus;$("goalMeals").checked=personalSettings.goals.includes("meals");$("goalActivity").checked=personalSettings.goals.includes("activity");updateGoalHint();
+function normalizePersonalSettings(saved){
+ const allowed=["meals","activity"];
+ return {focus:["regularity","variety","fitness","general"].includes(saved?.focus)?saved.focus:"regularity",goals:Array.isArray(saved?.goals)?[...new Set(saved.goals.filter(x=>allowed.includes(x)))]:[]};
 }
-function savePersonalSettings(){
- personalSettings={focus:$("personalFocus").value,goals:[...($("goalMeals").checked?["meals"]:[]),...($("goalActivity").checked?["activity"]:[])]};
- try{localStorage.setItem(settingsStorageKey(),JSON.stringify(personalSettings));$("goalSettingsStatus").textContent="Nastavení návyků je uloženo v tomto zařízení.";}catch(error){$("goalSettingsStatus").textContent="Nastavení se nepodařilo uložit v tomto zařízení.";}
+function applyPersonalSettings(saved){
+ personalSettings=normalizePersonalSettings(saved);
+ $("personalFocus").value=personalSettings.focus;
+ $("goalMeals").checked=personalSettings.goals.includes("meals");
+ $("goalActivity").checked=personalSettings.goals.includes("activity");
  updateGoalHint();renderCalendar();
+}
+async function loadPersonalSettings(){
+ const key=settingsStorageKey();
+ let localSettings=null;
+ try{localSettings=JSON.parse(localStorage.getItem(key)||"null");}catch(error){console.warn("Místní nastavení není čitelné:",error);}
+ const {data,error}=await client.from("user_preferences").select("focus,goals").eq("user_id",currentUser.id).maybeSingle();
+ if(error){
+  console.warn("Nastavení z cloudu se nepodařilo načíst:",error.message);
+  applyPersonalSettings(localSettings||{});
+  $("goalSettingsStatus").textContent="Cloudové nastavení není dostupné. Zobrazuji nastavení uložené v tomto zařízení.";
+  return;
+ }
+ if(data){
+  applyPersonalSettings(data);
+  try{localStorage.setItem(key,JSON.stringify(personalSettings));}catch(error){}
+  $("goalSettingsStatus").textContent="Nastavení profilu je synchronizováno s účtem.";
+  return;
+ }
+ // Při prvním přihlášení převedeme dosavadní nastavení z tohoto zařízení do cloudu.
+ const initial=normalizePersonalSettings(localSettings||{});
+ const {error:saveError}=await client.from("user_preferences").upsert({user_id:currentUser.id,focus:initial.focus,goals:initial.goals,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ applyPersonalSettings(initial);
+ if(saveError){
+  console.warn("První synchronizace nastavení se nepodařila:",saveError.message);
+  $("goalSettingsStatus").textContent="Nastavení zůstalo v tomto zařízení. Pro synchronizaci je potřeba dokončit aktualizaci databáze.";
+ }else{
+  try{localStorage.setItem(key,JSON.stringify(initial));}catch(error){}
+  $("goalSettingsStatus").textContent="Dosavadní nastavení bylo uloženo k účtu a bude dostupné i na dalších zařízeních.";
+ }
+}
+async function savePersonalSettings(){
+ personalSettings=normalizePersonalSettings({focus:$("personalFocus").value,goals:[...($("goalMeals").checked?["meals"]:[]),...($("goalActivity").checked?["activity"]:[])]});
+ try{localStorage.setItem(settingsStorageKey(),JSON.stringify(personalSettings));}catch(error){}
+ updateGoalHint();renderCalendar();
+ if(!client||!currentUser){$("goalSettingsStatus").textContent="Nastavení čeká na přihlášení.";return;}
+ $("goalSettingsStatus").textContent="Synchronizuji nastavení s účtem…";
+ const {error}=await client.from("user_preferences").upsert({user_id:currentUser.id,focus:personalSettings.focus,goals:personalSettings.goals,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ $("goalSettingsStatus").textContent=error?"Nastavení se nepodařilo synchronizovat: "+error.message:"Nastavení profilu je synchronizováno s účtem.";
 }
 function updateGoalHint(){const hint=$("calendarGoalHint");if(!hint)return;hint.textContent=personalSettings.goals.length?"Smajlík hodnotí pouze vybrané návyky. Nastavení můžeš kdykoliv změnit v profilu.":"Nemáš vybraný žádný denní návyk. V profilu si můžeš zapnout sledování jídel nebo pohybu.";}
 function calendarIso(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
@@ -616,7 +656,7 @@ document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
-  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);calendarMonth=new Date();updateSelectedDateLabel();loadPersonalSettings();await loadProfile();await loadMeals();await loadActivities();await loadCalendarMonth();}
+  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);calendarMonth=new Date();updateSelectedDateLabel();await loadPersonalSettings();await loadProfile();await loadMeals();await loadActivities();await loadCalendarMonth();}
 }
 async function auth(){
   if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}

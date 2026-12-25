@@ -26,7 +26,7 @@ for (const name of ["foodSearchTerms", "foodNameMatches", "sourceNumber", "nutri
   vm.runInContext(extractFunction(name), context);
 }
 
-assert.deepEqual(Array.from(context.foodSearchTerms("jablko")), ["jablko", "apple", "apples"]);
+assert.deepEqual(Array.from(context.foodSearchTerms("jablko")), ["jablko", "jablka", "apple", "apples"]);
 assert.equal(context.foodNameMatches(["Jablko čerstvé"], "apple"), true);
 assert.equal(context.foodNameMatches(["Fresh apple"], "jablko"), true);
 assert.equal(context.foodNameMatches(["Jablka červená"], "jablko"), true);

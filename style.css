@@ -518,3 +518,15 @@ footer a{color:#287d70}
 @keyframes calendar-face-blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
 @keyframes calendar-face-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.app-face,.app-face-eyes,.calendar-face-eyes{animation:none!important}}
+
+/* Jednotný kreslený styl smajlíků v celé aplikaci */
+.app-face{flex:0 0 auto;animation:calendar-face-float 3.8s ease-in-out infinite}
+.app-face .face-disc{fill:rgba(255,255,255,.07);stroke:currentColor;stroke-width:1.8}
+.app-face .face-mouth{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.app-face.face-good{color:#4baf76}
+.app-face.face-partial,.app-face.face-near{color:#6684d5}
+.app-face.face-missed,.app-face.face-outside{color:#e58b48}
+.app-face.face-missing{color:#9aa4b4}
+.macro-mood .app-face{width:22px;height:22px}
+.macro-mood{gap:6px}
+@media(prefers-reduced-motion:reduce){.app-face,.calendar-face-eyes{animation:none!important}}

@@ -517,4 +517,4 @@ footer a{color:#287d70}
 .calendar-legend [data-calendar-face] svg{width:24px;height:24px}
 @keyframes calendar-face-blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
 @keyframes calendar-face-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.calendar-face,.calendar-face-eyes{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.app-face,.app-face-eyes,.calendar-face-eyes{animation:none!important}}

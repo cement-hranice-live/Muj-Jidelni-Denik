@@ -8,7 +8,7 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=20261225-face-mouth-3">
+  <link rel="stylesheet" href="./style.css?v=20261225-activity-groups-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -170,11 +170,23 @@
         <form id="activityForm" class="activity-form">
           <label>Typ aktivity
             <select id="activityType">
-              <option value="walk">Chůze – běžná</option><option value="brisk_walk">Chůze – svižná</option>
-              <option value="run">Běh</option><option value="bike">Jízda na kole</option>
-              <option value="swim">Plavání</option><option value="strength">Posilování</option>
-              <option value="hike">Turistika</option><option value="yoga">Jóga / protahování</option>
-              <option value="football">Fotbal / intenzivní sport</option><option value="other">Jiná aktivita</option>
+              <optgroup label="Sport a pohyb">
+                <option value="walk">Chůze – běžná</option><option value="brisk_walk">Chůze – svižná</option>
+                <option value="run">Běh</option><option value="bike">Jízda na kole</option>
+                <option value="swim">Plavání</option><option value="climbing">Lezení</option>
+                <option value="strength">Posilování</option><option value="hike">Turistika</option>
+                <option value="yoga">Jóga / protahování</option><option value="dance">Tanec</option>
+                <option value="tennis">Tenis</option><option value="basketball">Basketbal</option>
+                <option value="handball">Házená</option><option value="football">Fotbal</option>
+                <option value="skating">Bruslení</option><option value="other">Jiný sport / pohyb</option>
+              </optgroup>
+              <optgroup label="Domácí a běžné činnosti">
+                <option value="ironing">Žehlení</option><option value="vacuuming">Vysávání</option>
+                <option value="mopping">Vytírání podlahy</option><option value="cleaning">Běžný úklid</option>
+                <option value="windows">Mytí oken</option><option value="cooking">Vaření</option>
+                <option value="gardening">Práce na zahradě</option><option value="shopping">Nákup / pochůzky</option>
+                <option value="stairs">Chůze do schodů</option><option value="other_home">Jiná domácí činnost</option>
+              </optgroup>
             </select>
           </label>
           <label>Doba trvání (minuty)<input id="activityDuration" type="number" min="1" max="1440" step="1" required placeholder="Např. 45"></label>
@@ -188,6 +200,6 @@
     </section>
     <footer>Soukromý přehled jídel a živin.<br><small>Zdroje nutričních údajů: <a href="https://kcalori.cz/data" target="_blank" rel="noopener">kCalori</a> a <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL 1.0) · <a href="https://calortracker.com/developers" target="_blank" rel="noopener">USDA FoodData Central přes CalorTracker</a> (CC0).</small><br><small>Vyhledávání kombinuje několik bezplatných databází bez registrace. Údaje z obalů se mohou lišit.</small></footer>
   </main>
-  <script src="./app.js?v=20261225-face-size-2"></script>
+  <script src="./app.js?v=20261225-activity-groups-1"></script>
 </body>
 </html>

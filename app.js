@@ -50,6 +50,33 @@ function updateNutrientCardStatus(id,knownCount,totalCount){
   element.className="macro-data-status status-"+state;
   element.textContent=state==="complete"?"Údaje úplné":state==="partial"?"Částečné údaje":"Bez údajů";
 }
+function evaluateNutrientMood(key,t){
+  if(!t||t.count===0)return {state:"missing",emoji:"😶",label:"Bez záznamů"};
+  const knownCount=t[key+"Count"];
+  if(!knownCount)return {state:"missing",emoji:"😶",label:"Bez údajů"};
+  if(!t[key+"Complete"])return {state:"partial",emoji:"😶",label:"Neúplná data"};
+  if(!t.kcalComplete||!(t.kcal>0))return {state:"missing",emoji:"😶",label:"Nelze vyhodnotit"};
+  const ranges={
+    protein:{value:t.protein*4/t.kcal*100,min:10,max:20},
+    carbs:{value:t.carbs*4/t.kcal*100,min:45,max:65},
+    fat:{value:t.fat*9/t.kcal*100,min:20,max:35},
+    fiber:{value:t.fiber/(t.kcal/1000),min:10,max:20}
+  };
+  const range=ranges[key];
+  if(!range||!Number.isFinite(range.value))return {state:"missing",emoji:"😶",label:"Nelze vyhodnotit"};
+  if(range.value>=range.min&&range.value<=range.max)return {state:"good",emoji:"😀",label:"V orientačním rozmezí"};
+  const distance=range.value<range.min?range.min-range.value:range.value-range.max;
+  if(distance<=(range.max-range.min)*0.1)return {state:"near",emoji:"😐",label:"Blízko hranice"};
+  return {state:"outside",emoji:"🙁",label:"Mimo orientační rozmezí"};
+}
+function updateNutrientMood(id,key,t){
+  const element=$(id);
+  if(!element)return;
+  const result=evaluateNutrientMood(key,t);
+  element.className="macro-mood mood-"+result.state;
+  element.textContent=result.emoji+" "+result.label;
+  element.setAttribute("aria-label",result.label);
+}
 function totals(){
   const t=aggregateMealNutrition(meals);
   const energy=kcalToKj(t.kcal)+(t.kcalCount<t.count?"*":"");
@@ -62,6 +89,10 @@ function totals(){
   updateNutrientCardStatus("carbsDataStatus",t.carbsCount,t.count);
   updateNutrientCardStatus("fatDataStatus",t.fatCount,t.count);
   updateNutrientCardStatus("fiberDataStatus",t.fiberCount,t.count);
+  updateNutrientMood("proteinMood","protein",t);
+  updateNutrientMood("carbsMood","carbs",t);
+  updateNutrientMood("fatMood","fat",t);
+  updateNutrientMood("fiberMood","fiber",t);
   updateNutritionGauge(t);
   updateEnergyGauge(t.kcalComplete?t.kcal:null);
 }

@@ -372,6 +372,18 @@ function scaleNutritionValues(values, factor){
     key,typeof value==="number"?value*factor:value
   ]));
 }
+function fillMissingNutrition(values, defaults){
+  const result={...values};
+  let usedFallback=false;
+  for(const [key,value] of Object.entries(defaults)){
+    if(result[key]===null||result[key]===undefined){
+      result[key]=value;
+      usedFallback=true;
+    }
+  }
+  result.estimatedDefaults=usedFallback;
+  return result;
+}
 function productNutrition(product, unit){
   const n=product?.nutriments||{};
   const suffix=unit==="ml"?"_100ml":"_100g";
@@ -434,8 +446,7 @@ function applySelectedProduct(){
   }
   let values=productNutrition(selectedProduct,unit==="ks"?"g":unit);
   if(isPlainRoll){
-    const defaults={kcal:326,protein:10,carbs:58,fat:5.4};
-    for(const key of Object.keys(defaults))if(values[key]===null){values[key]=defaults[key];values.approximate=true;}
+    values=fillMissingNutrition(values,{kcal:326,protein:10,carbs:58,fat:5.4});
   }
   if(unit==="ks"){
     const weight=number("pieceWeight");
@@ -456,8 +467,10 @@ function applySelectedProduct(){
   $("manualNutritionBtn").hidden=!missing.length;
   $("searchStatus").textContent=missing.length
     ?"U části údajů databáze chybí hodnoty na "+(unit==="ks"?"1 kus":"100 "+unit)+": "+missing.join(", ")+". Doplň chybějící údaje podle obalu. Aplikace je nebude tiše ukládat jako nulu."
-    :values.approximate
-      ?"Databáze nemá některé hodnoty na 100 ml, proto byly převzaty z údajů na 100 g jako orientační odhad. U mléka je výsledek přibližný; zkontroluj ho podle obalu."
+    :values.estimatedDefaults
+      ?"Některé chybějící údaje byly doplněny orientačními hodnotami pro běžný rohlík. Přesné hodnoty ověř podle obalu."
+      :values.approximate
+        ?"Databáze nemá některé hodnoty na 100 ml, proto byly převzaty z údajů na 100 g jako orientační odhad. Přesnost závisí na konkrétní potravině a její hustotě."
       :selectedProduct._odhad
         ?"Pozor: nutriční hodnoty této položky jsou odhad, nikoli údaje z obalu. Ověř je nebo je uprav ručně."
         :selectedProduct._generic

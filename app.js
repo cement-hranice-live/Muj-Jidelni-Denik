@@ -630,7 +630,7 @@ function createCalendarFace(state,delay=0){
  const eyes=make("g",{class:"calendar-face-eyes"});
  eyes.append(make("ellipse",{cx:16,cy:18,rx:1.8,ry:2.6}),make("ellipse",{cx:28,cy:18,rx:1.8,ry:2.6}));
  eyes.style.animationDelay=(-delay)+"s";svg.append(eyes);
- const mouth=state==="good"?"M15 26Q22 35 29 26":state==="missed"?"M15 31Q22 23 29 31":"M16 29H28";
+ const mouth=state==="good"?"M15 26Q22 35 29 26":(state==="missed"||state==="outside")?"M15 31Q22 23 29 31":"M16 29H28";
  svg.append(make("path",{class:"face-mouth",d:mouth}));
  svg.style.animationDelay=(-delay*.6)+"s";
  return svg;

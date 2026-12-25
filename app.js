@@ -380,8 +380,8 @@ function renderHistory(mealRows,activityRows,range){
     return {data,t,minutes:data.activities.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0)};
   });
   renderHistoryLineChart("historyEnergyChart",[
-    {label:"Energie",color:"#299b78",values:daily.map(item=>item.data.meals.length&&item.t.kcalComplete?kcalToNumber(item.t.kcal):null)}
-  ],chartLabels,"kcal");
+    {label:"Energie",color:"#299b78",values:daily.map(item=>item.data.meals.length&&item.t.kcalComplete?kcalToNumber(item.t.kcal*4.184):null)}
+  ],chartLabels,"kJ");
   renderHistoryLineChart("historyMacrosChart",[
     {label:"Bílkoviny",color:"#318b70",values:daily.map(item=>item.data.meals.length&&item.t.proteinComplete?item.t.protein:null)},
     {label:"Sacharidy",color:"#d39a38",values:daily.map(item=>item.data.meals.length&&item.t.carbsComplete?item.t.carbs:null)},

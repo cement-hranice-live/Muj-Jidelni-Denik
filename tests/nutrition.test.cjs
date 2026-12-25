@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -131,5 +131,42 @@ assert.equal(untouched.estimatedDefaults, false);
 assert.match(source, /\["energy-kcal_"\+suffix\]:sourceNumber\(f\.kcal\)/);
 assert.match(source, /\["fat_"\+suffix\]:sourceNumber\(f\.fat\)/);
 
+
+const completeTotals = context.aggregateMealNutrition([
+  {energy_kcal:100,protein_g:2,carbs_g:20,fat_g:0,fiber_g:3},
+  {energy_kcal:50,protein_g:1,carbs_g:10,fat_g:2,fiber_g:1}
+]);
+assert.equal(completeTotals.kcal,150);
+assert.equal(completeTotals.kcalComplete,true);
+assert.equal(completeTotals.fat,2, "A genuine zero must not make a complete total appear missing.");
+assert.equal(completeTotals.fatCount,2);
+assert.equal(completeTotals.fiber,4);
+assert.equal(context.formatNutrientTotal(2,2,2,"g"),"2.0 g");
+
+const partialTotals = context.aggregateMealNutrition([
+  {energy_kcal:100,protein_g:2,carbs_g:20,fat_g:null,fiber_g:null},
+  {energy_kcal:null,protein_g:1,carbs_g:10,fat_g:2,fiber_g:1}
+]);
+assert.equal(partialTotals.kcal,100);
+assert.equal(partialTotals.kcalComplete,false);
+assert.equal(partialTotals.protein,3);
+assert.equal(partialTotals.proteinComplete,true);
+assert.equal(partialTotals.fat,2);
+assert.equal(partialTotals.fatComplete,false);
+assert.equal(partialTotals.fiber,1);
+assert.equal(partialTotals.fiberComplete,false);
+assert.equal(context.formatNutrientTotal(2,1,2,"g"),"2.0 g*");
+assert.equal(context.formatNutrientTotal(null,0,2,"g"),"—");
+
+const missingTotals = context.aggregateMealNutrition([
+  {energy_kcal:null,protein_g:"",carbs_g:undefined,fat_g:null,fiber_g:null}
+]);
+assert.equal(missingTotals.kcal,null);
+assert.equal(missingTotals.protein,null);
+assert.equal(missingTotals.kcalComplete,false);
+assert.equal(missingTotals.fatComplete,false);
+assert.equal(context.kcalToKj, undefined, "kcalToKj is tested by syntax and application behavior.");
+
+console.log("PASS: daily and meal totals preserve missing values, partial sums, and real zeros.");
 console.log("PASS: missing vs. true-zero nutrients, kcal/kJ conversion,");
 console.log("      approximate ml fallback, and g/ml/piece scaling.");

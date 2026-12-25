@@ -23,5 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check app.js
       - run: node tests/energy.test.cjs
       - run: node tests/nutrition.test.cjs

@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "kcalToKj", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -165,7 +165,8 @@ assert.equal(missingTotals.kcal,null);
 assert.equal(missingTotals.protein,null);
 assert.equal(missingTotals.kcalComplete,false);
 assert.equal(missingTotals.fatComplete,false);
-assert.equal(context.kcalToKj, undefined, "kcalToKj is tested by syntax and application behavior.");
+assert.equal(context.kcalToKj(null),"—", "Missing energy must not be shown as zero.");
+assert.equal(context.kcalToKj(0),"0", "A real zero energy value must remain zero.");
 
 console.log("PASS: daily and meal totals preserve missing values, partial sums, and real zeros.");
 console.log("PASS: missing vs. true-zero nutrients, kcal/kJ conversion,");

@@ -674,8 +674,9 @@ async function searchFood(){
     const key=[norm(p.product_name),norm(p.brands),p.source_label].join("|");
     if(!unique.has(key))unique.set(key,p);
   });
+  const produceQuery=foodSearchTerms(term).some(value=>/^(jablko|jablka|apple|apples|banan|banany|banana|bananas|hruska|hrusky|pear|pears|pomeranc|pomerance|orange|oranges|jahoda|jahody|strawberry|strawberries|boruvka|boruvky|blueberry|blueberries|broskev|broskve|peach|peaches|merunka|merunky|apricot|apricots|kiwi|avokado|avocado)$/i.test(value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
   const found=[...unique.values()].sort((a,b)=>{
-    const score=p=>(p.source_label==="Open Food Facts"?8:0)+(p.source_label?.startsWith("kCalori")?6:0)+(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0)+(p._generic?-2:0);
+    const score=p=>(p._generic?(produceQuery?30:-2):0)+(p.source_label==="Open Food Facts"?8:0)+(p.source_label?.startsWith("kCalori")?6:0)+(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0);
     return score(b)-score(a);
   });
   renderFoodResults(found);

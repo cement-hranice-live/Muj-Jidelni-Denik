@@ -534,7 +534,26 @@ function foodSearchTerms(term){
     boruvka:["blueberry","blueberries"],boruvky:["blueberry","blueberries"],blueberry:["boruvka","boruvky"],
     broskev:["peach","peaches"],broskve:["peach","peaches"],peach:["broskev","broskve"],
     merunka:["apricot","apricots"],merunky:["apricot","apricots"],apricot:["merunka","merunky"],
-    kiwi:["kiwi"],avokado:["avocado"],avocado:["avokado"]
+    kiwi:["kiwi"],avokado:["avocado"],avocado:["avokado"],
+    mrkev:["carrot","carrots"],mrkve:["carrot","carrots"],carrot:["mrkev","mrkve"],carrots:["mrkev","mrkve"],
+    rajce:["tomato","tomatoes"],rajcata:["tomato","tomatoes"],tomato:["rajce","rajcata"],tomatoes:["rajce","rajcata"],
+    okurka:["cucumber","cucumbers"],okurky:["cucumber","cucumbers"],cucumber:["okurka","okurky"],
+    cibule:["onion","onions"],cibule:["onion","onions"],onion:["cibule"],onions:["cibule"],
+    cesnek:["garlic"],garlic:["cesnek"],
+    brambor:["potato","potatoes"],brambory:["potato","potatoes"],potato:["brambor","brambory"],potatoes:["brambor","brambory"],
+    brokolice:["broccoli"],broccoli:["brokolice"],
+    spenat:["spinach"],spinach:["spenat"],
+    paprika:["bell pepper","sweet pepper"],"bell pepper":["paprika"],
+    cuketa:["zucchini","courgette"],zucchini:["cuketa"],courgette:["cuketa"],
+    mleko:["milk"],milk:["mleko"],
+    jogurt:["yogurt"],yogurt:["jogurt"],
+    vejce:["egg","eggs"],vejce:["egg","eggs"],egg:["vejce"],eggs:["vejce"],
+    ryze:["rice"],rice:["ryze"],
+    ovesne vločky:["oats","rolled oats"],oats:["ovesne vločky"],"rolled oats":["ovesne vločky"],
+    chleb:["bread"],bread:["chleb"],
+    testoviny:["pasta"],pasta:["testoviny"],
+    "kureci prsa":["chicken breast"],"kuřecí prsa":["chicken breast"],"chicken breast":["kureci prsa","kuřecí prsa"],
+    kure:["chicken"],chicken:["kure"]
   };
   return [...new Set([String(term).trim(),...(aliases[key]||[])])];
 }
@@ -583,23 +602,44 @@ async function searchKcalori(term){
   }).filter(Boolean).sort((a,b)=>b._searchScore-a._searchScore).slice(0,12);
 }
 function localizedGenericFoodName(name,query){
-  const norm=s=>(s||"").toString().toLocaleLowerCase("cs").replaceAll("á","a").replaceAll("č","c").replaceAll("ď","d").replaceAll("é","e").replaceAll("ě","e").replaceAll("í","i").replaceAll("ň","n").replaceAll("ó","o").replaceAll("ř","r").replaceAll("š","s").replaceAll("ť","t").replaceAll("ú","u").replaceAll("ů","u").replaceAll("ý","y").replaceAll("ž","z").trim();
-  const fruits=[
-    {keys:["jablko","jablka","apple","apples"],english:["apple","apples"],label:"Jablko"},
-    {keys:["banan","banany","banana","bananas"],english:["banana","bananas"],label:"Banán"},
-    {keys:["hruska","hrusky","pear","pears"],english:["pear","pears"],label:"Hruška"},
-    {keys:["pomeranc","pomerance","orange","oranges"],english:["orange","oranges"],label:"Pomeranč"},
-    {keys:["jahoda","jahody","strawberry","strawberries"],english:["strawberry","strawberries"],label:"Jahoda"},
-    {keys:["boruvka","boruvky","blueberry","blueberries"],english:["blueberry","blueberries"],label:"Borůvka"},
-    {keys:["broskev","broskve","peach","peaches"],english:["peach","peaches"],label:"Broskev"},
-    {keys:["merunka","merunky","apricot","apricots"],english:["apricot","apricots"],label:"Meruňka"},
-    {keys:["kiwi"],english:["kiwi"],label:"Kiwi"},
-    {keys:["avokado","avocado"],english:["avocado"],label:"Avokádo"}
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const items=[
+    {keys:["jablko","jablka","apple","apples"],prefix:["apple","apples"],label:"Jablko",rawOnly:true},
+    {keys:["banan","banany","banana","bananas"],prefix:["banana","bananas"],label:"Banán",rawOnly:true},
+    {keys:["hruska","hrusky","pear","pears"],prefix:["pear","pears"],label:"Hruška",rawOnly:true},
+    {keys:["pomeranc","pomerance","orange","oranges"],prefix:["orange","oranges"],label:"Pomeranč",rawOnly:true},
+    {keys:["jahoda","jahody","strawberry","strawberries"],prefix:["strawberry","strawberries"],label:"Jahoda",rawOnly:true},
+    {keys:["boruvka","boruvky","blueberry","blueberries"],prefix:["blueberry","blueberries"],label:"Borůvka",rawOnly:true},
+    {keys:["broskev","broskve","peach","peaches"],prefix:["peach","peaches"],label:"Broskev",rawOnly:true},
+    {keys:["merunka","merunky","apricot","apricots"],prefix:["apricot","apricots"],label:"Meruňka",rawOnly:true},
+    {keys:["kiwi"],prefix:["kiwi"],label:"Kiwi",rawOnly:true},
+    {keys:["avokado","avocado"],prefix:["avocado"],label:"Avokádo",rawOnly:true},
+    {keys:["mrkev","mrkve","carrot","carrots"],prefix:["carrot","carrots"],label:"Mrkev",rawOnly:true},
+    {keys:["rajce","rajcata","tomato","tomatoes"],prefix:["tomato","tomatoes"],label:"Rajče",rawOnly:true},
+    {keys:["okurka","okurky","cucumber","cucumbers"],prefix:["cucumber","cucumbers"],label:"Okurka",rawOnly:true},
+    {keys:["cibule","onion","onions"],prefix:["onion","onions"],label:"Cibule",rawOnly:true},
+    {keys:["cesnek","garlic"],prefix:["garlic"],label:"Česnek",rawOnly:true},
+    {keys:["brambor","brambory","potato","potatoes"],prefix:["potato","potatoes"],label:"Brambory",rawOnly:true},
+    {keys:["brokolice","broccoli"],prefix:["broccoli"],label:"Brokolice",rawOnly:true},
+    {keys:["spenat","spinach"],prefix:["spinach"],label:"Špenát",rawOnly:true},
+    {keys:["paprika","bell pepper","sweet pepper"],prefix:["bell pepper","sweet pepper"],label:"Paprika",rawOnly:true},
+    {keys:["cuketa","zucchini","courgette"],prefix:["zucchini","courgette"],label:"Cuketa",rawOnly:true},
+    {keys:["mleko","milk"],prefix:["milk"],label:"Mléko"},
+    {keys:["jogurt","yogurt"],prefix:["yogurt"],label:"Jogurt"},
+    {keys:["vejce","egg","eggs"],prefix:["egg","eggs"],label:"Vejce",rawOnly:true},
+    {keys:["ryze","rice"],prefix:["rice"],label:"Rýže"},
+    {keys:["ovesne vlocky","oats","rolled oats"],prefix:["oats","rolled oats"],label:"Ovesné vločky"},
+    {keys:["chleb","bread"],prefix:["bread"],label:"Chléb"},
+    {keys:["testoviny","pasta"],prefix:["pasta"],label:"Těstoviny"},
+    {keys:["kureci prsa","chicken breast"],prefix:["chicken"],contains:["breast"],label:"Kuřecí prsa"},
+    {keys:["kure","chicken"],prefix:["chicken"],label:"Kuřecí maso"}
   ];
-  const item=fruits.find(f=>f.keys.includes(norm(query)));
+  const item=items.find(entry=>entry.keys.includes(norm(query)));
   if(!item)return name;
   const source=norm(name);
-  if(!item.english.some(word=>source===word||source.startsWith(word+", raw")||source.startsWith(word+" raw")))return name;
+  if(!item.prefix.some(word=>source===word||source.startsWith(word+",")||source.startsWith(word+" ")))return name;
+  if(item.rawOnly&&!/\\braw\\b/.test(source))return name;
+  if(item.contains&&!item.contains.every(word=>source.includes(word)))return name;
   return item.label;
 }
 async function searchCalorTracker(term){

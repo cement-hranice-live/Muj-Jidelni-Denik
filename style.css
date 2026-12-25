@@ -476,3 +476,24 @@ footer a{color:#287d70}
  .history-chart-card>summary h3{font-size:15px}
  .history-chart-card[open] .history-chart-svg{min-height:210px}
 }
+
+/* Osobní návyky a měsíční kalendář */
+.personal-goal-box{margin:0 0 17px;padding:16px;border:1px solid #e4e9f4;border-radius:17px;background:linear-gradient(145deg,#f5f8ff,#f7fcfa)}
+.personal-goal-box h3{margin:0 0 10px;color:#34436b;font-size:15px}.personal-goal-box h3:not(:first-child){margin-top:16px}
+.habit-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.habit-option{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e2e8f1;border-radius:13px;background:#fff;cursor:pointer}
+.habit-option input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:#249b78}
+.habit-option span{display:grid;gap:2px}.habit-option strong{font-size:13px;color:#34436b}.habit-option small{font-size:11px;color:#718096;font-weight:500}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
+.calendar-toolbar strong{text-transform:capitalize;color:#34436b;font-size:17px}.calendar-toolbar button{min-width:40px;font-size:22px;line-height:1;padding:8px 12px}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-weekdays{margin-bottom:6px;text-align:center;color:#7a849a;font-size:11px;font-weight:800}
+.calendar-day{display:flex;min-width:0;min-height:64px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;border:1px solid #e7ebf3;border-radius:12px;background:linear-gradient(145deg,#fff,#f8f9fd);color:#34436b}
+.calendar-day-number{font-size:13px;font-weight:800}.calendar-day-mood{font-size:17px;line-height:1.1;color:#9aa3b4}
+.calendar-day.mood-good{background:linear-gradient(145deg,#e9f8ef,#f7fcf8);border-color:#b9e5ca}
+.calendar-day.mood-partial{background:linear-gradient(145deg,#fff7df,#fffdf5);border-color:#f0dfa9}
+.calendar-day.mood-missed{background:linear-gradient(145deg,#fff0f0,#fffafa);border-color:#f0caca}
+.calendar-day.is-today{box-shadow:inset 0 0 0 2px #6684d5}.calendar-day.is-selected{outline:2px solid #667bd0;outline-offset:1px}
+.calendar-day.outside-month{visibility:hidden}.calendar-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:13px 0;color:#6f7a91;font-size:11px}
+.calendar-date-picker{max-width:260px;margin-top:12px}
+@media(max-width:520px){.habit-options{grid-template-columns:1fr}.calendar-weekdays,.calendar-grid{gap:4px}.calendar-day{min-height:55px;border-radius:10px}.calendar-day-number{font-size:12px}.calendar-day-mood{font-size:15px}.calendar-toolbar strong{font-size:15px}}

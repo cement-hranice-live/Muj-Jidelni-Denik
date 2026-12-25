@@ -582,13 +582,34 @@ async function searchKcalori(term){
     };
   }).filter(Boolean).sort((a,b)=>b._searchScore-a._searchScore).slice(0,12);
 }
+function localizedGenericFoodName(name,query){
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const fruits=[
+    {keys:["jablko","jablka","apple","apples"],english:["apple","apples"],label:"Jablko"},
+    {keys:["banan","banany","banana","bananas"],english:["banana","bananas"],label:"Banán"},
+    {keys:["hruska","hrusky","pear","pears"],english:["pear","pears"],label:"Hruška"},
+    {keys:["pomeranc","pomerance","orange","oranges"],english:["orange","oranges"],label:"Pomeranč"},
+    {keys:["jahoda","jahody","strawberry","strawberries"],english:["strawberry","strawberries"],label:"Jahoda"},
+    {keys:["boruvka","boruvky","blueberry","blueberries"],english:["blueberry","blueberries"],label:"Borůvka"},
+    {keys:["broskev","broskve","peach","peaches"],english:["peach","peaches"],label:"Broskev"},
+    {keys:["merunka","merunky","apricot","apricots"],english:["apricot","apricots"],label:"Meruňka"},
+    {keys:["kiwi"],english:["kiwi"],label:"Kiwi"},
+    {keys:["avokado","avocado"],english:["avocado"],label:"Avokádo"}
+  ];
+  const q=norm(query);
+  const item=fruits.find(f=>f.keys.includes(q));
+  if(!item)return name;
+  const source=norm(name);
+  if(!item.english.some(word=>source===word||source.startsWith(word+" ")||source.startsWith(word+",")))return name;
+  return item.label;
+}
 async function searchCalorTracker(term){
   const url="https://calortracker.com/api/v1/foods?q="+encodeURIComponent(term)+"&limit=8";
   const response=await fetch(url,{headers:{"Accept":"application/json"}});
   if(!response.ok)throw new Error("CalorTracker HTTP "+response.status);
   const json=await response.json();
   return (json.data||[]).map(f=>({
-    product_name:f.name,brands:"",quantity:"",source_label:"Data: USDA FoodData Central via CalorTracker",
+    product_name:localizedGenericFoodName(f.name,term),_sourceName:f.name,brands:"",quantity:"",source_label:"Data: USDA FoodData Central via CalorTracker",
     _generic:true,_url:f.url,_apiUrl:f.apiUrl,_attribution:json.attribution?.text||"Data: USDA FoodData Central via CalorTracker",
     nutriments:{
       "energy-kcal_100g":f.per100g?.energyKcal,

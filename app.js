@@ -352,14 +352,25 @@ $("authForm").addEventListener("submit",e=>{e.preventDefault();auth();});
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
 $("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();await loadMeals();await loadActivities();});
 
+function sourceNumber(raw){
+  if(raw===null||raw===undefined||typeof raw==="boolean"||String(raw).trim()==="")return null;
+  const value=Number(raw);
+  return Number.isFinite(value)&&value>=0?value:null;
+}
 function nutrientValue(n, keys){
   for(const key of keys){
-    const raw=n?.[key];
-    if(raw===null||raw===undefined||raw==="")continue;
-    const value=Number(raw);
-    if(Number.isFinite(value)&&value>=0)return value;
+    const value=sourceNumber(n?.[key]);
+    if(value!==null)return value;
   }
   return null;
+}
+function quantityFactor(amount, unit){
+  return unit==="ks"?amount:amount/100;
+}
+function scaleNutritionValues(values, factor){
+  return Object.fromEntries(Object.entries(values).map(([key,value])=>[
+    key,typeof value==="number"?value*factor:value
+  ]));
 }
 function productNutrition(product, unit){
   const n=product?.nutriments||{};
@@ -429,7 +440,7 @@ function applySelectedProduct(){
   if(unit==="ks"){
     const weight=number("pieceWeight");
     if(weight>0){
-      for(const key of ["kcal","protein","carbs","fat","fiber"]) values[key]=values[key]===null?null:values[key]*weight/100;
+      values=scaleNutritionValues(values,weight/100);
     }else{
       values={kcal:null,protein:null,carbs:null,fat:null,fiber:null,approximate:false};
     }
@@ -524,10 +535,10 @@ async function searchKcalori(term){
       _pieceSource:"orientační hmotnost porce z kCalori",
       _odhad:!!f._odhad, _searchScore:score,
       nutriments:{
-        ["energy-kcal_"+suffix]:Number(f.kcal),
-        ["proteins_"+suffix]:Number(f.protein),
-        ["carbohydrates_"+suffix]:Number(f.carbs),
-        ["fat_"+suffix]:Number(f.fat),
+        ["energy-kcal_"+suffix]:sourceNumber(f.kcal),
+        ["proteins_"+suffix]:sourceNumber(f.protein),
+        ["carbohydrates_"+suffix]:sourceNumber(f.carbs),
+        ["fat_"+suffix]:sourceNumber(f.fat),
         ["fiber_"+suffix]:f.fiber??f.fiber_g??f.fibre
       },
       _liquid:!!f.liquid
@@ -717,7 +728,7 @@ $("mealForm").addEventListener("submit",async e=>{
     setSaveState("is-error","Doplň hodnoty");
     return;
   }
-  const factor=unit==="ks"?amount:amount/100;
+  const factor=quantityFactor(amount,unit);
   const payload={
     user_id:currentUser.id,
     entry_date:dateValue(),

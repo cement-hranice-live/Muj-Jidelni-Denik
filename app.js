@@ -599,7 +599,7 @@ function localizedGenericFoodName(name,query){
   const item=fruits.find(f=>f.keys.includes(norm(query)));
   if(!item)return name;
   const source=norm(name);
-  if(!item.english.some(word=>source===word||source.startsWith(word+" ")||source.startsWith(word+",")))return name;
+  if(!item.english.some(word=>source===word||source.startsWith(word+", raw")||source.startsWith(word+" raw")))return name;
   return item.label;
 }
 async function searchCalorTracker(term){

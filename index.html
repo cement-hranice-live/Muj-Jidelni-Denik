@@ -8,7 +8,7 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=history-accordion-1">
+  <link rel="stylesheet" href="./style.css?v=personal-goals-calendar-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -41,6 +41,19 @@
       <section class="panel profile-panel" id="profilePanel">
         <div class="section-heading"><div><p class="eyebrow">OSOBNÍ NASTAVENÍ</p><h2>Můj profil</h2></div><button id="logoutBtn" class="secondary small">Odhlásit se</button></div>
         <p class="muted profile-intro">Vyplň základní údaje. Uloží se bezpečně k tvému účtu a příště už je nebudeš zadávat znovu.</p>
+        <div class="personal-goal-box">
+          <h3>Můj osobní cíl</h3>
+          <label class="full">Na co se chci zaměřit
+            <select id="personalFocus"><option value="regularity">Pravidelnost a přehled v jídelníčku</option><option value="variety">Pestřejší a vyvážená strava</option><option value="fitness">Kondice a pravidelný pohyb</option><option value="general">Chci jen sledovat své návyky</option></select>
+          </label>
+          <p class="muted">Toto nastavení upraví přehled návyků. Nevytváří dietní ani váhový plán.</p>
+          <h3>Moje denní návyky</h3>
+          <div class="habit-options">
+            <label class="habit-option"><input type="checkbox" id="goalMeals"><span><strong>🍽️ Zapisovat hlavní jídla</strong><small>Snídaně, oběd a večeře</small></span></label>
+            <label class="habit-option"><input type="checkbox" id="goalActivity"><span><strong>🏃 Zaznamenat pohyb</strong><small>Jen pokud chci pohyb v daný den sledovat</small></span></label>
+          </div>
+          <p id="goalSettingsStatus" class="muted" aria-live="polite">Vyber si návyky, které chceš sledovat.</p>
+        </div>
         <form id="profileForm" class="profile-form">
           <label>Věk (roky)<input id="profileAge" type="number" min="18" max="110" required placeholder="Např. 35"></label>
           <label>Výška (cm)<input id="profileHeight" type="number" min="120" max="230" step="0.1" required placeholder="Např. 168"></label>
@@ -110,7 +123,14 @@
           <p class="muted full">Hodnoty se přepočítají podle zadaného množství. Pokud databáze potravinu nenajde nebo jsou údaje neúplné, lze je vyplnit ručně podle obalu.</p>
         </form>
       </section>
-      <div class="panel date-panel" id="calendarSection"><div class="section-heading"><div><p class="eyebrow">KALENDÁŘ</p><h2>Vyber den</h2></div></div><label>Vybraný den<input type="date" id="entryDate"></label></div>
+      <section class="panel date-panel" id="calendarSection">
+<div class="section-heading"><div><p class="eyebrow">KALENDÁŘ</p><h2>Můj kalendář</h2></div><span class="profile-icon">🗓️</span></div>
+<div class="calendar-toolbar"><button type="button" class="secondary small" id="calendarPrev" aria-label="Předchozí měsíc">‹</button><strong id="calendarMonthLabel">—</strong><button type="button" class="secondary small" id="calendarNext" aria-label="Další měsíc">›</button></div>
+<div class="calendar-weekdays" aria-hidden="true"><span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span></div>
+<div id="calendarGrid" class="calendar-grid" aria-label="Dny v měsíci"></div>
+<div class="calendar-legend"><span>😀 splněno</span><span>😐 částečně</span><span>🙁 zatím nesplněno</span><span>· bez údajů</span></div>
+<label class="calendar-date-picker">Vybraný den<input type="date" id="entryDate"></label>
+<p id="calendarGoalHint" class="muted">Nejprve si v profilu vyber denní návyky.</p></section>
       <section class="panel history-panel" id="historySection">
         <div class="section-heading"><div><p class="eyebrow">VÝVOJ V ČASE</p><h2>Historie a statistiky</h2></div><span class="profile-icon">📈</span></div>
         <div class="history-controls">
@@ -168,6 +188,6 @@
     </section>
     <footer>Soukromý přehled jídel a živin.<br><small>Zdroje nutričních údajů: <a href="https://kcalori.cz/data" target="_blank" rel="noopener">kCalori</a> a <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL 1.0) · <a href="https://calortracker.com/developers" target="_blank" rel="noopener">USDA FoodData Central přes CalorTracker</a> (CC0).</small><br><small>Vyhledávání kombinuje několik bezplatných databází bez registrace. Údaje z obalů se mohou lišit.</small></footer>
   </main>
-  <script src="./app.js?v=20261225-history-accordion-1"></script>
+  <script src="./app.js?v=20261225-personal-goals-calendar-1"></script>
 </body>
 </html>

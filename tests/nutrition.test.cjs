@@ -43,7 +43,7 @@ const incomplete = context.productNutrition({
     "carbohydrates_100g": 20
   }
 }, "g");
-assert.equal(incomplete.kcal, 100);
+assert.ok(Math.abs(incomplete.kcal - 100) < 1e-9);
 assert.equal(incomplete.protein, 0);
 assert.equal(incomplete.carbs, 20);
 assert.equal(incomplete.fat, null);

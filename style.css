@@ -507,7 +507,7 @@ footer a{color:#287d70}
 .calendar-face{animation:calendar-face-float 3.8s ease-in-out infinite}
 .calendar-face .face-disc{fill:rgba(255,255,255,.07);stroke:currentColor}
 .calendar-face-eyes{fill:currentColor;stroke:none;transform-box:fill-box;transform-origin:center;animation:calendar-face-blink 5.2s ease-in-out infinite}
-.calendar-face .face-mouth{fill:none;stroke-width:2.5}
+.calendar-face .face-mouth{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .calendar-face.face-good{color:#4baf76}
 .calendar-face.face-partial{color:#6684d5}
 .calendar-face.face-missed{color:#e58b48}

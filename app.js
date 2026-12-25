@@ -78,7 +78,12 @@ function basalEnergy(p){
 }
 function estimateDailyEnergy(p){
   const bmr=basalEnergy(p);
-  return bmr===null?null:bmr*1.2;
+  if(bmr===null)return null;
+  // activity_factor represents ordinary daily movement. Separately logged
+  // activities are added as net (above-resting) energy in updateEnergyGauge().
+  const factor=Number(p?.activity_factor);
+  const safeFactor=Number.isFinite(factor)&&factor>=1.2&&factor<=1.9?factor:1.2;
+  return bmr*safeFactor;
 }
 function activityEnergyTotal(){
   return activities.reduce((sum,a)=>sum+(Number(a.energy_kcal)||0),0);

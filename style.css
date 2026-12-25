@@ -178,6 +178,8 @@ footer a:hover{text-decoration:underline}
 .meal-group-energy{flex-shrink:0;color:#45578e;font-size:15px;white-space:nowrap}
 .meal-group .meal-item{margin:8px;border-radius:12px}
 .meal-group .meal-item+.meal-item{margin-top:0}
+.meal-group-empty{margin:0;padding:13px 15px;color:#8991a4;font-size:12px;font-style:italic}
+.meal-group-legacy{border-style:dashed}
 
 /* Kalorický tachometr s orientačním cílem podle uloženého profilu */
 .kcal-recommendation{margin:8px 0 0;text-align:center;color:#596582;font-size:13px;font-weight:750}

@@ -549,7 +549,7 @@ function foodSearchTerms(term){
     jogurt:["yogurt"],yogurt:["jogurt"],
     vejce:["egg","eggs"],vejce:["egg","eggs"],egg:["vejce"],eggs:["vejce"],
     ryze:["rice"],rice:["ryze"],
-    ovesne vločky:["oats","rolled oats"],oats:["ovesne vločky"],"rolled oats":["ovesne vločky"],
+    ovesne vlocky:["oats","rolled oats"],oats:["ovesne vločky"],"rolled oats":["ovesne vločky"],
     chleb:["bread"],bread:["chleb"],
     testoviny:["pasta"],pasta:["testoviny"],
     "kureci prsa":["chicken breast"],"kuřecí prsa":["chicken breast"],"chicken breast":["kureci prsa","kuřecí prsa"],

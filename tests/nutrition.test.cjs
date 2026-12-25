@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "kcalToKj", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal", "nutritionDataStatus"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "kcalToKj", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal", "nutritionDataStatus", "evaluateDailyBalance"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -179,3 +179,18 @@ assert.equal(context.nutritionDataStatus(0,0),"missing");
 assert.match(source,/updateNutrientCardStatus\("proteinDataStatus"/);
 assert.match(source,/Částečné údaje/);
 console.log("PASS: nutrient indicators distinguish complete, partial, and missing source data.");
+
+const balancedDay=context.aggregateMealNutrition([
+  {energy_kcal:500,protein_g:20,carbs_g:65,fat_g:17.775,fiber_g:7.5},
+  {energy_kcal:500,protein_g:20,carbs_g:65,fat_g:17.775,fiber_g:7.5}
+]);
+assert.equal(context.evaluateDailyBalance(balancedDay,1000).state,"good");
+assert.equal(context.evaluateDailyBalance(balancedDay,1150).state,"near");
+assert.equal(context.evaluateDailyBalance(balancedDay,1600).state,"outside");
+const partialDay=context.aggregateMealNutrition([
+  {energy_kcal:500,protein_g:15,carbs_g:60,fat_g:null,fiber_g:5}
+]);
+assert.equal(context.evaluateDailyBalance(partialDay,500).state,"partial");
+assert.equal(context.evaluateDailyBalance(balancedDay,null).state,"missing");
+assert.equal(context.evaluateDailyBalance(context.aggregateMealNutrition([]),1000).state,"missing");
+console.log("PASS: daily gauge combines energy balance, nutrients, and activity-adjusted expenditure; missing data is never scored.");

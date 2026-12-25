@@ -1110,7 +1110,7 @@ async function searchFood(){
   const found=[...unique.values()].sort((a,b)=>foodResultScore(b,term)-foodResultScore(a,term));
   renderFoodResults(found);
   if(found.length){
-    $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+"U značkových výrobků ověř údaje podle obalu.";
+    $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+ "Základní suroviny mají přednost; hotové a značkové výrobky jsou řazeny níže. U balených výrobků ověř údaje podle obalu.";
     $("searchFoodBtn").disabled=false;
   }else{
     $("searchStatus").textContent="Nic vhodného jsme nenašli. "+(errors.length?"Nedostupné zdroje: "+errors.join(", ")+". ":"")+"Zkus jiný název nebo údaje vyplň ručně.";

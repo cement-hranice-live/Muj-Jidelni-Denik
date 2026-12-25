@@ -74,7 +74,8 @@ function updateNutrientMood(id,key,t){
   if(!element)return;
   const result=evaluateNutrientMood(key,t);
   element.className="macro-mood mood-"+result.state;
-  element.textContent=result.emoji+" "+result.label;
+  element.replaceChildren(createCalendarFace(result.state,0));
+  const label=document.createElement("span");label.textContent=result.label;element.append(label);
   element.setAttribute("aria-label",result.label);
 }
 function totals(){

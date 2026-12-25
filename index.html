@@ -36,6 +36,7 @@
         <a href="#mealSection" class="nav-tab"><span>🍽️</span> Jídelníček</a>
         <a href="#calendarSection" class="nav-tab"><span>📅</span> Kalendář</a>
         <a href="#activitySection" class="nav-tab"><span>🏃</span> Aktivity</a>
+        <a href="#historySection" class="nav-tab" id="historyNavTab"><span>📈</span> Historie</a>
       </nav>
       <section class="panel profile-panel" id="profilePanel">
         <div class="section-heading"><div><p class="eyebrow">OSOBNÍ NASTAVENÍ</p><h2>Můj profil</h2></div><button id="logoutBtn" class="secondary small">Odhlásit se</button></div>
@@ -110,6 +111,22 @@
         </form>
       </section>
       <div class="panel date-panel" id="calendarSection"><div class="section-heading"><div><p class="eyebrow">KALENDÁŘ</p><h2>Vyber den</h2></div></div><label>Vybraný den<input type="date" id="entryDate"></label></div>
+      <section class="panel history-panel" id="historySection">
+        <div class="section-heading"><div><p class="eyebrow">VÝVOJ V ČASE</p><h2>Historie a statistiky</h2></div><span class="profile-icon">📈</span></div>
+        <div class="history-controls">
+          <label>Období
+            <select id="historyPeriod"><option value="week">Posledních 7 dní</option><option value="month">Posledních 30 dní</option></select>
+          </label>
+          <p id="historyPeriodLabel" class="muted" aria-live="polite">Vyber období pro zobrazení přehledu.</p>
+        </div>
+        <div class="history-summary">
+          <article><span>Dny se záznamem jídel</span><strong id="historyDays">0</strong></article>
+          <article><span>Průměrný denní příjem</span><strong id="historyAverage">—</strong></article>
+          <article><span>Zaznamenaný pohyb</span><strong id="historyActivity">0 min</strong><small id="historyActivityDays">0 dnů s aktivitou</small></article>
+        </div>
+        <div id="historyList" class="history-list"><p class="muted">Historie se zobrazí po načtení záznamů.</p></div>
+        <p class="muted history-note">Souhrny vycházejí pouze z uložených záznamů. Hvězdička označuje částečné nutriční údaje; prázdné dny se nezapočítávají do průměru.</p>
+      </section>
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow">ZÁZNAMY</p><h2>Jídla během dne</h2></div></div>
         <div id="mealList" class="meal-list"><p class="muted">Zatím tu nejsou žádné záznamy.</p></div>
@@ -137,6 +154,6 @@
     </section>
     <footer>Soukromý přehled jídel a živin.<br><small>Zdroje nutričních údajů: <a href="https://kcalori.cz/data" target="_blank" rel="noopener">kCalori</a> a <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL 1.0) · <a href="https://calortracker.com/developers" target="_blank" rel="noopener">USDA FoodData Central přes CalorTracker</a> (CC0).</small><br><small>Vyhledávání kombinuje několik bezplatných databází bez registrace. Údaje z obalů se mohou lišit.</small></footer>
   </main>
-  <script src="./app.js?v=20261225-7"></script>
+  <script src="./app.js?v=20261225-8"></script>
 </body>
 </html>

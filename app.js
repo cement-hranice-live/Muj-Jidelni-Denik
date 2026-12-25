@@ -526,7 +526,7 @@ function foodSearchTerms(term){
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const key=norm(term).replace(/\s+/g," ");
   const aliases={
-    jablko:["apple","apples"],jablka:["apple","apples"],apple:["jablko","jablka","apples"],
+    jablko:["jablka","apple","apples"],jablka:["jablko","apple","apples"],apple:["jablko","jablka","apples"],
     banan:["banana","bananas"],banany:["banana","bananas"],banana:["banan","banany"],
     hruska:["pear","pears"],hrusky:["pear","pears"],pear:["hruska","hrusky"],
     pomeranc:["orange","oranges"],pomerance:["orange","oranges"],orange:["pomeranc","pomerance"],

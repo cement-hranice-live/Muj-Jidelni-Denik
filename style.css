@@ -497,3 +497,24 @@ footer a{color:#287d70}
 .calendar-day.outside-month{visibility:hidden}.calendar-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:13px 0;color:#6f7a91;font-size:11px}
 .calendar-date-picker{max-width:260px;margin-top:12px}
 @media(max-width:520px){.habit-options{grid-template-columns:1fr}.calendar-weekdays,.calendar-grid{gap:4px}.calendar-day{min-height:55px;border-radius:10px}.calendar-day-number{font-size:12px}.calendar-day-mood{font-size:15px}.calendar-toolbar strong{font-size:15px}}
+
+
+/* Kalendářní smajlíci ve stylu výsledkových tváří TJ Cement */
+.calendar-day-mood{display:flex;align-items:center;justify-content:center;min-height:31px;color:#8b96a8}
+.calendar-day-mood .calendar-face,.calendar-legend [data-calendar-face] svg{
+ width:29px;height:29px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+}
+.calendar-face{animation:calendar-face-float 3.8s ease-in-out infinite}
+.calendar-face .face-disc{fill:rgba(255,255,255,.07);stroke:currentColor}
+.calendar-face-eyes{fill:currentColor;stroke:none;transform-box:fill-box;transform-origin:center;animation:calendar-face-blink 5.2s ease-in-out infinite}
+.calendar-face .face-mouth{fill:none;stroke-width:2.5}
+.calendar-face.face-good{color:#4baf76}
+.calendar-face.face-partial{color:#6684d5}
+.calendar-face.face-missed{color:#e58b48}
+.calendar-legend{align-items:center}
+.calendar-legend>span{display:inline-flex;align-items:center;gap:4px}
+.calendar-legend [data-calendar-face]{display:inline-flex;align-items:center}
+.calendar-legend [data-calendar-face] svg{width:24px;height:24px}
+@keyframes calendar-face-blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+@keyframes calendar-face-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.calendar-face,.calendar-face-eyes{animation:none!important}}

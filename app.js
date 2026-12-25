@@ -583,7 +583,7 @@ async function searchKcalori(term){
   }).filter(Boolean).sort((a,b)=>b._searchScore-a._searchScore).slice(0,12);
 }
 function localizedGenericFoodName(name,query){
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/\\p{M}/gu,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().toLocaleLowerCase("cs").replaceAll("á","a").replaceAll("č","c").replaceAll("ď","d").replaceAll("é","e").replaceAll("ě","e").replaceAll("í","i").replaceAll("ň","n").replaceAll("ó","o").replaceAll("ř","r").replaceAll("š","s").replaceAll("ť","t").replaceAll("ú","u").replaceAll("ů","u").replaceAll("ý","y").replaceAll("ž","z").trim();
   const fruits=[
     {keys:["jablko","jablka","apple","apples"],english:["apple","apples"],label:"Jablko"},
     {keys:["banan","banany","banana","bananas"],english:["banana","bananas"],label:"Banán"},
@@ -596,8 +596,7 @@ function localizedGenericFoodName(name,query){
     {keys:["kiwi"],english:["kiwi"],label:"Kiwi"},
     {keys:["avokado","avocado"],english:["avocado"],label:"Avokádo"}
   ];
-  const q=norm(query);
-  const item=fruits.find(f=>f.keys.includes(q));
+  const item=fruits.find(f=>f.keys.includes(norm(query)));
   if(!item)return name;
   const source=norm(name);
   if(!item.english.some(word=>source===word||source.startsWith(word+" ")||source.startsWith(word+",")))return name;

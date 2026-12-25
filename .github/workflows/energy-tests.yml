@@ -8,7 +8,7 @@ on:
       - "tests/nutrition.test.cjs"
       - ".github/workflows/energy-tests.yml"
   push:
-    branches: [oprava-vypoctu-energie, oprava-ceskych-nazvu-potravin, oprava-razeni-obecnych-potravin, oprava-ceskych-nazvu-zakladnich-potravin, rozsireni-ceskych-nazvu-potravin, kontrola-souctu-zivin, barevne-ukazatele-uplnost-dat]
+    branches: [oprava-vypoctu-energie, oprava-ceskych-nazvu-potravin, oprava-razeni-obecnych-potravin, oprava-ceskych-nazvu-zakladnich-potravin, rozsireni-ceskych-nazvu-potravin, kontrola-souctu-zivin, barevne-ukazatele-uplnost-dat, obnoveni-funkce-denni-bilance]
     paths:
       - "app.js"
       - "tests/energy.test.cjs"

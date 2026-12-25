@@ -549,7 +549,7 @@ function foodNameMatches(names,term){
     });
   });
 }
-function searchKcalori(term){
+async function searchKcalori(term){
   if(!kcaloriFoodsPromise){
     kcaloriFoodsPromise=fetch("https://data.kcalori.cz/foods-ext.json",{headers:{"Accept":"application/json"}})
       .then(r=>{if(!r.ok)throw new Error("kCalori HTTP "+r.status);return r.json();})

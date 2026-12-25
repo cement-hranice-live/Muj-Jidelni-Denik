@@ -202,22 +202,31 @@ function updateEnergyGauge(actual){
 }
 function renderMeals(){
   const list=$("mealList");list.innerHTML="";
-  if(!meals.length){list.innerHTML='<p class="muted">Zatím tu nejsou žádné záznamy.</p>';totals();return;}
-  const mealOrder=["Snídaně","Dopolední svačina","Oběd","Odpolední svačina","Večeře","Jiné"];
-  const groups=new Map();
-  meals.forEach(m=>{const type=m.meal_type||"Jiné";if(!groups.has(type))groups.set(type,[]);groups.get(type).push(m);});
-  const orderedTypes=[...mealOrder.filter(type=>groups.has(type)),...[...groups.keys()].filter(type=>!mealOrder.includes(type))];
-  orderedTypes.forEach(type=>{
-    const entries=groups.get(type);
+  const mealOrder=["Snídaně","Svačina","Oběd","Odpolední svačina","Večeře","2. večeře"];
+  const groups=new Map(mealOrder.map(type=>[type,[]]));
+  const legacy=[];
+  meals.forEach(m=>{
+    const stored=m.meal_type||"Jiné";
+    const type=stored==="Dopolední svačina"?"Svačina":stored;
+    if(groups.has(type))groups.get(type).push(m);
+    else legacy.push(m);
+  });
+  const renderGroup=(type,entries,legacyGroup=false)=>{
     const sum=aggregateMealNutrition(entries);
     const group=document.createElement("section");group.className="meal-group";
     const heading=document.createElement("div");heading.className="meal-group-heading";
     const headingText=document.createElement("div");
     const title=document.createElement("h3");title.textContent=type;
-    const detail=document.createElement("small");detail.textContent="Bílkoviny "+formatNutrientTotal(sum.protein,sum.proteinCount,sum.count,"g")+" · Sacharidy "+formatNutrientTotal(sum.carbs,sum.carbsCount,sum.count,"g")+" · Tuky "+formatNutrientTotal(sum.fat,sum.fatCount,sum.count,"g")+" · Vláknina "+formatNutrientTotal(sum.fiber,sum.fiberCount,sum.count,"g");
+    const detail=document.createElement("small");
+    detail.textContent=entries.length
+      ? "Bílkoviny "+formatNutrientTotal(sum.protein,sum.proteinCount,sum.count,"g")+" · Sacharidy "+formatNutrientTotal(sum.carbs,sum.carbsCount,sum.count,"g")+" · Tuky "+formatNutrientTotal(sum.fat,sum.fatCount,sum.count,"g")+" · Vláknina "+formatNutrientTotal(sum.fiber,sum.fiberCount,sum.count,"g")
+      : "Zatím bez záznamů";
     headingText.append(title,detail);
-    const energy=document.createElement("strong");energy.className="meal-group-energy";energy.textContent=kcalToKj(sum.kcal)+(sum.kcalCount<sum.count?"*":"")+" kJ";
+    const energy=document.createElement("strong");energy.className="meal-group-energy";energy.textContent=entries.length?kcalToKj(sum.kcal)+(sum.kcalCount<sum.count?"*":"")+" kJ":"—";
     heading.append(headingText,energy);group.append(heading);
+    if(!entries.length){
+      const empty=document.createElement("p");empty.className="meal-group-empty";empty.textContent="Zatím zde není přidané žádné jídlo.";group.append(empty);
+    }
     entries.forEach(m=>{
       const row=document.createElement("div");row.className="meal-item";
       const left=document.createElement("div"),right=document.createElement("div");right.className="right";
@@ -229,8 +238,11 @@ function renderMeals(){
       const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
       left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);row.append(left,right);group.append(row);
     });
+    if(legacyGroup)group.classList.add("meal-group-legacy");
     list.append(group);
-  });
+  };
+  mealOrder.forEach(type=>renderGroup(type,groups.get(type)));
+  if(legacy.length)renderGroup("Ostatní (starší záznamy)",legacy,true);
   totals();
 }
 async function loadMeals(){
@@ -1123,7 +1135,7 @@ $("foodName").addEventListener("input",()=>{selectedProduct=null;});
 
 function resetMealEditor(){
   editingMealId=null;
-  $("mealForm").reset();
+  $("mealForm").reset();\n  $("mealType").querySelectorAll("option[data-legacy]").forEach(option=>option.remove());
   $("mealFormTitle").textContent="Přidat jídlo";
   $("mealFormEyebrow").textContent="NOVÝ ZÁZNAM";
   const saveButton=$("mealForm").querySelector('button[type="submit"]');
@@ -1142,7 +1154,7 @@ function editMeal(meal){
   $("mealFormTitle").textContent="Upravit jídlo";
   $("mealFormEyebrow").textContent="ÚPRAVA ZÁZNAMU";
   $("foodName").value=meal.food_name||"";
-  $("mealType").value=meal.meal_type||"Jiné";
+  const mealTypeSelect=$("mealType");\n  mealTypeSelect.querySelectorAll("option[data-legacy]").forEach(option=>option.remove());\n  if(meal.meal_type==="Jiné"){const legacyOption=document.createElement("option");legacyOption.value="Jiné";legacyOption.textContent="Ostatní (starší záznam)";legacyOption.dataset.legacy="true";mealTypeSelect.append(legacyOption);}\n  mealTypeSelect.value=meal.meal_type==="Dopolední svačina"?"Svačina":(meal.meal_type||"Snídaně");
   $("quantity").value=meal.grams??"";
   $("quantityUnit").value=meal.quantity_unit||"g";
   const amount=Number(meal.grams)||0;

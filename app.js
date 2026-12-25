@@ -523,8 +523,8 @@ function renderFoodResults(products){
 }
 let kcaloriFoodsPromise=null;
 async function foodSearchTerms(term){
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
-  const key=norm(term).replace(/\\s+/g," ");
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const key=norm(term).replace(/\s+/g," ");
   const aliases={
     jablko:["apple","apples"],jablka:["apple","apples"],apple:["jablko","jablka","apples"],
     banan:["banana","bananas"],banany:["banana","bananas"],banana:["banan","banany"],
@@ -539,12 +539,12 @@ async function foodSearchTerms(term){
   return [...new Set([String(term).trim(),...(aliases[key]||[])])];
 }
 function foodNameMatches(names,term){
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const terms=foodSearchTerms(term).map(norm);
   return (names||[]).filter(Boolean).some(raw=>{
     const words=norm(raw).split(/[^a-z0-9]+/).filter(Boolean);
     return terms.some(candidate=>{
-      const tokens=candidate.split(/\\s+/).filter(Boolean);
+      const tokens=candidate.split(/\s+/).filter(Boolean);
       return tokens.length>0&&tokens.every(token=>words.some(word=>word===token||word.startsWith(token)));
     });
   });

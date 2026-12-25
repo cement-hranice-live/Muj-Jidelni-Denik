@@ -422,3 +422,22 @@ footer a{color:#287d70}
 .history-note{margin-top:16px;font-size:12px}
 #historySection{scroll-margin-top:88px}
 @media(max-width:600px){.history-summary{grid-template-columns:1fr}.history-summary article{padding:12px}.history-day-heading{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* Grafy historie – responzivní, čitelné i na mobilu */
+.history-charts{display:grid;grid-template-columns:1fr;gap:14px;margin:18px 0 22px}
+.history-chart-card{min-width:0;padding:15px;border:1px solid #e5e9ef;border-radius:17px;background:#fff;box-shadow:0 5px 17px rgba(24,54,51,.05)}
+.history-chart-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.history-chart-heading h3,.history-list-title{margin:0;color:#285d55;font-size:15px}
+.history-chart-heading span{color:#7b8995;font-size:11px;white-space:nowrap}
+.history-chart{width:100%;min-height:110px}
+.history-chart-svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-gridline{stroke:#e9efec;stroke-width:1}
+.chart-axis-label{fill:#83918e;font-size:10px;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.history-legend{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 2px;color:#687b77;font-size:11px}
+.history-legend span{display:inline-flex;align-items:center;gap:5px}
+.history-legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.legend-protein{background:#318b70}.legend-carbs{background:#d39a38}.legend-fat{background:#c66d8d}
+.history-list-title{margin:18px 0 12px}
+@media(min-width:760px){.history-charts{grid-template-columns:repeat(2,minmax(0,1fr))}.history-chart-card:last-child{grid-column:1/-1}.history-chart-card:last-child .history-chart-svg{max-height:210px}}
+@media(max-width:420px){.history-chart-card{padding:11px}.history-chart-heading h3{font-size:14px}.history-legend{gap:8px;font-size:10px}}

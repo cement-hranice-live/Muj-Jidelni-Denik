@@ -8,7 +8,7 @@
   <title>Můj jídelní deník</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=framed-cards-1">
+  <link rel="stylesheet" href="./style.css?v=history-charts-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -115,7 +115,7 @@
         <div class="section-heading"><div><p class="eyebrow">VÝVOJ V ČASE</p><h2>Historie a statistiky</h2></div><span class="profile-icon">📈</span></div>
         <div class="history-controls">
           <label>Období
-            <select id="historyPeriod"><option value="week">Posledních 7 dní</option><option value="month">Posledních 30 dní</option></select>
+            <select id="historyPeriod"><option value="week">Posledních 7 dní</option><option value="month">Posledních 30 dní</option><option value="quarter">Posledních 90 dní</option></select>
           </label>
           <p id="historyPeriodLabel" class="muted" aria-live="polite">Vyber období pro zobrazení přehledu.</p>
         </div>
@@ -124,6 +124,12 @@
           <article><span>Průměrný denní příjem</span><strong id="historyAverage">—</strong></article>
           <article><span>Zaznamenaný pohyb</span><strong id="historyActivity">0 min</strong><small id="historyActivityDays">0 dnů s aktivitou</small></article>
         </div>
+        <div class="history-charts">
+          <article class="history-chart-card"><div class="history-chart-heading"><h3>Vývoj energie</h3><span>kJ / den</span></div><div id="historyEnergyChart" class="history-chart"></div></article>
+          <article class="history-chart-card"><div class="history-chart-heading"><h3>Vývoj živin</h3><span>g / den</span></div><div class="history-legend"><span><i class="legend-protein"></i>Bílkoviny</span><span><i class="legend-carbs"></i>Sacharidy</span><span><i class="legend-fat"></i>Tuky</span></div><div id="historyMacrosChart" class="history-chart"></div></article>
+          <article class="history-chart-card"><div class="history-chart-heading"><h3>Zaznamenaný pohyb</h3><span>min / den</span></div><div id="historyActivityChart" class="history-chart"></div></article>
+        </div>
+        <h3 class="history-list-title">Porovnání jednotlivých dnů</h3>
         <div id="historyList" class="history-list"><p class="muted">Historie se zobrazí po načtení záznamů.</p></div>
         <p class="muted history-note">Souhrny vycházejí pouze z uložených záznamů. Hvězdička označuje částečné nutriční údaje; prázdné dny se nezapočítávají do průměru.</p>
       </section>
@@ -154,6 +160,6 @@
     </section>
     <footer>Soukromý přehled jídel a živin.<br><small>Zdroje nutričních údajů: <a href="https://kcalori.cz/data" target="_blank" rel="noopener">kCalori</a> a <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL 1.0) · <a href="https://calortracker.com/developers" target="_blank" rel="noopener">USDA FoodData Central přes CalorTracker</a> (CC0).</small><br><small>Vyhledávání kombinuje několik bezplatných databází bez registrace. Údaje z obalů se mohou lišit.</small></footer>
   </main>
-  <script src="./app.js?v=20261225-8"></script>
+  <script src="./app.js?v=20261225-history-charts-1"></script>
 </body>
 </html>

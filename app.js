@@ -281,11 +281,73 @@ function renderActivities(){
 
 function historyDateRange(){
   const end=new Date((dateValue())+"T00:00:00");
-  const days=$("historyPeriod").value==="month"?30:7;
+  const period=$("historyPeriod").value;
+  const days=period==="quarter"?90:period==="month"?30:7;
   const start=new Date(end);
   start.setDate(start.getDate()-(days-1));
   const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   return {start:iso(start),end:iso(end),days};
+}
+function renderHistoryLineChart(containerId,datasets,labels,unit){
+  const host=$(containerId);
+  if(!host)return;
+  host.replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  const width=640,height=220,left=42,right=14,top=14,bottom=38;
+  const plotWidth=width-left-right,plotHeight=height-top-bottom;
+  const values=datasets.flatMap(series=>series.values.filter(value=>Number.isFinite(value)));
+  if(!values.length){
+    const empty=document.createElement("p");empty.className="muted";empty.textContent="Pro toto období zatím nejsou dostatečné údaje pro graf.";
+    host.append(empty);return;
+  }
+  const maxValue=Math.max(1,...values)*1.12;
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 "+width+" "+height);
+  svg.setAttribute("role","img");
+  svg.setAttribute("aria-label","Vývoj hodnot v čase, jednotka "+unit);
+  svg.classList.add("history-chart-svg");
+  const make=(tag,attrs,textValue)=>{
+    const el=document.createElementNS(ns,tag);
+    Object.entries(attrs||{}).forEach(([key,value])=>el.setAttribute(key,String(value)));
+    if(textValue!==undefined)el.textContent=textValue;
+    return el;
+  };
+  [0,0.5,1].forEach(ratio=>{
+    const y=top+plotHeight*ratio;
+    svg.append(make("line",{x1:left,y1:y,x2:width-right,y2:y,class:"chart-gridline"}));
+    svg.append(make("text",{x:left-8,y:y+4,"text-anchor":"end",class:"chart-axis-label"},Math.round(maxValue*(1-ratio)).toLocaleString("cs-CZ")));
+  });
+  const labelIndexes=[...new Set([0,Math.round((labels.length-1)/2),labels.length-1])];
+  labelIndexes.forEach(index=>{
+    const x=labels.length<=1?left+plotWidth/2:left+(index/(labels.length-1))*plotWidth;
+    svg.append(make("text",{x,y:height-10,"text-anchor":"middle",class:"chart-axis-label"},labels[index]||""));
+  });
+  datasets.forEach(series=>{
+    let segment=[];
+    const flush=()=>{
+      if(segment.length>1){
+        const d=segment.map((point,i)=>(i?"L":"M")+point.x.toFixed(1)+" "+point.y.toFixed(1)).join(" ");
+        svg.append(make("path",{d,fill:"none",stroke:series.color,"stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));
+      }
+      segment=[];
+    };
+    series.values.forEach((value,index)=>{
+      if(!Number.isFinite(value)){flush();return;}
+      const x=labels.length<=1?left+plotWidth/2:left+(index/(labels.length-1))*plotWidth;
+      const y=top+plotHeight-(value/maxValue)*plotHeight;
+      segment.push({x,y,value,index});
+    });
+    flush();
+    series.values.forEach((value,index)=>{
+      if(!Number.isFinite(value))return;
+      const x=labels.length<=1?left+plotWidth/2:left+(index/(labels.length-1))*plotWidth;
+      const y=top+plotHeight-(value/maxValue)*plotHeight;
+      const dot=make("circle",{cx:x,cy:y,r:3.5,fill:series.color});
+      dot.append(make("title",{},(labels[index]||"Den")+": "+value.toLocaleString("cs-CZ",{maximumFractionDigits:1})+" "+unit));
+      svg.append(dot);
+    });
+  });
+  host.append(svg);
 }
 function renderHistory(mealRows,activityRows,range){
   const byDay=new Map();
@@ -295,10 +357,15 @@ function renderHistory(mealRows,activityRows,range){
   };
   mealRows.forEach(row=>getDay(row.entry_date).meals.push(row));
   activityRows.forEach(row=>getDay(row.activity_date).activities.push(row));
+  const dateKeys=[];
+  const cursor=new Date(range.start+"T00:00:00");
+  for(let i=0;i<range.days;i++){
+    const key=cursor.getFullYear()+"-"+String(cursor.getMonth()+1).padStart(2,"0")+"-"+String(cursor.getDate()).padStart(2,"0");
+    dateKeys.push(key);cursor.setDate(cursor.getDate()+1);
+  }
   const days=[...byDay.keys()].sort((a,b)=>b.localeCompare(a));
   const populated=days.filter(day=>byDay.get(day).meals.length>0);
-  const allMeals=mealRows;
-  const total=aggregateMealNutrition(allMeals);
+  const total=aggregateMealNutrition(mealRows);
   const activityMinutes=activityRows.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0);
   const activeDays=new Set(activityRows.map(row=>row.activity_date)).size;
   const avgKcal=populated.length&&total.kcalCount===total.count?Math.round(total.kcal/populated.length):null;
@@ -306,7 +373,23 @@ function renderHistory(mealRows,activityRows,range){
   $("historyAverage").textContent=avgKcal===null?"—":kcalToKj(avgKcal)+" kJ";
   $("historyActivity").textContent=activityMinutes.toLocaleString("cs-CZ")+" min";
   $("historyActivityDays").textContent=activeDays+" "+(activeDays===1?"den s aktivitou":activeDays>=2&&activeDays<=4?"dny s aktivitou":"dnů s aktivitou");
-  const maxKcal=Math.max(1,...populated.map(day=>aggregateMealNutrition(byDay.get(day).meals).kcal||0));
+  const chartLabels=dateKeys.map(day=>new Date(day+"T00:00:00").toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"}));
+  const daily=dateKeys.map(day=>{
+    const data=byDay.get(day)||{meals:[],activities:[]};
+    const t=aggregateMealNutrition(data.meals);
+    return {data,t,minutes:data.activities.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0)};
+  });
+  renderHistoryLineChart("historyEnergyChart",[
+    {label:"Energie",color:"#299b78",values:daily.map(item=>item.data.meals.length&&item.t.kcalComplete?kcalToNumber(item.t.kcal*4.184):null)}
+  ],chartLabels,"kJ");
+  renderHistoryLineChart("historyMacrosChart",[
+    {label:"Bílkoviny",color:"#318b70",values:daily.map(item=>item.data.meals.length&&item.t.proteinComplete?item.t.protein:null)},
+    {label:"Sacharidy",color:"#d39a38",values:daily.map(item=>item.data.meals.length&&item.t.carbsComplete?item.t.carbs:null)},
+    {label:"Tuky",color:"#c66d8d",values:daily.map(item=>item.data.meals.length&&item.t.fatComplete?item.t.fat:null)}
+  ],chartLabels,"g");
+  renderHistoryLineChart("historyActivityChart",[
+    {label:"Aktivita",color:"#4c83b7",values:daily.map(item=>item.minutes)}
+  ],chartLabels,"min");
   const list=$("historyList");list.replaceChildren();
   if(!days.length){
     list.innerHTML='<p class="muted">Ve zvoleném období zatím nejsou žádné záznamy.</p>';
@@ -324,16 +407,24 @@ function renderHistory(mealRows,activityRows,range){
     energy.textContent=data.meals.length?(t.kcalCount===t.count?kcalToKj(t.kcal)+" kJ":kcalToKj(t.kcal)+" kJ*"):"Bez jídel";
     heading.append(date,energy);
     const bar=document.createElement("div");bar.className="history-bar";
-    const fill=document.createElement("span");fill.style.width=(data.meals.length&&t.kcal!==null?Math.max(2,t.kcal/maxKcal*100):0)+"%";bar.append(fill);
+    const fill=document.createElement("span");
+    const dayKcal=t.kcalComplete?t.kcal:null;
+    const maxKcal=Math.max(1,...daily.map(item=>item.t.kcalComplete?item.t.kcal:0));
+    fill.style.width=(data.meals.length&&dayKcal!==null?Math.max(2,dayKcal/maxKcal*100):0)+"%";bar.append(fill);
     const details=document.createElement("p");details.className="history-day-details";
     const nutrients=[
       ["Bílkoviny",t.protein,t.proteinCount],["Sacharidy",t.carbs,t.carbsCount],
       ["Tuky",t.fat,t.fatCount],["Vláknina",t.fiber,t.fiberCount]
     ].map(([label,value,count])=>label+": "+(value===null?"—":Math.round(value)+" g"+(count<t.count?"*":""))).join(" · ");
     const minutes=data.activities.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0);
-    details.textContent=(data.meals.length?nutrients:"Bez záznamu jídel")+(data.activities.length?" · Aktivita "+minutes+" min":" · Bez zaznamenané aktivity");
+    const activityEnergy=data.activities.reduce((sum,row)=>sum+(Number(row.energy_kcal)||0),0);
+    details.textContent=(data.meals.length?nutrients:"Bez záznamu jídel")+(data.activities.length?" · Aktivita "+minutes+" min · "+kcalToKj(activityEnergy)+" kJ":" · Bez zaznamenané aktivity");
     card.append(heading,bar,details);list.append(card);
   });
+}
+function kcalToNumber(value){
+  const n=sourceNumber(value);
+  return n===null?null:Math.round(n*10)/10;
 }
 async function loadHistory(){
   if(!client||!currentUser)return;

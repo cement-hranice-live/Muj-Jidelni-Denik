@@ -1135,7 +1135,8 @@ $("foodName").addEventListener("input",()=>{selectedProduct=null;});
 
 function resetMealEditor(){
   editingMealId=null;
-  $("mealForm").reset();\n  $("mealType").querySelectorAll("option[data-legacy]").forEach(option=>option.remove());
+  $("mealForm").reset();
+  $("mealType").querySelectorAll("option[data-legacy]").forEach(option=>option.remove());
   $("mealFormTitle").textContent="Přidat jídlo";
   $("mealFormEyebrow").textContent="NOVÝ ZÁZNAM";
   const saveButton=$("mealForm").querySelector('button[type="submit"]');
@@ -1154,7 +1155,10 @@ function editMeal(meal){
   $("mealFormTitle").textContent="Upravit jídlo";
   $("mealFormEyebrow").textContent="ÚPRAVA ZÁZNAMU";
   $("foodName").value=meal.food_name||"";
-  const mealTypeSelect=$("mealType");\n  mealTypeSelect.querySelectorAll("option[data-legacy]").forEach(option=>option.remove());\n  if(meal.meal_type==="Jiné"){const legacyOption=document.createElement("option");legacyOption.value="Jiné";legacyOption.textContent="Ostatní (starší záznam)";legacyOption.dataset.legacy="true";mealTypeSelect.append(legacyOption);}\n  mealTypeSelect.value=meal.meal_type==="Dopolední svačina"?"Svačina":(meal.meal_type||"Snídaně");
+  const mealTypeSelect=$("mealType");
+  mealTypeSelect.querySelectorAll("option[data-legacy]").forEach(option=>option.remove());
+  if(meal.meal_type==="Jiné"){const legacyOption=document.createElement("option");legacyOption.value="Jiné";legacyOption.textContent="Ostatní (starší záznam)";legacyOption.dataset.legacy="true";mealTypeSelect.append(legacyOption);}
+  mealTypeSelect.value=meal.meal_type==="Dopolední svačina"?"Svačina":(meal.meal_type||"Snídaně");
   $("quantity").value=meal.grams??"";
   $("quantityUnit").value=meal.quantity_unit||"g";
   const amount=Number(meal.grams)||0;

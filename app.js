@@ -602,7 +602,7 @@ async function searchKcalori(term){
   }).filter(Boolean).sort((a,b)=>b._searchScore-a._searchScore).slice(0,12);
 }
 function localizedGenericFoodName(name,query){
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const items=[
     {keys:["jablko","jablka","apple","apples"],prefix:["apple","apples"],label:"Jablko",rawOnly:true},
     {keys:["banan","banany","banana","bananas"],prefix:["banana","bananas"],label:"Banán",rawOnly:true},

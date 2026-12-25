@@ -522,7 +522,7 @@ function renderFoodResults(products){
   box.hidden=false;$("searchStatus").textContent="Vyber správný výrobek ze seznamu. Údaje zkontroluj podle obalu.";
 }
 let kcaloriFoodsPromise=null;
-async function foodSearchTerms(term){
+function foodSearchTerms(term){
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const key=norm(term).replace(/\s+/g," ");
   const aliases={

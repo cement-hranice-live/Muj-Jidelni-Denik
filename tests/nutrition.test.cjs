@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues"]) {
+for (const name of ["sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -72,6 +72,17 @@ assert.equal(perPiece.kcal, 107.5);
 assert.equal(perPiece.protein, 3.44);
 assert.equal(perPiece.fiber, null);
 assert.equal(perPiece.approximate, false);
+
+const completed = context.fillMissingNutrition({
+  kcal: 250, protein: 8, carbs: null, fat: 4, fiber: null
+}, { kcal: 326, protein: 10, carbs: 58, fat: 5.4 });
+assert.equal(completed.kcal, 250);
+assert.equal(completed.carbs, 58);
+assert.equal(completed.estimatedDefaults, true);
+const untouched = context.fillMissingNutrition({
+  kcal: 250, protein: 8, carbs: 40, fat: 4, fiber: null
+}, { kcal: 326, protein: 10, carbs: 58, fat: 5.4 });
+assert.equal(untouched.estimatedDefaults, false);
 
 // kCalori's null values must not be coerced to numeric zero.
 assert.match(source, /\["energy-kcal_"\+suffix\]:sourceNumber\(f\.kcal\)/);

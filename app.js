@@ -888,7 +888,12 @@ function foodSearchTerms(term){
     brambor:["potato","potatoes"],brambory:["potato","potatoes"],potato:["brambor","brambory"],potatoes:["brambor","brambory"],
     brokolice:["broccoli"],broccoli:["brokolice"],
     spenat:["spinach"],spinach:["spenat"],
-    paprika:["bell pepper","sweet pepper"],"bell pepper":["paprika"],
+    paprika:["bell pepper","sweet pepper"],"bell pepper":["paprika"],"sweet pepper":["paprika"],
+    kureci:["chicken"],"kureci maso":["chicken"],"kureci prsa":["chicken breast"],"chicken":["kureci","kureci maso"],"chicken breast":["kureci prsa","kureci maso"],
+    hovezi:["beef"],"hovezi maso":["beef"],beef:["hovezi","hovezi maso"],
+    veprove:["pork"],"veprove maso":["pork"],pork:["veprove","veprove maso"],
+    kruti:["turkey"],"kruti maso":["turkey"],turkey:["kruti","kruti maso"],
+    losos:["salmon"],salmon:["losos"],treska:["cod"],cod:["treska"],
     cuketa:["zucchini","courgette"],zucchini:["cuketa"],courgette:["cuketa"],
     mleko:["milk"],milk:["mleko"],
     jogurt:["yogurt"],yogurt:["jogurt"],
@@ -967,7 +972,7 @@ function localizedGenericFoodName(name,query){
     {keys:["brambor","brambory","potato","potatoes"],prefix:["potato","potatoes"],label:"Brambory",rawOnly:true},
     {keys:["brokolice","broccoli"],prefix:["broccoli"],label:"Brokolice",rawOnly:true},
     {keys:["spenat","spinach"],prefix:["spinach"],label:"Špenát",rawOnly:true},
-    {keys:["paprika","bell pepper","sweet pepper"],prefix:["bell pepper","sweet pepper"],label:"Paprika",rawOnly:true},
+    {keys:["paprika","bell pepper","sweet pepper"],prefix:["bell pepper","sweet pepper","peppers, sweet","pepper, sweet"],label:"Paprika"},
     {keys:["cuketa","zucchini","courgette"],prefix:["zucchini","courgette"],label:"Cuketa",rawOnly:true},
     {keys:["mleko","milk"],prefix:["milk"],label:"Mléko"},
     {keys:["jogurt","yogurt"],prefix:["yogurt"],label:"Jogurt"},
@@ -977,7 +982,12 @@ function localizedGenericFoodName(name,query){
     {keys:["chleb","bread"],prefix:["bread"],label:"Chléb"},
     {keys:["testoviny","pasta"],prefix:["pasta"],label:"Těstoviny"},
     {keys:["kureci prsa","chicken breast"],prefix:["chicken"],contains:["breast"],label:"Kuřecí prsa"},
-    {keys:["kure","chicken"],prefix:["chicken"],label:"Kuřecí maso"}
+    {keys:["kureci","kureci maso","kure","chicken"],prefix:["chicken"],label:"Kuřecí maso"},
+    {keys:["hovezi","hovezi maso","beef"],prefix:["beef"],label:"Hovězí maso"},
+    {keys:["veprove","veprove maso","pork"],prefix:["pork"],label:"Vepřové maso"},
+    {keys:["kruti","kruti maso","turkey"],prefix:["turkey"],label:"Krůtí maso"},
+    {keys:["losos","salmon"],prefix:["salmon"],label:"Losos"},
+    {keys:["treska","cod"],prefix:["cod"],label:"Treska"}
   ];
   const item=items.find(entry=>entry.keys.includes(norm(query)));
   if(!item)return name;
@@ -1028,17 +1038,28 @@ async function searchOpenFoodFacts(term){
   }).filter(p=>p._nameMatch&&p.product_name&&Object.values(productNutrition(p,"g")).some(v=>v!==null&&v!==false))
     .sort((a,b)=>((b._csName?3:0)+(b._czCountry?2:0))-((a._csName?3:0)+(a._czCountry?2:0))).slice(0,12);
 }
-function foodResultScore(p,produceQuery=false){
-  return (p._generic?(produceQuery?30:-2):0)
-    +(p.source_label==="Open Food Facts"?8:0)
-    +(p.source_label?.startsWith("kCalori")?6:0)
+function foodResultScore(p,query=""){
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const name=norm([p.product_name,p._sourceName].filter(Boolean).join(" "));
+  const brand=norm(p.brands||"");
+  const q=norm(query);
+  const prepared=/(pizza|burger|hamburger|sandwich|sendvic|soup|polevka|sauce|omacka|ketchup|hummus|salad|salat|ready meal|hotove jidlo|with cheese|with sauce|flavoured|flavored|seasoned|breaded|obalovane|canned|konzerva|pickled|nakladan|instant|protein bar|tycinka)/i.test(name);
+  const raw=/\\b(raw|uncooked|fresh|syrovy|syrove|syrova)\\b/i.test(name);
+  const cooked=/\\b(cooked|boiled|baked|roasted|grilled|vareny|varena|peceny|pecena)\\b/i.test(name);
+  const exact=q&&name.includes(q)?24:0;
+  return (p._generic?55:0)
+    +(p.source_label?.startsWith("kCalori")?18:0)
+    +(raw?24:0)+(cooked?3:0)
+    +exact-(prepared?85:0)
+    -(brand?24:0)
+    +(p.source_label==="Open Food Facts"?-8:0)
     +(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0);
 }
 async function searchFood(){
   const term=$("foodSearch").value.trim();
   if(term.length<2){$("searchStatus").textContent="Zadej alespoň dva znaky.";return;}
   $("searchFoodBtn").disabled=true;
-  $("searchStatus").textContent="Hledám ve více bezplatných databázích bez registrace…";
+  $("searchStatus").textContent="Hledám nejprve základní potraviny a suroviny ve více bezplatných databázích…";
   $("foodResults").hidden=true;selectedProduct=null;
   const searchTerms=foodSearchTerms(term);
   const jobs=searchTerms.flatMap(query=>[
@@ -1086,7 +1107,7 @@ async function searchFood(){
     if(!unique.has(key))unique.set(key,p);
   });
   const produceQuery=foodSearchTerms(term).some(value=>/^(jablko|jablka|apple|apples|banan|banany|banana|bananas|hruska|hrusky|pear|pears|pomeranc|pomerance|orange|oranges|jahoda|jahody|strawberry|strawberries|boruvka|boruvky|blueberry|blueberries|broskev|broskve|peach|peaches|merunka|merunky|apricot|apricots|kiwi|avokado|avocado)$/i.test(value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
-  const found=[...unique.values()].sort((a,b)=>foodResultScore(b,produceQuery)-foodResultScore(a,produceQuery));
+  const found=[...unique.values()].sort((a,b)=>foodResultScore(b,term)-foodResultScore(a,term));
   renderFoodResults(found);
   if(found.length){
     $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+"U značkových výrobků ověř údaje podle obalu.";

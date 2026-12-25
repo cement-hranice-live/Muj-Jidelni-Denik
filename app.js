@@ -557,7 +557,7 @@ function updateProfileToggle(open){
 }
 
 /* Osobní zaměření a měsíční kalendář návyků */
-let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"regularity",goals:[]};
+let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"regularity",goals:[]},personalSettingsCloudReady=false;
 function settingsStorageKey(){return "diary-personal-settings-"+(currentUser?.id||"");}
 function normalizePersonalSettings(saved){
  const allowed=["meals","activity"];

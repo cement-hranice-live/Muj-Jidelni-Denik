@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "custom-select.js"
       - "tests/energy.test.cjs"
       - "tests/nutrition.test.cjs"
       - ".github/workflows/energy-tests.yml"
@@ -25,5 +26,6 @@ jobs:
         with:
           node-version: 22
       - run: node --check app.js
+      - run: node --check custom-select.js
       - run: node tests/energy.test.cjs
       - run: node tests/nutrition.test.cjs

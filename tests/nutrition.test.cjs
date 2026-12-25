@@ -38,6 +38,17 @@ assert.equal(context.localizedGenericFoodName("Bananas, raw", "banán"), "Banán
 assert.equal(context.localizedGenericFoodName("Pears, raw", "hruška"), "Hruška");
 assert.equal(context.localizedGenericFoodName("Apple juice", "jablko"), "Apple juice", "Do not relabel juice as a whole apple.");
 assert.equal(context.localizedGenericFoodName("Apples, raw", "hruška"), "Apples, raw", "Do not relabel a result for a different fruit.");
+assert.equal(context.foodNameMatches(["Carrots, raw"], "mrkev"), true);
+assert.equal(context.foodNameMatches(["Tomatoes, raw"], "rajče"), true);
+assert.equal(context.foodNameMatches(["Chicken, broilers or fryers, breast, meat only, raw"], "kuřecí prsa"), true);
+assert.equal(context.localizedGenericFoodName("Carrots, raw", "mrkev"), "Mrkev");
+assert.equal(context.localizedGenericFoodName("Tomatoes, raw", "rajče"), "Rajče");
+assert.equal(context.localizedGenericFoodName("Potatoes, flesh and skin, raw", "brambory"), "Brambory");
+assert.equal(context.localizedGenericFoodName("Milk, whole, 3.25% milkfat", "mléko"), "Mléko");
+assert.equal(context.localizedGenericFoodName("Chicken, broilers or fryers, breast, meat only, raw", "kuřecí prsa"), "Kuřecí prsa");
+assert.equal(context.localizedGenericFoodName("Carrot cake", "mrkev"), "Carrot cake", "Do not relabel processed carrot foods as raw carrots.");
+assert.equal(context.localizedGenericFoodName("Tomato sauce", "rajče"), "Tomato sauce", "Do not relabel processed tomato foods as raw tomatoes.");
+
 
 assert.equal(context.foodNameMatches(["Jahody"], "strawberry"), true);
 

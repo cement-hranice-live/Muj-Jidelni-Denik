@@ -39,6 +39,17 @@ function formatNutrientTotal(value,knownCount,totalCount,unit,precision=1){
   if(knownCount===0||value===null||value===undefined)return "—";
   return Number(value).toFixed(precision)+" "+unit+(knownCount<totalCount?"*":"");
 }
+function nutritionDataStatus(knownCount,totalCount){
+  if(totalCount<=0||knownCount<=0)return "missing";
+  return knownCount<totalCount?"partial":"complete";
+}
+function updateNutrientCardStatus(id,knownCount,totalCount){
+  const element=$(id);
+  if(!element)return;
+  const state=nutritionDataStatus(knownCount,totalCount);
+  element.className="macro-data-status status-"+state;
+  element.textContent=state==="complete"?"Údaje úplné":state==="partial"?"Částečné údaje":"Bez údajů";
+}
 function totals(){
   const t=aggregateMealNutrition(meals);
   const energy=kcalToKj(t.kcal)+(t.kcalCount<t.count?"*":"");
@@ -47,6 +58,10 @@ function totals(){
   $("totalCarbs").textContent=formatNutrientTotal(t.carbs,t.carbsCount,t.count,"g");
   $("totalFat").textContent=formatNutrientTotal(t.fat,t.fatCount,t.count,"g");
   $("totalFiber").textContent=formatNutrientTotal(t.fiber,t.fiberCount,t.count,"g");
+  updateNutrientCardStatus("proteinDataStatus",t.proteinCount,t.count);
+  updateNutrientCardStatus("carbsDataStatus",t.carbsCount,t.count);
+  updateNutrientCardStatus("fatDataStatus",t.fatCount,t.count);
+  updateNutrientCardStatus("fiberDataStatus",t.fiberCount,t.count);
   updateNutritionGauge(t);
   updateEnergyGauge(t.kcalComplete?t.kcal:null);
 }
@@ -55,47 +70,30 @@ function updateNutritionGauge(t){
   const label=$("nutritionGaugeStatus");
   if(!ring||!label)return;
 
-  // Vyhodnocujeme denní součty, ne každou potravinu zvlášť.
-  // Jedna položka s prázdným údajem tak nezablokuje celý tachometr.
-  const hasMeals=meals.length>0&&t.kcal!==null&&t.kcal>0;
-  if(!hasMeals){
+  // Tachometr zde vyjadřuje úplnost zdrojových údajů, nikoli hodnocení jídelníčku.
+  const required=["kcal","protein","carbs","fat"];
+  const known=required.filter(key=>t[key+"Count"]>0).length;
+  const complete=required.every(key=>t[key+"Complete"]);
+  if(meals.length===0||known===0){
     ring.style.setProperty("stroke","#b8becb","important");
-    label.textContent=meals.length?"Pro vyhodnocení zatím chybí souhrnné údaje o energii.":"Zatím bez záznamů pro vyhodnocení.";
+    label.textContent="Zatím nejsou k dispozici údaje pro vyhodnocení.";
     label.style.color="#788196";
     return;
   }
-  const requiredIncomplete=[["kcalComplete","energie"],["proteinComplete","bílkovin"],["carbsComplete","sacharidů"],["fatComplete","tuků"]].filter(([key])=>!t[key]).map(([,name])=>name);
-  if(requiredIncomplete.length){
-    ring.style.setProperty("stroke","#b8becb","important");
-    label.textContent="Vyhodnocení poměru živin je neúplné: chybí údaje u "+requiredIncomplete.join(", ")+".";
-    label.style.color="#788196";
+  if(!complete){
+    ring.style.setProperty("stroke","#e0a13b","important");
+    const missing=required.filter(key=>!t[key+"Complete"]).map(key=>({
+      kcal:"energie",protein:"bílkovin",carbs:"sacharidů",fat:"tuků"
+    }[key]));
+    label.textContent="Částečné údaje – u některých položek chybí: "+missing.join(", ")+".";
+    label.style.color="#a96c20";
     return;
   }
-
-  const proteinShare=t.protein*4/t.kcal*100;
-  const carbsShare=t.carbs*4/t.kcal*100;
-  const fatShare=t.fat*9/t.kcal*100;
-  const ranges=[
-    {value:proteinShare,min:10,max:20},
-    {value:carbsShare,min:45,max:65},
-    {value:fatShare,min:20,max:35}
-  ];
-  if(t.fiberCount>0&&t.fiberComplete){
-    ranges.push({value:t.fiber/(t.kcal/1000),min:10,max:20});
-  }
-  const deviations=ranges.map(r=>r.value<r.min?(r.min-r.value)/(r.max-r.min):r.value>r.max?(r.value-r.max)/(r.max-r.min):0);
-  const worst=Math.max(...deviations);
-  let color,status;
-  if(worst===0){color="#249b69";status="Souhrnné hodnoty živin jsou v orientačních rozmezích.";}
-  else if(worst<=0.25){color="#e0bd35";status="Některá souhrnná hodnota se mírně odchyluje od orientačního rozmezí.";}
-  else if(worst<=0.75){color="#e58a32";status="U některých živin je výraznější odchylka.";}
-  else{color="#d84b4b";status="Poměr živin se výrazněji odchyluje od orientačních rozmezí.";}
-  if(t.fiberCount===0)status+=" Vláknina zatím není v součtu zahrnuta.";
-  else if(!t.fiberComplete)status+=" Vláknina je uvedena jen u části položek a nebyla použita pro vyhodnocení.";
-  ring.style.setProperty("stroke",color,"important");
-  label.textContent=status;
-  label.style.color=color;
+  ring.style.setProperty("stroke","#249b69","important");
+  label.textContent="Všechny hlavní výživové údaje jsou vyplněné.";
+  label.style.color="#249b69";
 }
+
 function basalEnergy(p){
   const age=Number(p?.age),height=Number(p?.height_cm),weight=Number(p?.weight_kg);
   if(!(age>=18&&height>0&&weight>0))return null;

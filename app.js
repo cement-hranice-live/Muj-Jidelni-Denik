@@ -522,7 +522,34 @@ function renderFoodResults(products){
   box.hidden=false;$("searchStatus").textContent="Vyber správný výrobek ze seznamu. Údaje zkontroluj podle obalu.";
 }
 let kcaloriFoodsPromise=null;
-async function searchKcalori(term){
+async function foodSearchTerms(term){
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const key=norm(term).replace(/\\s+/g," ");
+  const aliases={
+    jablko:["apple","apples"],jablka:["apple","apples"],apple:["jablko","jablka","apples"],
+    banan:["banana","bananas"],banany:["banana","bananas"],banana:["banan","banany"],
+    hruska:["pear","pears"],hrusky:["pear","pears"],pear:["hruska","hrusky"],
+    pomeranc:["orange","oranges"],pomerance:["orange","oranges"],orange:["pomeranc","pomerance"],
+    jahoda:["strawberry","strawberries"],jahody:["strawberry","strawberries"],strawberry:["jahoda","jahody"],
+    boruvka:["blueberry","blueberries"],boruvky:["blueberry","blueberries"],blueberry:["boruvka","boruvky"],
+    broskev:["peach","peaches"],broskve:["peach","peaches"],peach:["broskev","broskve"],
+    merunka:["apricot","apricots"],merunky:["apricot","apricots"],apricot:["merunka","merunky"],
+    kiwi:["kiwi"],avokado:["avocado"],avocado:["avokado"]
+  };
+  return [...new Set([String(term).trim(),...(aliases[key]||[])])];
+}
+function foodNameMatches(names,term){
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const terms=foodSearchTerms(term).map(norm);
+  return (names||[]).filter(Boolean).some(raw=>{
+    const words=norm(raw).split(/[^a-z0-9]+/).filter(Boolean);
+    return terms.some(candidate=>{
+      const tokens=candidate.split(/\\s+/).filter(Boolean);
+      return tokens.length>0&&tokens.every(token=>words.some(word=>word===token||word.startsWith(token)));
+    });
+  });
+}
+function searchKcalori(term){
   if(!kcaloriFoodsPromise){
     kcaloriFoodsPromise=fetch("https://data.kcalori.cz/foods-ext.json",{headers:{"Accept":"application/json"}})
       .then(r=>{if(!r.ok)throw new Error("kCalori HTTP "+r.status);return r.json();})
@@ -533,11 +560,8 @@ async function searchKcalori(term){
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const tokens=norm(term).split(/\s+/).filter(Boolean);
   return foods.map(f=>{
-    const names=[f.name,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean).map(norm);
-    const score=names.reduce((best,name)=>{
-      const words=name.split(/[^a-z0-9]+/).filter(Boolean);
-      return Math.max(best,tokens.every(t=>words.some(w=>w===t||w.startsWith(t)))?tokens.length*10+(name===norm(term)?10:0):0);
-    },0);
+    const names=[f.name,...(Array.isArray(f.aliases)?f.aliases:[])].filter(Boolean);
+    const score=foodNameMatches(names,term)?tokens.length*10+(names.some(name=>norm(name)===norm(term))?10:0):0;
     if(!score||![f.kcal,f.protein,f.carbs,f.fat].some(v=>Number.isFinite(Number(v))))return null;
     const suffix=f.liquid?"100ml":"100g";
     const oneItemFood=/(rohl[ií]k|housk|bagel|roll|banan|banana|jabl|apple|vejce|egg|pomeran[cč]|orange|hru[sš]|pear|avokad|avocado|kiwi|brambor|potato|kraj[ií]c|toast|pl[aá]tek)/i.test(f.name||"");
@@ -594,7 +618,7 @@ async function searchOpenFoodFacts(term){
   return (data.products||[]).map(p=>{
     const raw=[p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name].filter(Boolean);
     const names=raw.map(norm);
-    const match=names.some(name=>tokens.every(t=>name.split(/[^a-z0-9]+/).includes(t)));
+    const match=foodNameMatches(names,term);
     return {...p,product_name:p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"",source_label:"Open Food Facts",_pieceWeight:pieceWeightFromServing(p.serving_size,p.serving_quantity),_pieceSource:"porce uvedená v Open Food Facts",_nameMatch:match,_csName:!!(p.product_name_cs||p.generic_name_cs),_czCountry:(p.countries_tags||[]).some(t=>t==="en:czech-republic"||t==="cs:cesko")};
   }).filter(p=>p._nameMatch&&p.product_name&&Object.values(productNutrition(p,"g")).some(v=>v!==null&&v!==false))
     .sort((a,b)=>((b._csName?3:0)+(b._czCountry?2:0))-((a._csName?3:0)+(a._czCountry?2:0))).slice(0,12);
@@ -605,12 +629,18 @@ async function searchFood(){
   $("searchFoodBtn").disabled=true;
   $("searchStatus").textContent="Hledám ve více bezplatných databázích bez registrace…";
   $("foodResults").hidden=true;selectedProduct=null;
-  const results=await Promise.allSettled([searchOpenFoodFacts(term),searchKcalori(term),searchCalorTracker(term)]);
+  const searchTerms=foodSearchTerms(term);
+  const jobs=searchTerms.flatMap(query=>[
+    {label:"Open Food Facts",run:()=>searchOpenFoodFacts(query)},
+    {label:"kCalori",run:()=>searchKcalori(query)},
+    {label:"CalorTracker",run:()=>searchCalorTracker(query)}
+  ]);
+  const results=await Promise.allSettled(jobs.map(job=>job.run()));
   const products=[];
   const errors=[];
   results.forEach((result,index)=>{
     if(result.status==="fulfilled")products.push(...result.value);
-    else errors.push(["Open Food Facts","kCalori","CalorTracker"][index]);
+    else if(!errors.includes(jobs[index].label))errors.push(jobs[index].label);
   });
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   // U rohlíku hledáme pouze skutečné pečivo podle názvu potraviny, nikdy podle značky.

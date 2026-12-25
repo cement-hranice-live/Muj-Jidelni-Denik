@@ -65,33 +65,56 @@ function totals(){
   updateNutritionGauge(t);
   updateEnergyGauge(t.kcalComplete?t.kcal:null);
 }
+function evaluateDailyBalance(t,expenditure){
+  if(!t||t.count===0)return {state:"missing",message:"Zatím nejsou záznamy jídel pro vyhodnocení."};
+  const required=["kcal","protein","carbs","fat"];
+  const incomplete=required.filter(key=>!t[key+"Complete"]);
+  if(incomplete.length){
+    const names={kcal:"energie",protein:"bílkovin",carbs:"sacharidů",fat:"tuků"};
+    return {state:"partial",message:"Vyhodnocení je orientační – chybí úplné údaje o "+incomplete.map(key=>names[key]).join(", ")+". Doplň údaje u potravin."};
+  }
+  if(!(Number.isFinite(expenditure)&&expenditure>0&&t.kcal>0)){
+    return {state:"missing",message:"Pro porovnání příjmu, výdeje a aktivit chybí údaje z dospělého profilu."};
+  }
+  const proteinShare=t.protein*4/t.kcal*100;
+  const carbsShare=t.carbs*4/t.kcal*100;
+  const fatShare=t.fat*9/t.kcal*100;
+  const deviations=[
+    {value:proteinShare,min:10,max:20},
+    {value:carbsShare,min:45,max:65},
+    {value:fatShare,min:20,max:35}
+  ];
+  if(t.fiberComplete&&t.fiber!==null)deviations.push({value:t.fiber/(t.kcal/1000),min:10,max:20});
+  const macroDeviation=Math.max(...deviations.map(r=>r.value<r.min?(r.min-r.value)/(r.max-r.min):r.value>r.max?(r.value-r.max)/(r.max-r.min):0));
+  const energyDeviation=Math.abs(t.kcal-expenditure)/expenditure;
+  const energyScore=energyDeviation<=0.1?0:energyDeviation<=0.2?0.25:energyDeviation<=0.35?0.75:1;
+  const score=Math.max(macroDeviation,energyScore);
+  if(score===0)return {state:"good",message:"Příjem, odhad výdeje, aktivita a poměr živin jsou v orientačním rozmezí."};
+  if(score<=0.25)return {state:"near",message:"Bilance se blíží hranici orientačního rozmezí. Sleduj vývoj v dalších dnech."};
+  if(score<=0.75)return {state:"warning",message:"Některá část denní bilance se výrazněji odchyluje od orientačního rozmezí."};
+  return {state:"outside",message:"Denní bilance je mimo orientační rozmezí. Zkontroluj záznamy, porce i zaznamenané aktivity."};
+}
 function updateNutritionGauge(t){
   const ring=document.querySelector(".gauge-status-ring");
   const label=$("nutritionGaugeStatus");
   if(!ring||!label)return;
-
-  // Tachometr zde vyjadřuje úplnost zdrojových údajů, nikoli hodnocení jídelníčku.
-  const required=["kcal","protein","carbs","fat"];
-  const known=required.filter(key=>t[key+"Count"]>0).length;
-  const complete=required.every(key=>t[key+"Complete"]);
-  if(meals.length===0||known===0){
-    ring.style.setProperty("stroke","#b8becb","important");
-    label.textContent="Zatím nejsou k dispozici údaje pro vyhodnocení.";
-    label.style.color="#788196";
-    return;
-  }
-  if(!complete){
-    ring.style.setProperty("stroke","#e0a13b","important");
-    const missing=required.filter(key=>!t[key+"Complete"]).map(key=>({
-      kcal:"energie",protein:"bílkovin",carbs:"sacharidů",fat:"tuků"
-    }[key]));
-    label.textContent="Částečné údaje – u některých položek chybí: "+missing.join(", ")+".";
-    label.style.color="#a96c20";
-    return;
-  }
-  ring.style.setProperty("stroke","#249b69","important");
-  label.textContent="Všechny hlavní výživové údaje jsou vyplněné.";
-  label.style.color="#249b69";
+  // Výdej zahrnuje běžnou aktivitu z profilu i samostatně zaznamenané aktivity.
+  // Odhad osobní energetické bilance je dostupný pouze pro dospělý profil.
+  const base=profile?estimateDailyEnergy(profile):null;
+  const expenditure=base===null?null:base+activityEnergyTotal();
+  const result=evaluateDailyBalance(t,expenditure);
+  const styles={
+    good:{color:"#249b69",text:"#207b58"},
+    near:{color:"#e0bd35",text:"#96751b"},
+    warning:{color:"#e58a32",text:"#a96c20"},
+    outside:{color:"#d84b4b",text:"#b33c3c"},
+    partial:{color:"#e0a13b",text:"#a96c20"},
+    missing:{color:"#b8becb",text:"#788196"}
+  };
+  const style=styles[result.state]||styles.missing;
+  ring.style.setProperty("stroke",style.color,"important");
+  label.textContent=result.message;
+  label.style.color=style.text;
 }
 
 function basalEnergy(p){

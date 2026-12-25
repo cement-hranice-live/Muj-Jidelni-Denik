@@ -555,6 +555,46 @@ function updateProfileToggle(open){
   btn.title=open?"Skrýt profil":"Zobrazit profil";
   btn.classList.toggle("is-open",open);
 }
+
+/* Osobní zaměření a měsíční kalendář návyků */
+let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"regularity",goals:[]};
+function settingsStorageKey(){return "diary-personal-settings-"+(currentUser?.id||"");}
+function loadPersonalSettings(){
+ try{const saved=JSON.parse(localStorage.getItem(settingsStorageKey())||"null");if(saved&&typeof saved==="object"){const allowed=["meals","activity"];personalSettings={focus:["regularity","variety","fitness","general"].includes(saved.focus)?saved.focus:"regularity",goals:Array.isArray(saved.goals)?saved.goals.filter(x=>allowed.includes(x)):[]};}}catch(error){console.warn("Nastavení návyků se nepodařilo načíst:",error);}
+ $("personalFocus").value=personalSettings.focus;$("goalMeals").checked=personalSettings.goals.includes("meals");$("goalActivity").checked=personalSettings.goals.includes("activity");updateGoalHint();
+}
+function savePersonalSettings(){
+ personalSettings={focus:$("personalFocus").value,goals:[...($("goalMeals").checked?["meals"]:[]),...($("goalActivity").checked?["activity"]:[])]};
+ try{localStorage.setItem(settingsStorageKey(),JSON.stringify(personalSettings));$("goalSettingsStatus").textContent="Nastavení návyků je uloženo v tomto zařízení.";}catch(error){$("goalSettingsStatus").textContent="Nastavení se nepodařilo uložit v tomto zařízení.";}
+ updateGoalHint();renderCalendar();
+}
+function updateGoalHint(){const hint=$("calendarGoalHint");if(!hint)return;hint.textContent=personalSettings.goals.length?"Smajlík hodnotí pouze vybrané návyky. Nastavení můžeš kdykoliv změnit v profilu.":"Nemáš vybraný žádný denní návyk. V profilu si můžeš zapnout sledování jídel nebo pohybu.";}
+function calendarIso(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+function evaluateCalendarDay(day){
+ if(!personalSettings.goals.length)return null;const entry=calendarEntries.get(day);if(!entry||(!entry.meals.length&&!entry.activities.length))return null;
+ let completed=0,total=0;
+ if(personalSettings.goals.includes("meals")){total++;const types=new Set(entry.meals.map(x=>x.meal_type));if(["Snídaně","Oběd","Večeře"].every(x=>types.has(x)))completed++;else if(["Snídaně","Oběd","Večeře"].some(x=>types.has(x)))completed+=0.5;}
+ if(personalSettings.goals.includes("activity")){total++;if(entry.activities.length)completed++;}
+ if(completed===total)return {emoji:"😀",state:"good",label:"Vybrané návyky splněny"};if(completed>0)return {emoji:"😐",state:"partial",label:"Část návyků zaznamenána"};return {emoji:"🙁",state:"missed",label:"Vybrané návyky zatím nejsou zaznamenány"};
+}
+function renderCalendar(){
+ const grid=$("calendarGrid");if(!grid)return;grid.replaceChildren();const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();$("calendarMonthLabel").textContent=new Date(year,month,1).toLocaleDateString("cs-CZ",{month:"long",year:"numeric"});
+ const offset=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate(),count=Math.ceil((offset+days)/7)*7,today=calendarIso(new Date()),selected=$("entryDate").value;
+ for(let i=0;i<count;i++){const n=i-offset+1,d=new Date(year,month,n),iso=calendarIso(d),inside=n>=1&&n<=days,b=document.createElement("button");b.type="button";b.className="calendar-day";if(!inside)b.classList.add("outside-month");if(iso===today)b.classList.add("is-today");if(iso===selected)b.classList.add("is-selected");
+ const num=document.createElement("span");num.className="calendar-day-number";num.textContent=String(d.getDate());b.append(num);
+ if(inside){const result=iso<=today?evaluateCalendarDay(iso):null,mood=document.createElement("span");mood.className="calendar-day-mood"+(result?" mood-"+result.state:"");mood.textContent=result?result.emoji:"·";b.append(mood);b.setAttribute("aria-label",d.toLocaleDateString("cs-CZ")+". "+(result?.label||"Bez vyhodnocení"));b.addEventListener("click",async()=>{$("entryDate").value=iso;updateSelectedDateLabel();await loadMeals();await loadActivities();renderCalendar();});}else{b.disabled=true;b.setAttribute("aria-hidden","true");}grid.append(b);}
+}
+async function loadCalendarMonth(){
+ if(!client||!currentUser)return;const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),start=calendarIso(new Date(y,m,1)),end=calendarIso(new Date(y,m+1,0));
+ try{const [mr,ar]=await Promise.all([client.from("meal_entries").select("entry_date,meal_type").eq("user_id",currentUser.id).gte("entry_date",start).lte("entry_date",end),client.from("activity_entries").select("activity_date").eq("user_id",currentUser.id).gte("activity_date",start).lte("activity_date",end)]);if(mr.error)throw mr.error;if(ar.error)throw ar.error;calendarEntries=new Map();
+ (mr.data||[]).forEach(x=>{if(!calendarEntries.has(x.entry_date))calendarEntries.set(x.entry_date,{meals:[],activities:[]});calendarEntries.get(x.entry_date).meals.push(x);});
+ (ar.data||[]).forEach(x=>{if(!calendarEntries.has(x.activity_date))calendarEntries.set(x.activity_date,{meals:[],activities:[]});calendarEntries.get(x.activity_date).activities.push(x);});renderCalendar();
+ }catch(error){$("calendarGoalHint").textContent="Kalendář se nepodařilo načíst: "+error.message;}
+}
+$("personalFocus").addEventListener("change",savePersonalSettings);$("goalMeals").addEventListener("change",savePersonalSettings);$("goalActivity").addEventListener("change",savePersonalSettings);
+$("calendarPrev").addEventListener("click",async()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);await loadCalendarMonth();});
+$("calendarNext").addEventListener("click",async()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);await loadCalendarMonth();});
+
 $("profileToggleBtn").addEventListener("click",()=>{
   const open=$("profilePanel").hidden;
   $("profilePanel").hidden=!open;updateProfileToggle(open);
@@ -576,7 +616,7 @@ document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
-  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);updateSelectedDateLabel();await loadProfile();await loadMeals();await loadActivities();}
+  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);calendarMonth=new Date();updateSelectedDateLabel();loadPersonalSettings();await loadProfile();await loadMeals();await loadActivities();await loadCalendarMonth();}
 }
 async function auth(){
   if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}
@@ -587,7 +627,7 @@ async function auth(){
 }
 $("authForm").addEventListener("submit",e=>{e.preventDefault();auth();});
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
-$("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();await loadMeals();await loadActivities();if(!$("historySection").hidden)await loadHistory();});
+$("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();const d=new Date($("entryDate").value+"T00:00:00");calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);await loadMeals();await loadActivities();await loadCalendarMonth();if(!$("historySection").hidden)await loadHistory();});
 $("historyPeriod").addEventListener("change",loadHistory);
 
 function sourceNumber(raw){

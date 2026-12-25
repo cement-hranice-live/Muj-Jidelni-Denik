@@ -22,9 +22,18 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
   vm.runInContext(extractFunction(name), context);
 }
+
+assert.deepEqual(Array.from(context.foodSearchTerms("jablko")), ["jablko", "apple", "apples"]);
+assert.equal(context.foodNameMatches(["Jablko čerstvé"], "apple"), true);
+assert.equal(context.foodNameMatches(["Fresh apple"], "jablko"), true);
+assert.equal(context.foodNameMatches(["Jablka červená"], "jablko"), true);
+assert.equal(context.foodNameMatches(["Hruška"], "jablko"), false);
+assert.equal(context.foodNameMatches(["Banán"], "banana"), true);
+assert.equal(context.foodNameMatches(["Pomeranč"], "orange"), true);
+assert.equal(context.foodNameMatches(["Jahody"], "strawberry"), true);
 
 assert.equal(context.sourceNumber(null), null);
 assert.equal(context.sourceNumber(undefined), null);

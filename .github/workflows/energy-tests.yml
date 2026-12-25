@@ -5,6 +5,7 @@ on:
     paths:
       - "app.js"
       - "tests/energy.test.cjs"
+      - "tests/nutrition.test.cjs"
       - ".github/workflows/energy-tests.yml"
   push:
     branches: [oprava-vypoctu-energie]
@@ -22,4 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check app.js
       - run: node tests/energy.test.cjs
+      - run: node tests/nutrition.test.cjs

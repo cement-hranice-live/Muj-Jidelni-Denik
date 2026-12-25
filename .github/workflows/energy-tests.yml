@@ -8,10 +8,11 @@ on:
       - "tests/nutrition.test.cjs"
       - ".github/workflows/energy-tests.yml"
   push:
-    branches: [oprava-vypoctu-energie, oprava-ceskych-nazvu-potravin, oprava-razeni-obecnych-potravin]
+    branches: [oprava-vypoctu-energie, oprava-ceskych-nazvu-potravin, oprava-razeni-obecnych-potravin, oprava-ceskych-nazvu-zakladnich-potravin]
     paths:
       - "app.js"
       - "tests/energy.test.cjs"
+      - "tests/nutrition.test.cjs"
       - ".github/workflows/energy-tests.yml"
 permissions:
   contents: read

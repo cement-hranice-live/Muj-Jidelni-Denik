@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -33,6 +33,12 @@ assert.equal(context.foodNameMatches(["Jablka červená"], "jablko"), true);
 assert.equal(context.foodNameMatches(["Hruška"], "jablko"), false);
 assert.equal(context.foodNameMatches(["Banán"], "banana"), true);
 assert.equal(context.foodNameMatches(["Pomeranč"], "orange"), true);
+assert.equal(context.localizedGenericFoodName("Apples, raw, with skin", "jablko"), "Jablko");
+assert.equal(context.localizedGenericFoodName("Bananas, raw", "banán"), "Banán");
+assert.equal(context.localizedGenericFoodName("Pears, raw", "hruška"), "Hruška");
+assert.equal(context.localizedGenericFoodName("Apple juice", "jablko"), "Apple juice", "Do not relabel juice as a whole apple.");
+assert.equal(context.localizedGenericFoodName("Apples, raw", "hruška"), "Apples, raw", "Do not relabel a result for a different fruit.");
+
 assert.equal(context.foodNameMatches(["Jahody"], "strawberry"), true);
 
 const genericApple = {_generic:true,source_label:"Data: USDA FoodData Central via CalorTracker"};

@@ -126,6 +126,11 @@ footer a:hover{text-decoration:underline}
 .macro-data-status.status-complete{background:#d9f2e5;color:#207b58}
 .macro-data-status.status-partial{background:#fff0d6;color:#9b641b}
 .macro-data-status.status-missing{background:#edf0f5;color:#778196}
+.macro-card .macro-mood{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:22px;margin-top:3px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;line-height:1.2}
+.macro-mood.mood-good{background:#d9f2e5;color:#207b58}
+.macro-mood.mood-near{background:#fff3cf;color:#96751b}
+.macro-mood.mood-outside{background:#fde3e3;color:#b33c3c}
+.macro-mood.mood-partial,.macro-mood.mood-missing{background:#edf0f5;color:#778196}
 .protein-card{background:linear-gradient(145deg,#f0faf5,#e5f6ee);border-color:#d9f0e4}
 .protein-card .macro-icon{background:#d7f0e3}
 .protein-card .macro-label{color:#278461}

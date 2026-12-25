@@ -508,7 +508,7 @@ async function auth(){
 }
 $("authForm").addEventListener("submit",e=>{e.preventDefault();auth();});
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
-$("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();await loadMeals();await loadActivities();});
+$("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();await loadMeals();await loadActivities();if(!$("historySection").hidden)await loadHistory();});
 $("historyPeriod").addEventListener("change",loadHistory);
 
 function sourceNumber(raw){

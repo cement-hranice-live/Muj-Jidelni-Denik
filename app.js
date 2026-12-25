@@ -1039,13 +1039,13 @@ async function searchOpenFoodFacts(term){
     .sort((a,b)=>((b._csName?3:0)+(b._czCountry?2:0))-((a._csName?3:0)+(a._czCountry?2:0))).slice(0,12);
 }
 function foodResultScore(p,query=""){
-  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs").trim();
+  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
   const name=norm([p.product_name,p._sourceName].filter(Boolean).join(" "));
   const brand=norm(p.brands||"");
   const q=norm(query);
   const prepared=/(pizza|burger|hamburger|sandwich|sendvic|soup|polevka|sauce|omacka|ketchup|hummus|salad|salat|ready meal|hotove jidlo|with cheese|with sauce|flavoured|flavored|seasoned|breaded|obalovane|canned|konzerva|pickled|nakladan|instant|protein bar|tycinka)/i.test(name);
-  const raw=/\\b(raw|uncooked|fresh|syrovy|syrove|syrova)\\b/i.test(name);
-  const cooked=/\\b(cooked|boiled|baked|roasted|grilled|vareny|varena|peceny|pecena)\\b/i.test(name);
+  const raw=/\b(raw|uncooked|fresh|syrovy|syrove|syrova)\b/i.test(name);
+  const cooked=/\b(cooked|boiled|baked|roasted|grilled|vareny|varena|peceny|pecena)\b/i.test(name);
   const exact=q&&name.includes(q)?24:0;
   return (p._generic?55:0)
     +(p.source_label?.startsWith("kCalori")?18:0)
@@ -1106,7 +1106,7 @@ async function searchFood(){
     const key=[norm(p.product_name),norm(p.brands),p.source_label].join("|");
     if(!unique.has(key))unique.set(key,p);
   });
-  const produceQuery=foodSearchTerms(term).some(value=>/^(jablko|jablka|apple|apples|banan|banany|banana|bananas|hruska|hrusky|pear|pears|pomeranc|pomerance|orange|oranges|jahoda|jahody|strawberry|strawberries|boruvka|boruvky|blueberry|blueberries|broskev|broskve|peach|peaches|merunka|merunky|apricot|apricots|kiwi|avokado|avocado)$/i.test(value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
+  const produceQuery=foodSearchTerms(term).some(value=>/^(jablko|jablka|apple|apples|banan|banany|banana|bananas|hruska|hrusky|pear|pears|pomeranc|pomerance|orange|oranges|jahoda|jahody|strawberry|strawberries|boruvka|boruvky|blueberry|blueberries|broskev|broskve|peach|peaches|merunka|merunky|apricot|apricots|kiwi|avokado|avocado)$/i.test(value.normalize("NFD").replace(/[\u0300-\u036f]/g,"")));
   const found=[...unique.values()].sort((a,b)=>foodResultScore(b,term)-foodResultScore(a,term));
   renderFoodResults(found);
   if(found.length){

@@ -32,6 +32,7 @@
     close();
     const popup=document.createElement("div");
     popup.className="custom-select-popup";
+    popup.id=item.trigger.getAttribute("aria-controls");
     popup.setAttribute("role","listbox");
     popup.setAttribute("aria-label",item.select.getAttribute("aria-label")||item.label);
     const addOption=(option)=>{
@@ -107,7 +108,7 @@
   });
   document.addEventListener("keydown",event=>{
     if(!active)return;
-    if(event.key==="Escape"){event.preventDefault();close();active?.trigger.focus();return;}
+    if(event.key==="Escape"){event.preventDefault();const trigger=active.trigger;close();trigger.focus();return;}
     const options=[...active.popup.querySelectorAll('[role="option"]')];
     const current=options.indexOf(document.activeElement);
     if(event.key==="ArrowDown"||event.key==="ArrowUp"){
@@ -118,5 +119,4 @@
     }else if(event.key==="Tab")close();
   });
   window.addEventListener("resize",close);
-  window.addEventListener("scroll",close,true);
 })();

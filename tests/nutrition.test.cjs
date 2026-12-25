@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["foodSearchTerms", "foodNameMatches", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -34,6 +34,11 @@ assert.equal(context.foodNameMatches(["Hruška"], "jablko"), false);
 assert.equal(context.foodNameMatches(["Banán"], "banana"), true);
 assert.equal(context.foodNameMatches(["Pomeranč"], "orange"), true);
 assert.equal(context.foodNameMatches(["Jahody"], "strawberry"), true);
+
+const genericApple = {_generic:true,source_label:"Data: USDA FoodData Central via CalorTracker"};
+const brandedJuice = {_generic:false,source_label:"kCalori · Open Food Facts (ODbL)"};
+assert.ok(context.foodResultScore(genericApple, true) > context.foodResultScore(brandedJuice, true), "Generic USDA apple must rank above branded apple products for fruit searches.");
+assert.ok(context.foodResultScore(genericApple, true) > context.foodResultScore(genericApple, false), "Generic produce must receive a boost only for fruit searches.");
 
 assert.equal(context.sourceNumber(null), null);
 assert.equal(context.sourceNumber(undefined), null);

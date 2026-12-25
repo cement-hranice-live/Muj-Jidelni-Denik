@@ -623,6 +623,12 @@ async function searchOpenFoodFacts(term){
   }).filter(p=>p._nameMatch&&p.product_name&&Object.values(productNutrition(p,"g")).some(v=>v!==null&&v!==false))
     .sort((a,b)=>((b._csName?3:0)+(b._czCountry?2:0))-((a._csName?3:0)+(a._czCountry?2:0))).slice(0,12);
 }
+function foodResultScore(p,produceQuery=false){
+  return (p._generic?(produceQuery?30:-2):0)
+    +(p.source_label==="Open Food Facts"?8:0)
+    +(p.source_label?.startsWith("kCalori")?6:0)
+    +(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0);
+}
 async function searchFood(){
   const term=$("foodSearch").value.trim();
   if(term.length<2){$("searchStatus").textContent="Zadej alespoň dva znaky.";return;}
@@ -674,10 +680,8 @@ async function searchFood(){
     const key=[norm(p.product_name),norm(p.brands),p.source_label].join("|");
     if(!unique.has(key))unique.set(key,p);
   });
-  const found=[...unique.values()].sort((a,b)=>{
-    const score=p=>(p.source_label==="Open Food Facts"?8:0)+(p.source_label?.startsWith("kCalori")?6:0)+(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0)+(p._generic?-2:0);
-    return score(b)-score(a);
-  });
+  const produceQuery=foodSearchTerms(term).some(value=>/^(jablko|jablka|apple|apples|banan|banany|banana|bananas|hruska|hrusky|pear|pears|pomeranc|pomerance|orange|oranges|jahoda|jahody|strawberry|strawberries|boruvka|boruvky|blueberry|blueberries|broskev|broskve|peach|peaches|merunka|merunky|apricot|apricots|kiwi|avokado|avocado)$/i.test(value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")));
+  const found=[...unique.values()].sort((a,b)=>foodResultScore(b,produceQuery)-foodResultScore(a,produceQuery));
   renderFoodResults(found);
   if(found.length){
     $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+"U značkových výrobků ověř údaje podle obalu.";

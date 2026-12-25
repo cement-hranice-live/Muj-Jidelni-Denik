@@ -22,7 +22,7 @@ function extractFunction(name) {
 
 const context = {};
 vm.createContext(context);
-for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "kcalToKj", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal", "nutritionDataStatus", "evaluateDailyBalance"]) {
+for (const name of ["foodSearchTerms", "foodNameMatches", "foodResultScore", "localizedGenericFoodName", "sourceNumber", "kcalToKj", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues", "fillMissingNutrition", "aggregateMealNutrition", "formatNutrientTotal", "nutritionDataStatus", "evaluateNutrientMood", "evaluateDailyBalance"]) {
   vm.runInContext(extractFunction(name), context);
 }
 
@@ -193,4 +193,15 @@ const partialDay=context.aggregateMealNutrition([
 assert.equal(context.evaluateDailyBalance(partialDay,500).state,"partial");
 assert.equal(context.evaluateDailyBalance(balancedDay,null).state,"missing");
 assert.equal(context.evaluateDailyBalance(context.aggregateMealNutrition([]),1000).state,"missing");
+assert.equal(context.evaluateNutrientMood("protein",balancedDay).state,"good");
+assert.equal(context.evaluateNutrientMood("carbs",balancedDay).state,"good");
+assert.equal(context.evaluateNutrientMood("fat",balancedDay).state,"good");
+assert.equal(context.evaluateNutrientMood("fiber",balancedDay).state,"good");
+const nearProtein=context.aggregateMealNutrition([{energy_kcal:1000,protein_g:22.8,carbs_g:130,fat_g:35.55,fiber_g:15}]);
+assert.equal(context.evaluateNutrientMood("protein",nearProtein).state,"near");
+const lowProtein=context.aggregateMealNutrition([{energy_kcal:1000,protein_g:15,carbs_g:130,fat_g:35.55,fiber_g:15}]);
+assert.equal(context.evaluateNutrientMood("protein",lowProtein).state,"outside");
+const partialMood=context.aggregateMealNutrition([{energy_kcal:1000,protein_g:40,carbs_g:130,fat_g:null,fiber_g:15}]);
+assert.equal(context.evaluateNutrientMood("fat",partialMood).state,"missing");
+assert.equal(context.evaluateNutrientMood("fiber",context.aggregateMealNutrition([{energy_kcal:1000,protein_g:40,carbs_g:130,fat_g:35.55,fiber_g:null}])).state,"missing");
 console.log("PASS: daily gauge combines energy balance, nutrients, and activity-adjusted expenditure; missing data is never scored.");

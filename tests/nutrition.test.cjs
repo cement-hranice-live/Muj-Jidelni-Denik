@@ -1,0 +1,81 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+
+const source = fs.readFileSync("app.js", "utf8");
+
+function extractFunction(name) {
+  const marker = `function ${name}(`;
+  const start = source.indexOf(marker);
+  assert.notEqual(start, -1, `Production function ${name} must exist`);
+  const open = source.indexOf("{", start);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    if (source[i] === "}") {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error(`Could not extract ${name}`);
+}
+
+const context = {};
+vm.createContext(context);
+for (const name of ["sourceNumber", "nutrientValue", "productNutrition", "quantityFactor", "scaleNutritionValues"]) {
+  vm.runInContext(extractFunction(name), context);
+}
+
+assert.equal(context.sourceNumber(null), null);
+assert.equal(context.sourceNumber(undefined), null);
+assert.equal(context.sourceNumber(""), null);
+assert.equal(context.sourceNumber("   "), null);
+assert.equal(context.sourceNumber("not-a-number"), null);
+assert.equal(context.sourceNumber("0"), 0);
+assert.equal(context.sourceNumber(0), 0);
+assert.equal(context.sourceNumber("12.5"), 12.5);
+
+// Missing nutrients must stay missing; a real zero must remain a real zero.
+const incomplete = context.productNutrition({
+  nutriments: {
+    "energy-kj_100g": 418.4,
+    "proteins_100g": 0,
+    "carbohydrates_100g": 20
+  }
+}, "g");
+assert.equal(incomplete.kcal, 100);
+assert.equal(incomplete.protein, 0);
+assert.equal(incomplete.carbs, 20);
+assert.equal(incomplete.fat, null);
+assert.equal(incomplete.fiber, null);
+
+// ml fallback from per-100-g data is explicitly marked as approximate.
+const liquidFallback = context.productNutrition({
+  nutriments: {
+    "energy-kcal_100g": 60,
+    "proteins_100g": 3,
+    "carbohydrates_100g": 5,
+    "fat_100g": 2
+  }
+}, "ml");
+assert.equal(liquidFallback.kcal, 60);
+assert.equal(liquidFallback.approximate, true);
+
+assert.equal(context.quantityFactor(150, "g"), 1.5);
+assert.equal(context.quantityFactor(200, "ml"), 2);
+assert.equal(context.quantityFactor(2, "ks"), 2);
+
+const perPiece = context.scaleNutritionValues({
+  kcal: 250, protein: 8, carbs: 40, fat: 4, fiber: null, approximate: false
+}, 0.43);
+assert.equal(perPiece.kcal, 107.5);
+assert.equal(perPiece.protein, 3.44);
+assert.equal(perPiece.fiber, null);
+assert.equal(perPiece.approximate, false);
+
+// kCalori's null values must not be coerced to numeric zero.
+assert.match(source, /\["energy-kcal_"\+suffix\]:sourceNumber\(f\.kcal\)/);
+assert.match(source, /\["fat_"\+suffix\]:sourceNumber\(f\.fat\)/);
+
+console.log("PASS: missing vs. true-zero nutrients, kcal/kJ conversion,");
+console.log("      approximate ml fallback, and g/ml/piece scaling.");

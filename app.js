@@ -293,59 +293,79 @@ function renderHistoryLineChart(containerId,datasets,labels,unit){
   if(!host)return;
   host.replaceChildren();
   const ns="http://www.w3.org/2000/svg";
-  const width=640,height=220,left=42,right=14,top=14,bottom=38;
+  const width=680,height=270,left=48,right=88,top=22,bottom=42;
   const plotWidth=width-left-right,plotHeight=height-top-bottom;
   const values=datasets.flatMap(series=>series.values.filter(value=>Number.isFinite(value)));
   if(!values.length){
     const empty=document.createElement("p");empty.className="muted";empty.textContent="Pro toto období zatím nejsou dostatečné údaje pro graf.";
     host.append(empty);return;
   }
-  const maxValue=Math.max(1,...values)*1.12;
+  const maxValue=Math.max(1,...values)*1.16;
   const svg=document.createElementNS(ns,"svg");
   svg.setAttribute("viewBox","0 0 "+width+" "+height);
   svg.setAttribute("role","img");
   svg.setAttribute("aria-label","Vývoj hodnot v čase, jednotka "+unit);
   svg.classList.add("history-chart-svg");
+  const defs=document.createElementNS(ns,"defs");svg.append(defs);
   const make=(tag,attrs,textValue)=>{
     const el=document.createElementNS(ns,tag);
     Object.entries(attrs||{}).forEach(([key,value])=>el.setAttribute(key,String(value)));
     if(textValue!==undefined)el.textContent=textValue;
     return el;
   };
-  [0,0.5,1].forEach(ratio=>{
+  [0,1/3,2/3,1].forEach(ratio=>{
     const y=top+plotHeight*ratio;
     svg.append(make("line",{x1:left,y1:y,x2:width-right,y2:y,class:"chart-gridline"}));
-    svg.append(make("text",{x:left-8,y:y+4,"text-anchor":"end",class:"chart-axis-label"},Math.round(maxValue*(1-ratio)).toLocaleString("cs-CZ")));
+    svg.append(make("text",{x:left-10,y:y+4,"text-anchor":"end",class:"chart-axis-label"},Math.round(maxValue*(1-ratio)).toLocaleString("cs-CZ")));
   });
-  const labelIndexes=[...new Set([0,Math.round((labels.length-1)/2),labels.length-1])];
+  const labelIndexes=[...new Set([0,Math.round((labels.length-1)/4),Math.round((labels.length-1)/2),Math.round((labels.length-1)*3/4),labels.length-1])];
   labelIndexes.forEach(index=>{
     const x=labels.length<=1?left+plotWidth/2:left+(index/(labels.length-1))*plotWidth;
-    svg.append(make("text",{x,y:height-10,"text-anchor":"middle",class:"chart-axis-label"},labels[index]||""));
+    svg.append(make("text",{x,y:height-12,"text-anchor":"middle",class:"chart-axis-label"},labels[index]||""));
   });
-  datasets.forEach(series=>{
-    let segment=[];
-    const flush=()=>{
-      if(segment.length>1){
-        const d=segment.map((point,i)=>(i?"L":"M")+point.x.toFixed(1)+" "+point.y.toFixed(1)).join(" ");
-        svg.append(make("path",{d,fill:"none",stroke:series.color,"stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  datasets.forEach((series,seriesIndex)=>{
+    const points=series.values.map((value,index)=>{
+      if(!Number.isFinite(value))return null;
+      const x=labels.length<=1?left+plotWidth/2:left+(index/(labels.length-1))*plotWidth;
+      const y=top+plotHeight-(value/maxValue)*plotHeight;
+      return {x,y,value,index};
+    }).filter(Boolean);
+    if(!points.length)return;
+    const curvePath=()=>{
+      if(points.length===1)return "M"+points[0].x+" "+points[0].y;
+      let d="M"+points[0].x.toFixed(1)+" "+points[0].y.toFixed(1);
+      for(let i=0;i<points.length-1;i++){
+        const p=points[i],n=points[i+1],mid=(p.x+n.x)/2;
+        d+=" C"+mid.toFixed(1)+" "+p.y.toFixed(1)+" "+mid.toFixed(1)+" "+n.y.toFixed(1)+" "+n.x.toFixed(1)+" "+n.y.toFixed(1);
       }
-      segment=[];
+      return d;
     };
-    series.values.forEach((value,index)=>{
-      if(!Number.isFinite(value)){flush();return;}
-      const x=labels.length<=1?left+plotWidth/2:left+(index/(labels.length-1))*plotWidth;
-      const y=top+plotHeight-(value/maxValue)*plotHeight;
-      segment.push({x,y,value,index});
+    const lineD=curvePath();
+    const gradientId=containerId+"-gradient-"+seriesIndex;
+    const gradient=make("linearGradient",{id:gradientId,x1:"0",y1:"0",x2:"0",y2:"1"});
+    gradient.append(make("stop",{offset:"0%","stop-color":series.color,"stop-opacity":".25"}));
+    gradient.append(make("stop",{offset:"100%","stop-color":series.color,"stop-opacity":".015"}));
+    defs.append(gradient);
+    if(points.length>1){
+      const areaD=lineD+" L"+points[points.length-1].x.toFixed(1)+" "+(top+plotHeight)+" L"+points[0].x.toFixed(1)+" "+(top+plotHeight)+" Z";
+      svg.append(make("path",{d:areaD,fill:"url(#"+gradientId+")",class:"history-chart-area"}));
+    }
+    svg.append(make("path",{d:lineD,fill:"none",stroke:series.color,"stroke-width":4,"stroke-linecap":"round","stroke-linejoin":"round",class:"history-chart-line"}));
+    const showDots=points.length<=14;
+    points.forEach((point,index)=>{
+      if(showDots||index===0||index===points.length-1||index%Math.ceil(points.length/8)===0){
+        const dot=make("circle",{cx:point.x,cy:point.y,r:showDots?4.2:3.2,fill:"#fff",stroke:series.color,"stroke-width":2.5,class:"history-chart-point"});
+        dot.append(make("title",{},(labels[point.index]||"Den")+": "+point.value.toLocaleString("cs-CZ",{maximumFractionDigits:1})+" "+unit));
+        svg.append(dot);
+      }
     });
-    flush();
-    series.values.forEach((value,index)=>{
-      if(!Number.isFinite(value))return;
-      const x=labels.length<=1?left+plotWidth/2:left+(index/(labels.length-1))*plotWidth;
-      const y=top+plotHeight-(value/maxValue)*plotHeight;
-      const dot=make("circle",{cx:x,cy:y,r:3.5,fill:series.color});
-      dot.append(make("title",{},(labels[index]||"Den")+": "+value.toLocaleString("cs-CZ",{maximumFractionDigits:1})+" "+unit));
-      svg.append(dot);
-    });
+    const latest=points[points.length-1];
+    const labelText=latest.value.toLocaleString("cs-CZ",{maximumFractionDigits:1})+" "+unit;
+    const labelWidth=Math.max(58,Math.min(78,labelText.length*6.2+15));
+    let labelY=Math.max(top+3,Math.min(top+plotHeight-23,latest.y-11));
+    labelY=Math.max(top+3,Math.min(top+plotHeight-23,labelY+seriesIndex*3));
+    svg.append(make("rect",{x:width-right+7,y:labelY,width:labelWidth,height:23,rx:11.5,fill:series.color,class:"history-chart-value-bg"}));
+    svg.append(make("text",{x:width-right+7+labelWidth/2,y:labelY+15.5,"text-anchor":"middle",class:"history-chart-value"},labelText));
   });
   host.append(svg);
 }

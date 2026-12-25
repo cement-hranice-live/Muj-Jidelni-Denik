@@ -278,6 +278,79 @@ function renderActivities(){
   const foodTotals=aggregateMealNutrition(meals);
   updateEnergyGauge(foodTotals.kcalComplete?foodTotals.kcal:null);
 }
+
+function historyDateRange(){
+  const end=new Date((dateValue())+"T00:00:00");
+  const days=$("historyPeriod").value==="month"?30:7;
+  const start=new Date(end);
+  start.setDate(start.getDate()-(days-1));
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  return {start:iso(start),end:iso(end),days};
+}
+function renderHistory(mealRows,activityRows,range){
+  const byDay=new Map();
+  const getDay=key=>{
+    if(!byDay.has(key))byDay.set(key,{meals:[],activities:[]});
+    return byDay.get(key);
+  };
+  mealRows.forEach(row=>getDay(row.entry_date).meals.push(row));
+  activityRows.forEach(row=>getDay(row.activity_date).activities.push(row));
+  const days=[...byDay.keys()].sort((a,b)=>b.localeCompare(a));
+  const populated=days.filter(day=>byDay.get(day).meals.length>0);
+  const allMeals=mealRows;
+  const total=aggregateMealNutrition(allMeals);
+  const activityMinutes=activityRows.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0);
+  const activeDays=new Set(activityRows.map(row=>row.activity_date)).size;
+  const avgKcal=populated.length&&total.kcalCount===total.count?Math.round(total.kcal/populated.length):null;
+  $("historyDays").textContent=String(populated.length);
+  $("historyAverage").textContent=avgKcal===null?"—":kcalToKj(avgKcal)+" kJ";
+  $("historyActivity").textContent=activityMinutes.toLocaleString("cs-CZ")+" min";
+  $("historyActivityDays").textContent=activeDays+" "+(activeDays===1?"den s aktivitou":activeDays>=2&&activeDays<=4?"dny s aktivitou":"dnů s aktivitou");
+  const maxKcal=Math.max(1,...populated.map(day=>aggregateMealNutrition(byDay.get(day).meals).kcal||0));
+  const list=$("historyList");list.replaceChildren();
+  if(!days.length){
+    list.innerHTML='<p class="muted">Ve zvoleném období zatím nejsou žádné záznamy.</p>';
+    $("historyPeriodLabel").textContent=range.start+" až "+range.end;
+    return;
+  }
+  $("historyPeriodLabel").textContent=range.start+" až "+range.end;
+  days.forEach(day=>{
+    const data=byDay.get(day),t=aggregateMealNutrition(data.meals);
+    const card=document.createElement("article");card.className="history-day";
+    const heading=document.createElement("div");heading.className="history-day-heading";
+    const date=document.createElement("strong");
+    date.textContent=new Date(day+"T00:00:00").toLocaleDateString("cs-CZ",{weekday:"long",day:"numeric",month:"long"});
+    const energy=document.createElement("span");
+    energy.textContent=data.meals.length?(t.kcalCount===t.count?kcalToKj(t.kcal)+" kJ":kcalToKj(t.kcal)+" kJ*"):"Bez jídel";
+    heading.append(date,energy);
+    const bar=document.createElement("div");bar.className="history-bar";
+    const fill=document.createElement("span");fill.style.width=(data.meals.length&&t.kcal!==null?Math.max(2,t.kcal/maxKcal*100):0)+"%";bar.append(fill);
+    const details=document.createElement("p");details.className="history-day-details";
+    const nutrients=[
+      ["Bílkoviny",t.protein,t.proteinCount],["Sacharidy",t.carbs,t.carbsCount],
+      ["Tuky",t.fat,t.fatCount],["Vláknina",t.fiber,t.fiberCount]
+    ].map(([label,value,count])=>label+": "+(value===null?"—":Math.round(value)+" g"+(count<t.count?"*":""))).join(" · ");
+    const minutes=data.activities.reduce((sum,row)=>sum+(Number(row.duration_minutes)||0),0);
+    details.textContent=(data.meals.length?nutrients:"Bez záznamu jídel")+(data.activities.length?" · Aktivita "+minutes+" min":" · Bez zaznamenané aktivity");
+    card.append(heading,bar,details);list.append(card);
+  });
+}
+async function loadHistory(){
+  if(!client||!currentUser)return;
+  const range=historyDateRange();
+  $("historyPeriodLabel").textContent="Načítám…";
+  const [mealResult,activityResult]=await Promise.all([
+    client.from("meal_entries").select("*").gte("entry_date",range.start).lte("entry_date",range.end),
+    client.from("activity_entries").select("*").gte("activity_date",range.start).lte("activity_date",range.end)
+  ]);
+  if(mealResult.error||activityResult.error){
+    $("historyPeriodLabel").textContent="Historii se nepodařilo načíst.";
+    $("historyList").textContent="Záznamy se nepodařilo načíst: "+(mealResult.error?.message||activityResult.error?.message||"neznámá chyba");
+    return;
+  }
+  renderHistory(mealResult.data||[],activityResult.data||[],range);
+}
+
 async function loadActivities(){
   const {data,error}=await client.from("activity_entries").select("*").eq("activity_date",dateValue()).order("created_at");
   if(error){$("activityStatus").textContent="Aktivity se nepodařilo načíst: "+error.message;return;}
@@ -417,6 +490,7 @@ document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
       $("profilePanel").hidden=false;
       updateProfileToggle(true);
     }
+    if(tab.id==="historyNavTab")void loadHistory();
   });
 });
 
@@ -434,7 +508,8 @@ async function auth(){
 }
 $("authForm").addEventListener("submit",e=>{e.preventDefault();auth();});
 $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();await showSession(null);});
-$("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();await loadMeals();await loadActivities();});
+$("entryDate").addEventListener("change",async()=>{updateSelectedDateLabel();await loadMeals();await loadActivities();if(!$("historySection").hidden)await loadHistory();});
+$("historyPeriod").addEventListener("change",loadHistory);
 
 function sourceNumber(raw){
   if(raw===null||raw===undefined||typeof raw==="boolean"||String(raw).trim()==="")return null;

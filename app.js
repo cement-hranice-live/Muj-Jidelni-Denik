@@ -83,7 +83,10 @@ function renderFatContributors(hostId,entries){
   const known=entries.map(item=>({name:item.food_name||"Neznámá potravina",fat:sourceNumber(item.fat_g)})).filter(item=>item.fat!==null);
   const total=known.reduce((sum,item)=>sum+item.fat,0),grouped=new Map();
   known.forEach(item=>grouped.set(item.name,(grouped.get(item.name)||0)+item.fat));
-  const heading=document.createElement("h3");heading.textContent="Potraviny s největším příspěvkem k celkovým tukům";host.append(heading);
+  const heading=document.createElement("h3");heading.textContent="Které potraviny obsahují nejvíce tuků?";host.append(heading);
+  const explanation=document.createElement("p");explanation.className="muted insight-note";
+  explanation.textContent="Seznam řadí zapsané potraviny podle množství tuku v gramech. Procento ukazuje, jakou část ze všech známých tuků v jídelníčku daná potravina představuje. Neříká samo o sobě, zda je potravina zdravá, nebo nezdravá.";
+  host.append(explanation);
   if(!known.length||total<=0){const empty=document.createElement("p");empty.className="muted";empty.textContent="Zatím nejsou dostupné úplné údaje o tucích v zapsaných jídlech.";host.append(empty);}
   else{
     const list=document.createElement("ol");list.className="insight-food-list";
@@ -98,15 +101,27 @@ function renderFatContributors(hostId,entries){
   if(hasTypes){
     const labels=["Nasycené","Mononenasycené","Polynenasycené"];
     note.textContent=keys.map((key,i)=>labels[i]+" "+entries.reduce((sum,item)=>sum+(sourceNumber(item[key])||0),0).toFixed(1)+" g").join(" · ")+".";
-  }else note.textContent="Rozlišení nasycených a nenasycených tuků zatím není v databázi jídel uloženo. Pořadí vychází pouze z celkového množství tuků.";
+  }else note.textContent="Aplikace zatím nemá u potravin údaje, které by rozlišily jednotlivé druhy tuků. Proto ukazuje jen celkové množství tuku.";
   host.append(note);
 }
 function renderNutritionInsights(t){
   const host=$("nutritionInsights");if(!host)return;host.replaceChildren();
-  const title=document.createElement("h3");title.textContent="Co ukazuje dnešní jídelníček";host.append(title);
+  const title=document.createElement("h3");title.textContent="Co nám říkají dnešní záznamy?";host.append(title);
+  const intro=document.createElement("p");intro.className="muted";
+  intro.textContent="Tady najdeš jednoduché vysvětlení údajů z jídelníčku. Nejde o známkování jídla – přehled ukazuje, jaké informace máme zadané a z kterých potravin pochází tuky.";
+  host.append(intro);
+  const meanings=document.createElement("div");meanings.className="insight-explanations";
+  [
+    ["Energie","Udává, kolik energie tělo z jídla získá. V aplikaci ji vidíš v kilojoulech (kJ)."],
+    ["Bílkoviny","Živiny, které tělo využívá mimo jiné pro růst a obnovu svalů a dalších tkání."],
+    ["Sacharidy","Pro tělo důležitý zdroj energie."],
+    ["Tuky","Dodávají energii a pomáhají tělu využívat některé vitaminy."]
+  ].forEach(([name,description])=>{const item=document.createElement("p");const strong=document.createElement("strong");strong.textContent=name+": ";item.append(strong,document.createTextNode(description));meanings.append(item);});
+  host.append(meanings);
+  const statusTitle=document.createElement("h4");statusTitle.textContent="Jsou údaje úplné?";host.append(statusTitle);
   const status=document.createElement("p");status.className="muted";
-  if(!t?.count)status.textContent="Po zapsání jídel se zde zobrazí přehled potravin a úplnosti výživových údajů.";
-  else{const complete=["kcal","protein","carbs","fat"].filter(key=>t[key+"Complete"]).length;status.textContent="Hlavní údaje (energie, bílkoviny, sacharidy a tuky) jsou úplné u "+complete+" ze 4 sledovaných oblastí. Chybějící hodnoty se nepovažují za nulu.";}
+  if(!t?.count)status.textContent="Zatím tu nejsou zapsaná žádná jídla. Po jejich přidání uvidíš, kolik výživových údajů máme k dispozici.";
+  else{const complete=["kcal","protein","carbs","fat"].filter(key=>t[key+"Complete"]).length;status.textContent="Úplné údaje máme u "+complete+" ze 4 oblastí: energie, bílkoviny, sacharidy a tuky. Pokud údaj chybí, neznamená to, že jeho hodnota je nula – jen ji zatím neznáme.";}
   host.append(status);const foods=document.createElement("div");foods.id="dailyFatSources";foods.className="insight-fat-sources";host.append(foods);renderFatContributors("dailyFatSources",meals);
 }
 

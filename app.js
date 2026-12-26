@@ -17,7 +17,7 @@ function foodImageForName(name){
   const value=(name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs");
   const images=[
     {match:/salat|zelenin|rajce|okurk|paprik|mrkev|brokol|kvetak/,url:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=160&h=160&fit=crop"},
-    {match:/jabl|banan|hrus|pomer|ovoce|jahod|boruv|malin|hroz/,url:"https://images.unsplash.com/photo-149 fruta?w=160&h=160&fit=crop"},
+    {match:/jabl|banan|hrus|pomer|ovoce|jahod|boruv|malin|hroz/,url:"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=160&h=160&fit=crop"},
     {match:/chleb|rohl|hous|toast|baget|peciv|sendvic|chlebicek/,url:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=160&h=160&fit=crop"},
     {match:/vejce|omelet|vajec|smaz|omeleta/,url:"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=160&h=160&fit=crop"},
     {match:/jogurt|tvaroh|mleko|syr|jogurt/,url:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=160&h=160&fit=crop"},

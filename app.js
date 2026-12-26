@@ -12,6 +12,24 @@ let selectedProduct = null;
 let editingMealId = null;
 let editingActivityId = null;
 
+
+function foodImageForName(name){
+  const value=(name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs");
+  const images=[
+    {match:/salat|zelenin|rajce|okurk|paprik|mrkev|brokol|kvetak/,url:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=160&h=160&fit=crop"},
+    {match:/jabl|banan|hrus|pomer|ovoce|jahod|boruv|malin|hroz/,url:"https://images.unsplash.com/photo-149 fruta?w=160&h=160&fit=crop"},
+    {match:/chleb|rohl|hous|toast|baget|peciv|sendvic|chlebicek/,url:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=160&h=160&fit=crop"},
+    {match:/vejce|omelet|vajec|smaz|omeleta/,url:"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=160&h=160&fit=crop"},
+    {match:/jogurt|tvaroh|mleko|syr|jogurt/,url:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=160&h=160&fit=crop"},
+    {match:/maso|kure|hovezi|veprov|kruta|riz|gulas|svick|rizek/,url:"https://images.unsplash.com/photo-1544025162-d76694265947?w=160&h=160&fit=crop"},
+    {match:/testovin|spaghet|pizza|lasagn|nudl/,url:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=160&h=160&fit=crop"},
+    {match:/pol[ei]vk|vyvar|kremova/,url:"https://images.unsplash.com/photo-1547592180-85f173990554?w=160&h=160&fit=crop"},
+    {match:/ryb|losos|tunak/,url:"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=160&h=160&fit=crop"},
+    {match:/brambor|hranol|knedl/,url:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=160&h=160&fit=crop"}
+  ];
+  return images.find(item=>item.match.test(value))?.url||"https://images.unsplash.com/photo-1547592180-85f173990554?w=160&h=160&fit=crop";
+}
+
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}
 function dateValue(){return $("entryDate").value || new Date().toISOString().slice(0,10);}
 function updateSelectedDateLabel(){
@@ -242,13 +260,14 @@ function renderMeals(){
     entries.forEach(m=>{
       const row=document.createElement("div");row.className="meal-item";
       const left=document.createElement("div"),right=document.createElement("div");right.className="right";
+      const foodImage=document.createElement("img");foodImage.className="meal-item-image";foodImage.alt="";foodImage.loading="lazy";foodImage.src=foodImageForName(m.food_name);foodImage.onerror=()=>{foodImage.onerror=null;foodImage.style.display="none";};
       const foodTitle=document.createElement("strong");foodTitle.textContent=m.food_name;
       const meta=document.createElement("small");meta.textContent=(m.grams??"")+" "+(m.quantity_unit||"g");
       const nutrition=document.createElement("small");nutrition.className="meal-nutrition";nutrition.textContent="Bílkoviny "+formatNutrientTotal(sourceNumber(m.protein_g),sourceNumber(m.protein_g)===null?0:1,1,"g")+" · Sacharidy "+formatNutrientTotal(sourceNumber(m.carbs_g),sourceNumber(m.carbs_g)===null?0:1,1,"g")+" · Tuky "+formatNutrientTotal(sourceNumber(m.fat_g),sourceNumber(m.fat_g)===null?0:1,1,"g")+" · Vláknina "+formatNutrientTotal(sourceNumber(m.fiber_g),sourceNumber(m.fiber_g)===null?0:1,1,"g");
       const itemEnergy=document.createElement("strong");itemEnergy.textContent=kcalToKj(m.energy_kcal)+" kJ";
       const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
       const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
-      left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);row.append(left,right);content.append(row);
+      left.classList.add("meal-item-info");left.append(foodImage,foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);row.append(left,right);content.append(row);
     });
     if(legacyGroup)group.classList.add("meal-group-legacy");
     group.append(heading,content);list.append(group);
@@ -943,9 +962,10 @@ function renderFoodResults(products){
   if(!products.length){box.hidden=true;$("searchStatus").textContent="Nic vhodného jsme nenašli. Zkus přesnější název nebo údaje vyplň ručně.";return;}
   products.slice(0,8).forEach(product=>{
     const btn=document.createElement("button");btn.type="button";btn.className="food-result";
+    const image=document.createElement("img");image.className="food-result-image";image.alt="";image.loading="lazy";image.src=product.image_front_small_url||product.image_url||foodImageForName(product.product_name);image.onerror=()=>{image.onerror=null;image.src=foodImageForName(product.product_name);};
     const name=document.createElement("strong");name.textContent=product.product_name||"Neznámý výrobek";
     const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity,product.source_label,product._odhad?"ORIENTAČNÍ ODHAD":""].filter(Boolean).join(" · ")||"Bez značky";
-    btn.append(name,brand);
+    const textWrap=document.createElement("span");textWrap.className="food-result-text";textWrap.append(name,brand);btn.append(image,textWrap);
     btn.addEventListener("click",async()=>{
       selectedProduct=product;$("pieceWeight").value=product._pieceWeight||"";if(product._liquid)$("quantityUnit").value="ml";
       if($("quantityUnit").value==="ks")await enrichPieceWeight(product);
@@ -1104,7 +1124,7 @@ async function searchCalorTracker(term){
   }));
 }
 async function searchOpenFoodFacts(term){
-  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,serving_size,serving_quantity,nutriments,code,languages_tags,countries_tags";
+  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,serving_size,serving_quantity,nutriments,code,languages_tags,countries_tags,image_url,image_front_small_url";
   const params=new URLSearchParams({search_terms:term,search_simple:"1",action:"process",json:"1",page_size:"100",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"});
   let data=null,lastError=null;
   for(const host of ["https://world.openfoodfacts.org"]){

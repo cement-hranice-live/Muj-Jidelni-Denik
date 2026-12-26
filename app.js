@@ -804,6 +804,7 @@ function applySelectedProduct(){
   // Orientační hmotnosti běžného kusového pečiva; přesná hmotnost uvedená v názvu má přednost.
   let commonPiece=null;
   if(isPlainRoll){const declared=String(selectedProduct.product_name||"").match(/\b(\d{2,4})\s*g\b/i);const grams=declared?Number(declared[1]):43;commonPiece={grams,label:declared?"hmotnost uvedená v názvu":"běžný rohlík"};}
+  else if(selectedProduct._czechPreparedFood&&Number(selectedProduct._pieceWeight)>0)commonPiece={grams:Number(selectedProduct._pieceWeight),label:selectedProduct._pieceSource||"české jídlo"};
   else if(/\brazenka\b/.test(normalizedName))commonPiece={grams:/sypan/.test(normalizedName)?60:43,label:"raženka"};
   else if(/\bhousk/.test(normalizedName))commonPiece={grams:43,label:"běžná houska"};
   if(commonPiece&&!selectedProduct._pieceWeight){
@@ -1091,16 +1092,17 @@ function foodResultScore(p,query=""){
     -(sourceName&&!name.includes(sourceName)?0:0);
 }
 const czechPreparedFoods=[
-{name:"Obložený chlebíček se šunkou",aliases:["oblozeny chlebicek","chlebicek","sunkovy chlebicek","chlebicek se sunkou"],kcal:255,protein:9,carbs:25,fat:13,fiber:1},
-{name:"Obložený chlebíček s vajíčkem",aliases:["vajickovy chlebicek","chlebicek s vajickem"],kcal:270,protein:9,carbs:24,fat:15,fiber:1},
-{name:"Obložený chlebíček s hermelínem",aliases:["hermelinovy chlebicek","chlebicek s hermelinem"],kcal:290,protein:10,carbs:23,fat:18,fiber:1},
-{name:"Jednohubky se sýrovou pomazánkou",aliases:["jednohubky","jednohubka","syrove jednohubky"],kcal:285,protein:10,carbs:27,fat:15,fiber:1},
+{name:"Obložený chlebíček se šunkou",aliases:["oblozeny chlebicek","chlebicek","sunkovy chlebicek","chlebicek se sunkou"],kcal:255,protein:9,carbs:25,fat:13,fiber:1,pieceWeight:100},
+{name:"Obložený chlebíček s vajíčkem",aliases:["vajickovy chlebicek","chlebicek s vajickem"],kcal:270,protein:9,carbs:24,fat:15,fiber:1,pieceWeight:100},
+{name:"Obložený chlebíček s hermelínem",aliases:["hermelinovy chlebicek","chlebicek s hermelinem"],kcal:290,protein:10,carbs:23,fat:18,fiber:1,pieceWeight:100},
+{name:"Obložené vejce",aliases:["oblozene vejce","vejce v aspiku","plnene vejce"],kcal:210,protein:11,carbs:5,fat:16,fiber:0,pieceWeight:80},
+{name:"Jednohubky se sýrovou pomazánkou",aliases:["jednohubky","jednohubka","syrove jednohubky"],kcal:285,protein:10,carbs:27,fat:15,fiber:1,pieceWeight:25},
 {name:"Aspiková mísa",aliases:["aspikova misa","aspik","sulcova misa"],kcal:145,protein:10,carbs:5,fat:9,fiber:0},
 {name:"Vlašský salát",aliases:["vlassky salat","vlasak"],kcal:230,protein:5,carbs:13,fat:17,fiber:2},
 {name:"Bramborový salát",aliases:["bramborovy salat"],kcal:170,protein:3,carbs:18,fat:9,fiber:2},
 {name:"Vajíčková pomazánka",aliases:["vajickova pomazanka","vajecna pomazanka"],kcal:245,protein:10,carbs:4,fat:21,fiber:0},
 {name:"Tlačenka s cibulí",aliases:["tlacenka","tlacenka s cibuli"],kcal:210,protein:17,carbs:2,fat:15,fiber:0},
-{name:"Utopenec",aliases:["utopenec","utopenci"],kcal:230,protein:11,carbs:4,fat:19,fiber:0},
+{name:"Utopenec",aliases:["utopenec","utopenci"],kcal:230,protein:11,carbs:4,fat:19,fiber:0,pieceWeight:100},
 {name:"Svíčková na smetaně s knedlíkem",aliases:["svickova","svickova na smetane","svickova s knedlikem"],kcal:165,protein:7,carbs:16,fat:8,fiber:1},
 {name:"Český guláš",aliases:["cesky gulas","hovezi gulas","veprovy gulas"],kcal:145,protein:10,carbs:7,fat:8,fiber:1},
 {name:"Smažený sýr",aliases:["smazeny syr","smazak"],kcal:290,protein:15,carbs:17,fat:18,fiber:1},
@@ -1112,7 +1114,7 @@ function searchCzechPreparedFoods(term){
  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").replace(/[^a-z0-9]+/g," ").trim();
  const query=norm(term);
  return czechPreparedFoods.filter(food=>[food.name,...food.aliases].some(alias=>norm(alias)===query))
- .map(food=>({product_name:food.name,brands:"",quantity:"",source_label:"Česká jídla · orientační receptura",_odhad:true,_czechPreparedFood:true,_generic:false,_searchScore:1200,nutriments:{"energy-kcal_100g":food.kcal,"proteins_100g":food.protein,"carbohydrates_100g":food.carbs,"fat_100g":food.fat,"fiber_100g":food.fiber}}));
+ .map(food=>({product_name:food.name,brands:"",quantity:"",source_label:"Česká jídla · orientační receptura",_odhad:true,_czechPreparedFood:true,_pieceWeight:food.pieceWeight||null,_pieceSource:food.pieceWeight?"orientační hmotnost 1 kusu":null,_generic:false,_searchScore:1200,nutriments:{"energy-kcal_100g":food.kcal,"proteins_100g":food.protein,"carbohydrates_100g":food.carbs,"fat_100g":food.fat,"fiber_100g":food.fiber}}));
 }
 async function searchFood(){
   const term=$("foodSearch").value.trim();

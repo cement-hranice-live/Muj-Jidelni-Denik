@@ -1163,7 +1163,8 @@ function foodResultScore(p,query=""){
   const name=norm(p.product_name||"");
   const sourceName=norm(p._sourceName||"");
   const brand=norm(p.brands||"");
-  const q=norm(query);
+  const produceSearch=typeof query==="boolean"?query:false;
+  const q=typeof query==="string"?norm(query):"";
   const prepared=/(pizza|burger|hamburger|sandwich|sendvic|soup|polevka|sauce|omacka|ketchup|hummus|salad|salat|ready meal|hotove jidlo|with cheese|with sauce|flavoured|flavored|seasoned|breaded|obalovane|canned|konzerva|pickled|nakladan|instant|protein bar|tycinka)/i.test(name);
   const raw=/\b(raw|uncooked|fresh|syrovy|syrove|syrova|surovina)\b/i.test(name);
   const cooked=/\b(cooked|boiled|baked|roasted|grilled|vareny|varena|peceny|pecena)\b/i.test(name);
@@ -1177,6 +1178,7 @@ function foodResultScore(p,query=""){
     +(p._czCountry?38:0)
     +(czechCatalog?34:0)
     +(p._generic?8:0)
+    +(produceSearch&&p._generic?48:0)
     +(raw?22:0)+(cooked?2:0)
     +exact
     +(Number(p._searchScore)||0)
@@ -1263,7 +1265,7 @@ async function searchFood(){
     if(!unique.has(key))unique.set(key,p);
   });
   const produceQuery=foodSearchTerms(term).some(value=>/^(jablko|jablka|apple|apples|banan|banany|banana|bananas|hruska|hrusky|pear|pears|pomeranc|pomerance|orange|oranges|jahoda|jahody|strawberry|strawberries|boruvka|boruvky|blueberry|blueberries|broskev|broskve|peach|peaches|merunka|merunky|apricot|apricots|kiwi|avokado|avocado)$/i.test(value.normalize("NFD").replace(/[\u0300-\u036f]/g,"")));
-  const found=[...unique.values()].sort((a,b)=>foodResultScore(b,term)-foodResultScore(a,term));
+  const found=[...unique.values()].sort((a,b)=>foodResultScore(b,produceQuery)-foodResultScore(a,produceQuery));
   renderFoodResults(found);
   if(found.length){
     $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+ "České názvy a výrobky pro český trh mají přednost; zahraniční obecné databáze následují. U balených výrobků ověř údaje podle obalu.";

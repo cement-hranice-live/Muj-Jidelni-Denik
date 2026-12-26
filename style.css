@@ -678,3 +678,11 @@ html{scroll-padding-top:0!important}
 .insight-summary-list li strong{font-weight:700}
 .insight-summary-list li span{text-align:right;font-weight:700;color:#285d55}
 .insight-summary-list li small{grid-column:1/-1;color:#71817c;font-size:11px;line-height:1.45}
+
+/* Závěrečná nápověda k celé aplikaci */
+.app-guide{margin:22px 0 0;padding:13px 15px;background:rgba(255,255,255,.96);border-color:#dfe8e6;border-radius:16px;box-shadow:0 6px 20px rgba(43,55,90,.06)}
+.app-guide summary{font-size:14px;color:#405b59}
+.app-guide-content{padding:10px 3px 2px}
+.app-guide-content h3{margin:13px 0 4px;color:#344b68;font-size:14px}
+.app-guide-content h3:first-child{margin-top:4px}
+.app-guide-content p{margin:0;color:#657386;font-size:13px;line-height:1.6}

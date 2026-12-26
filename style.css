@@ -670,3 +670,11 @@ html{scroll-padding-top:0!important}
 @media(max-width:480px){.insight-trend-list li{display:grid;gap:4px}.insight-trend-list li strong{max-width:none;text-align:left}}
 
 .calendar-info-help{margin-top:12px}
+
+.insight-section{margin:12px 0;padding:12px;border:1px solid #e4eee9;border-radius:12px;background:#fff}
+.insight-section h4{margin:0 0 8px;color:#285d55;font-size:13px}
+.insight-summary-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.insight-summary-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:baseline;color:#526b64;font-size:12px}
+.insight-summary-list li strong{font-weight:700}
+.insight-summary-list li span{text-align:right;font-weight:700;color:#285d55}
+.insight-summary-list li small{grid-column:1/-1;color:#71817c;font-size:11px;line-height:1.45}

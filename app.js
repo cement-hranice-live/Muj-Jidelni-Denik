@@ -106,25 +106,76 @@ function renderFatContributors(hostId,entries){
 }
 function renderNutritionInsights(t){
   const host=$("nutritionInsights");if(!host)return;host.replaceChildren();
-  const title=document.createElement("h3");title.textContent="Co nám říkají dnešní záznamy?";host.append(title);
+  const focus=personalSettings?.focus||"regularity";
+  const mealTypes=new Set(meals.map(item=>item.meal_type));
+  const distinctFoods=new Set(meals.map(item=>(item.food_name||"").trim().toLocaleLowerCase("cs")).filter(Boolean));
+  const minutes=activities.reduce((sum,item)=>sum+(Number(item.duration_minutes)||0),0);
+  const knownActivityEnergy=activities.filter(item=>!activityTypes[item.activity_type]?.trackOnly).reduce((sum,item)=>sum+(Number(item.energy_kcal)||0),0);
+  const completeFields=["kcal","protein","carbs","fat","fiber"];
+  const completeCount=completeFields.filter(key=>t?.[key+"Complete"]).length;
+  const categories=["Snídaně","Svačina","Oběd","Odpolední svačina","Večeře","2. večeře"];
+  const loggedCategories=categories.filter(type=>mealTypes.has(type));
+  const headings={
+    regularity:"Pravidelnost jídel během dne",
+    variety:"Pestrost zaznamenaných potravin",
+    composition:"Složení jídel a živiny",
+    fitness:"Pohyb a aktivita",
+    balance:"Vyvážené stravování a pohyb",
+    general:"Celkový přehled dne"
+  };
+  const title=document.createElement("h3");title.textContent=headings[focus]||headings.general;host.append(title);
   const intro=document.createElement("p");intro.className="muted";
-  intro.textContent="Tady najdeš jednoduché vysvětlení údajů z jídelníčku. Nejde o známkování jídla – přehled ukazuje, jaké informace máme zadané a z kterých potravin pochází tuky.";
+  intro.textContent="Přehled vychází z jídel a aktivit, které jsou skutečně zapsané pro vybraný den. Neúplné údaje se nedoplňují nulou a orientační ukazatele nejsou zdravotní diagnózou.";
   host.append(intro);
-  const meanings=document.createElement("div");meanings.className="insight-explanations";
-  [
-    ["Energie","Udává, kolik energie tělo z jídla získá. V aplikaci ji vidíš v kilojoulech (kJ)."],
-    ["Bílkoviny","Živiny, které tělo využívá mimo jiné pro růst a obnovu svalů a dalších tkání."],
-    ["Sacharidy","Pro tělo důležitý zdroj energie."],
-    ["Tuky","Dodávají energii a pomáhají tělu využívat některé vitaminy."]
-  ].forEach(([name,description])=>{const item=document.createElement("p");const strong=document.createElement("strong");strong.textContent=name+": ";item.append(strong,document.createTextNode(description));meanings.append(item);});
-  host.append(meanings);
-  const statusTitle=document.createElement("h4");statusTitle.textContent="Jsou údaje úplné?";host.append(statusTitle);
-  const status=document.createElement("p");status.className="muted";
-  if(!t?.count)status.textContent="Zatím tu nejsou zapsaná žádná jídla. Po jejich přidání uvidíš, kolik výživových údajů máme k dispozici.";
-  else{const complete=["kcal","protein","carbs","fat"].filter(key=>t[key+"Complete"]).length;status.textContent="Úplné údaje máme u "+complete+" ze 4 oblastí: energie, bílkoviny, sacharidy a tuky. Pokud údaj chybí, neznamená to, že jeho hodnota je nula – jen ji zatím neznáme.";}
-  host.append(status);const foods=document.createElement("div");foods.id="dailyFatSources";foods.className="insight-fat-sources";host.append(foods);renderFatContributors("dailyFatSources",meals);
+  const addSection=(heading,rows)=>{
+    const section=document.createElement("section");section.className="insight-section";
+    const h=document.createElement("h4");h.textContent=heading;section.append(h);
+    const list=document.createElement("ul");list.className="insight-summary-list";
+    rows.forEach(([label,value,detail])=>{
+      const li=document.createElement("li"),name=document.createElement("strong"),val=document.createElement("span");
+      name.textContent=label;val.textContent=value;li.append(name,val);
+      if(detail){const small=document.createElement("small");small.textContent=detail;li.append(small);}
+      list.append(li);
+    });
+    section.append(list);host.append(section);
+  };
+  const nutrientValue=(key,unit="g")=>{if(!t?.[key+"Count"])return "Zatím bez údajů";if(key==="kcal")return kcalToKj(t.kcal)+" kJ"+(t.kcalComplete?"":"*");return formatNutrientTotal(t[key],t[key+"Count"],t.count,unit);};
+  const nutritionRows=[
+    ["Energie",nutrientValue("kcal","kcal"),"Celková energie ze zapsaných jídel."],
+    ["Bílkoviny",nutrientValue("protein"),"Důležité mimo jiné pro růst a obnovu tkání."],
+    ["Sacharidy",nutrientValue("carbs"),"Jeden z hlavních zdrojů energie."],
+    ["Tuky",nutrientValue("fat"),"Pomáhají mimo jiné využívat některé vitaminy."],
+    ["Vláknina",nutrientValue("fiber"),"Podporuje správné fungování trávení."]
+  ];
+  const activityRows=[
+    ["Zaznamenané aktivity",String(activities.length),activities.length?"Počet aktivit zapsaných pro tento den.":"Zatím není zapsaná žádná aktivita."],
+    ["Doba pohybu",minutes+" min","Součet délky všech zapsaných aktivit."],
+    ["Energetický odhad aktivit",knownActivityEnergy>0?kcalToKj(knownActivityEnergy)+" kJ":"Není k dispozici","Některé aktivity se evidují pouze druhem a délkou bez energetického odhadu."]
+  ];
+  const routineRows=[
+    ["Zapsané kategorie jídel",loggedCategories.length+" ze 6",loggedCategories.length?loggedCategories.join(", "):"Zatím nejsou zapsaná jídla."],
+    ["Různé potraviny",String(distinctFoods.size),"Počítají se odlišné názvy potravin v deníku."]
+  ];
+  const completenessRows=[
+    ["Úplnost výživových údajů",completeCount+" z 5 oblastí","Sledujeme energii, bílkoviny, sacharidy, tuky a vlákninu."],
+    ["Záznamy jídel",String(t?.count||0),"Počet jídel zapsaných pro vybraný den."]
+  ];
+  const sections={
+    regularity:[["Pravidelnost",routineRows],["Výživa",nutritionRows],["Pohyb",activityRows]],
+    variety:[["Pestrost",routineRows],["Výživa",nutritionRows],["Pohyb",activityRows]],
+    composition:[["Živiny",nutritionRows],["Pestrost a pravidelnost",routineRows],["Pohyb",activityRows]],
+    fitness:[["Pohyb",activityRows],["Výživa a doplnění energie",nutritionRows],["Jídla během dne",routineRows]],
+    balance:[["Jídlo a živiny",nutritionRows],["Pohyb",activityRows],["Pestrost a pravidelnost",routineRows]],
+    general:[["Jídlo a živiny",nutritionRows],["Pohyb",activityRows],["Pestrost a pravidelnost",routineRows]]
+  };
+  (sections[focus]||sections.general).forEach(([heading,rows])=>addSection(heading,rows));
+  addSection("Jak úplné jsou záznamy?",completenessRows);
+  const note=document.createElement("p");note.className="muted insight-note";
+  note.textContent="Přehled popisuje zaznamenané údaje. Vyšší ani nižší číslo samo o sobě neznamená, že je jídelníček dobrý nebo špatný. Výsledek závisí také na tom, zda byly potraviny a jejich hodnoty správně zadané.";
+  host.append(note);
+  const foods=document.createElement("div");foods.id="dailyFatSources";foods.className="insight-fat-sources";host.append(foods);
+  renderFatContributors("dailyFatSources",meals);
 }
-
 function totals(){
   const t=aggregateMealNutrition(meals);
   const energy=kcalToKj(t.kcal)+(t.kcalCount<t.count?"*":"");
@@ -190,6 +241,7 @@ function updateNutritionGauge(t){
     message="Pravidelnost: zapsáno "+logged.length+" ze 6 kategorií jídel. "+(logged.length?"Zaznamenané: "+logged.join(", ")+". ":"")+(complete?"Hlavní výživové údaje u jídel jsou vyplněné.":"U části jídel chybí některé výživové údaje.");
   }else if(focus==="variety")message="Pestrost: dnes máš zaznamenáno "+distinctFoods.size+" různých "+(distinctFoods.size===1?"potravinu":distinctFoods.size>=2&&distinctFoods.size<=4?"potraviny":"potravin")+". Přehled ukazuje pouze zapsané názvy, nehodnotí automaticky jejich kvalitu. "+(complete?"Hlavní výživové údaje jsou vyplněné.":"U části jídel chybí některé výživové údaje.");
   else if(focus==="composition")message="Skladba živin: "+["protein","carbs","fat"].map((key,i)=>["Bílkoviny","Sacharidy","Tuky"][i]+": "+(t?.[key+"Complete"]?t[key].toFixed(1)+" g":"neúplné údaje")).join(" · ")+". Níže najdeš také potraviny s největším příspěvkem k celkovým tukům.";
+  else if(focus==="balance")message="Vyvážené stravování a pohyb: v přehledu níže najdeš živiny včetně vlákniny, pestrost jídel a zaznamenaný pohyb. Zobrazují se jen dostupné údaje.";
   else if(focus==="fitness")message="Kondice a pohyb: dnes máš zaznamenáno "+activities.length+" "+(activities.length===1?"aktivitu":"aktivity")+" v délce "+minutes+" min. Jídla a jejich živiny můžeš sledovat vedle pohybových záznamů.";
   else message="Přehled návyků: dnes máš zaznamenáno "+t.count+" "+(t.count===1?"jídlo":t.count>=2&&t.count<=4?"jídla":"jídel")+". Hlavní výživové údaje jsou "+completeCount+" ze 4 položek úplné.";
   const state=!t?.count?"missing":complete?"good":"partial";
@@ -679,7 +731,7 @@ let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"
 function settingsStorageKey(){return "diary-personal-settings-"+(currentUser?.id||"");}
 function normalizePersonalSettings(saved){
  const allowed=["meals","activity"];
- return {focus:["regularity","variety","composition","fitness","general"].includes(saved?.focus)?saved.focus:"regularity",goals:Array.isArray(saved?.goals)?[...new Set(saved.goals.filter(x=>allowed.includes(x)))]:[]};
+ return {focus:["regularity","variety","composition","fitness","balance","general"].includes(saved?.focus)?saved.focus:"regularity",goals:Array.isArray(saved?.goals)?[...new Set(saved.goals.filter(x=>allowed.includes(x)))]:[]};
 }
 function applyPersonalSettings(saved){
  personalSettings=normalizePersonalSettings(saved);

@@ -214,7 +214,7 @@ footer a:hover{text-decoration:underline}
 .section-nav{
   position:sticky;top:0;z-index:100;
   display:flex;align-items:stretch;gap:7px;
-  margin:0 -4px 22px;padding:10px;overflow:hidden;
+  margin:0 -4px 22px;padding:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   background:linear-gradient(135deg,#263a68 0%,#394f83 55%,#51477e 100%);
   border:1px solid #7182ad;border-radius:19px;
   box-shadow:0 10px 28px rgba(27,42,79,.28),0 2px 6px rgba(27,42,79,.14);
@@ -234,8 +234,8 @@ footer a:hover{text-decoration:underline}
 .nav-tab.active{color:#fff;background:transparent;box-shadow:inset 0 -3px 0 #fff}
 #overviewSection,#mealSection,#activitySection,#profilePanel{scroll-margin-top:88px}
 @media(max-width:520px){
- .section-nav{top:0;gap:2px;margin:0 -3px 18px;padding:6px;border-radius:16px}
- .nav-tab{min-height:46px;padding:5px 1px;font-size:10px;gap:3px}
+ .section-nav{top:0;gap:5px;margin:0 -3px 18px;padding:6px;border-radius:16px;justify-content:flex-start}
+ .nav-tab{flex:0 0 auto;min-width:78px;min-height:46px;padding:5px 9px;font-size:10px;gap:3px}
  .nav-tab span{font-size:16px}
 }
 

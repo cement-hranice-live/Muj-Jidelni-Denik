@@ -989,7 +989,7 @@ function renderFoodResults(products){
   if(!products.length){box.hidden=true;$("searchStatus").textContent="Nic vhodného jsme nenašli. Zkus přesnější název nebo údaje vyplň ručně.";return;}
   products.slice(0,8).forEach(product=>{
     const btn=document.createElement("button");btn.type="button";btn.className="food-result";
-    const image=document.createElement("img");image.className="food-result-image";image.alt="";image.loading="lazy";image.src=product.image_front_small_url||product.image_url||foodImageForName(product.product_name);image.onerror=()=>{image.onerror=null;image.src=foodImageForName(product.product_name);};
+    const image=document.createElement("img");image.className="food-result-image";image.alt="";image.loading="lazy";image.src=foodImageForName(product.product_name);image.onerror=()=>{image.onerror=null;image.style.display="none";};
     const name=document.createElement("strong");name.textContent=product.product_name||"Neznámý výrobek";
     const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity].filter(Boolean).join(" · ");
     const textWrap=document.createElement("span");textWrap.className="food-result-text";textWrap.append(name,brand);btn.append(image,textWrap);

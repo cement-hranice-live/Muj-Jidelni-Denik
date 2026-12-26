@@ -1260,7 +1260,7 @@ async function searchFood(){
     $("searchStatus").textContent="České názvy a výrobky pro český trh mají přednost. U balených výrobků ověř údaje podle obalu.";
     $("searchFoodBtn").disabled=false;
   }else{
-    $("searchStatus").textContent="Nic vhodného jsme nenašli. "+(errors.length?"Nedostupné zdroje: "+errors.join(", ")+". ":"")+"Zkus jiný název nebo údaje vyplň ručně.";
+    $("searchStatus").textContent="Nic vhodného jsme nenašli. Zkus jiný název nebo údaje vyplň ručně.";
     $("searchFoodBtn").disabled=false;
   }
 }

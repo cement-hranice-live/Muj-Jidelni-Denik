@@ -1429,9 +1429,17 @@ $("mealForm").addEventListener("submit",async e=>{
   setSaveState("is-saving","Ukládám…");
   status.textContent="Ukládám jídlo do deníku…";
   try{
-    const result=editingMealId
+    let result=editingMealId
       ?await client.from("meal_entries").update(payload).eq("id",editingMealId).eq("user_id",currentUser.id).select("id").maybeSingle()
       :await client.from("meal_entries").insert(payload);
+    let metadataSaveUnavailable=false;
+    if(result.error&&/product_image_url|retailer_name|column .* does not exist/i.test(result.error.message||"")){
+      const basicPayload={...payload};delete basicPayload.product_image_url;delete basicPayload.retailer_name;
+      result=editingMealId
+        ?await client.from("meal_entries").update(basicPayload).eq("id",editingMealId).eq("user_id",currentUser.id).select("id").maybeSingle()
+        :await client.from("meal_entries").insert(basicPayload);
+      metadataSaveUnavailable=true;
+    }
     const {data:updatedRow,error}=result;
     if(error|| (editingMealId&&!updatedRow)){
       status.textContent=error?.message&&error.message.includes("quantity_unit")
@@ -1442,9 +1450,9 @@ $("mealForm").addEventListener("submit",async e=>{
     }
     const wasEditing=!!editingMealId;
     resetMealEditor();
-    status.textContent=wasEditing
-      ?"Změny jídla byly úspěšně uloženy."
-      :"Jídlo bylo úspěšně uloženo do denního záznamu.";
+    status.textContent=metadataSaveUnavailable
+      ?"Jídlo bylo uloženo, ale fotografie obalu a obchod se zatím neukládají. Pro jejich zachování spusť jednorázovou SQL migraci v Supabase."
+      :(wasEditing?"Změny jídla byly úspěšně uloženy.":"Jídlo bylo úspěšně uloženo do denního záznamu.");
     setSaveState("is-saved",wasEditing?"Změny uloženy ✓":"Uloženo ✓");
     await loadMeals();
   }catch(error){

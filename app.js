@@ -14,7 +14,7 @@ let editingActivityId = null;
 
 
 function productPackageImage(product){
-  const candidate=product?.image_front_url||product?.image_front_small_url||product?.image_url||"";
+  const candidate=product?.image_front_url||product?.image_front_small_url||"";
   return /^https?:\/\//i.test(candidate)?candidate:"";
 }
 function productRetailer(product){
@@ -1177,7 +1177,7 @@ async function searchCalorTracker(term){
   }));
 }
 async function searchOpenFoodFacts(term){
-  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,serving_size,serving_quantity,nutriments,code,languages_tags,countries_tags,image_url,image_front_url,image_front_small_url,stores,stores_tags";
+  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,serving_size,serving_quantity,nutriments,code,languages_tags,countries_tags,image_front_url,image_front_small_url,stores,stores_tags";
   const params=new URLSearchParams({search_terms:term,search_simple:"1",action:"process",json:"1",page_size:"100",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"});
   let data=null,lastError=null;
   for(const host of ["https://world.openfoodfacts.org"]){

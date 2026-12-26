@@ -15,19 +15,30 @@ let editingActivityId = null;
 
 function foodImageForName(name){
   const value=(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs");
-  const images=[
-    {match:/salat|zelenin|rajce|okurk|paprik|mrkev|brokol|kvetak/,url:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=160&h=160&fit=crop"},
-    {match:/jabl|banan|hrus|pomer|ovoce|jahod|boruv|malin|hroz/,url:"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=160&h=160&fit=crop"},
-    {match:/chleb|rohl|hous|toast|baget|peciv|sendvic|chlebicek/,url:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=160&h=160&fit=crop"},
-    {match:/vejce|omelet|vajec|smaz|omeleta/,url:"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=160&h=160&fit=crop"},
-    {match:/jogurt|tvaroh|mleko|syr|jogurt/,url:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=160&h=160&fit=crop"},
-    {match:/maso|kure|hovezi|veprov|kruta|riz|gulas|svick|rizek/,url:"https://images.unsplash.com/photo-1544025162-d76694265947?w=160&h=160&fit=crop"},
-    {match:/testovin|spaghet|pizza|lasagn|nudl/,url:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=160&h=160&fit=crop"},
-    {match:/pol[ei]vk|vyvar|kremova/,url:"https://images.unsplash.com/photo-1547592180-85f173990554?w=160&h=160&fit=crop"},
-    {match:/ryb|losos|tunak/,url:"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=160&h=160&fit=crop"},
-    {match:/brambor|hranol|knedl/,url:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=160&h=160&fit=crop"}
+  // Přesné fotografie tradičních českých jídel mají přednost před obecnými kategoriemi.
+  const exact=[
+    {match:/svickova/,url:"https://upload.wikimedia.org/wikipedia/commons/1/1f/Sv%C3%AD%C4%8Dkov%C3%A1_s_knedl%C3%ADky.jpg"},
+    {match:/rizek|schnitzel/,url:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Schnitzel_platter.jpg"},
+    {match:/gulas/,url:"https://upload.wikimedia.org/wikipedia/commons/4/4c/Hospodsky_gulasek.jpg"},
+    {match:/chlebicek|jednohubk/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Open_sandwiches_2014_CR_1.jpg/1280px-Open_sandwiches_2014_CR_1.jpg"},
+    {match:/smazeny syr|smazak/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/SMAZENY_SYR_2020.jpg/1280px-SMAZENY_SYR_2020.jpg"}
   ];
-  return images.find(item=>item.match.test(value))?.url||"https://images.unsplash.com/photo-1547592180-85f173990554?w=160&h=160&fit=crop";
+  const specific=exact.find(item=>item.match.test(value));
+  if(specific)return specific.url;
+  // Obecné skupiny zůstávají jen pro potraviny, pro které zatím nemáme ověřenou vlastní fotografii.
+  const images=[
+    {match:/salat|zelenin|rajce|okurk|paprik|mrkev|brokol|kvetak/,url:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&h=650&fit=crop"},
+    {match:/jabl|banan|hrus|pomer|ovoce|jahod|boruv|malin|hroz/,url:"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=900&h=650&fit=crop"},
+    {match:/chleb|rohl|hous|toast|baget|peciv|sendvic/,url:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&h=650&fit=crop"},
+    {match:/vejce|omelet|vajec|omeleta/,url:"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=900&h=650&fit=crop"},
+    {match:/jogurt|tvaroh|mleko/,url:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=900&h=650&fit=crop"},
+    {match:/maso|kure|hovezi|veprov|kruta/,url:"https://images.unsplash.com/photo-1544025162-d76694265947?w=900&h=650&fit=crop"},
+    {match:/testovin|spaghet|pizza|lasagn|nudl/,url:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=900&h=650&fit=crop"},
+    {match:/pol[ei]vk|vyvar|kremova/,url:"https://images.unsplash.com/photo-1547592180-85f173990554?w=900&h=650&fit=crop"},
+    {match:/ryb|losos|tunak/,url:"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=900&h=650&fit=crop"},
+    {match:/brambor|hranol|knedl/,url:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=900&h=650&fit=crop"}
+  ];
+  return images.find(item=>item.match.test(value))?.url||"https://images.unsplash.com/photo-1547592180-85f173990554?w=900&h=650&fit=crop";
 }
 
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}

@@ -762,3 +762,31 @@ html{scroll-padding-top:0!important}
   .meal-item-info .right{gap:5px}
   .meal-item-info .right button{padding:5px 8px;font-size:10px}
 }
+
+
+/* Pevné rozložení karet jídel: fotografie vlevo, text vpravo. */
+#mealList .meal-group .meal-group-content .meal-item{
+ display:grid!important;grid-template-columns:minmax(108px,34%) minmax(0,1fr)!important;
+ grid-template-rows:minmax(150px,auto)!important;align-items:stretch!important;gap:0!important;
+ min-height:150px!important;height:auto!important;padding:0!important;overflow:hidden!important;
+}
+#mealList .meal-group .meal-group-content .meal-item>.meal-item-image{
+ display:block!important;grid-column:1!important;grid-row:1!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:100%!important;max-height:none!important;align-self:stretch!important;
+ object-fit:cover!important;object-position:center!important;border-radius:0!important;
+}
+#mealList .meal-group .meal-group-content .meal-item>.meal-item-info{
+ display:flex!important;grid-column:2!important;grid-row:1!important;min-width:0!important;
+ flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ gap:5px!important;padding:12px!important;
+}
+#mealList .meal-group .meal-group-content .meal-item>.meal-item-info .right{
+ display:flex!important;width:100%!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;margin-top:4px!important;
+}
+@media(max-width:480px){
+ #mealList .meal-group .meal-group-content .meal-item{
+  grid-template-columns:minmax(96px,34%) minmax(0,1fr)!important;
+  grid-template-rows:minmax(140px,auto)!important;min-height:140px!important;
+ }
+ #mealList .meal-group .meal-group-content .meal-item>.meal-item-info{padding:9px!important;gap:4px!important}
+}

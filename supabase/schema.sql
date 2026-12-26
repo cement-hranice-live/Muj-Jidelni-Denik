@@ -59,3 +59,8 @@ create policy "Signed-in users can read food catalogue"
 on public.food_items for select to authenticated using (true);
 
 -- Never expose a Supabase service_role key in the website.
+
+
+-- Metadata for packaged products selected from Open Food Facts.
+alter table public.meal_entries add column if not exists product_image_url text;
+alter table public.meal_entries add column if not exists retailer_name text;

@@ -10,9 +10,23 @@ let meals = [];
 let activities = [];
 let selectedProduct = null;
 let editingMealId = null;
+let editingMealMetadata = null;
 let editingActivityId = null;
 
 
+function productPackageImage(product){
+  const candidate=product?.image_front_url||product?.image_front_small_url||product?.image_url||"";
+  return /^https?:\/\//i.test(candidate)?candidate:"";
+}
+function productRetailer(product){
+  const raw=[product?.stores, ...(Array.isArray(product?.stores_tags)?product.stores_tags:[])].filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const matches=[
+    ["BILLA",/\bbilla\b/], ["PENNY",/\bpenny\b/], ["Albert",/\balbert\b/],
+    ["Kaufland",/\bkaufland\b/], ["Lidl",/\blidl\b/]
+  ].filter(([,re])=>re.test(raw)).map(([name])=>name);
+  return [...new Set(matches)].join(", ");
+}
+function mealImageForEntry(meal){return meal?.product_image_url||foodImageForName(meal?.food_name||"");}
 function foodImageForName(name){
   const value=(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").replace(/[^a-z0-9]+/g," ").trim();
   // Jeden centrální obrázek pro všechny názvové varianty stejného jídla.
@@ -293,14 +307,15 @@ function renderMeals(){
     entries.forEach(m=>{
       const row=document.createElement("div");row.className="meal-item";
       const left=document.createElement("div"),right=document.createElement("div");right.className="right";
-      const foodImage=document.createElement("img");foodImage.className="meal-item-image";foodImage.alt="";foodImage.loading="lazy";foodImage.src=foodImageForName(m.food_name);foodImage.onerror=()=>{foodImage.onerror=null;foodImage.style.display="none";};
+      const foodImage=document.createElement("img");foodImage.className="meal-item-image";foodImage.alt="";foodImage.loading="lazy";foodImage.src=mealImageForEntry(m);foodImage.onerror=()=>{foodImage.onerror=null;foodImage.style.display="none";};
       const foodTitle=document.createElement("strong");foodTitle.textContent=m.food_name;
+      const retailer=m.retailer_name?document.createElement("small"):null;if(retailer){retailer.className="meal-retailer";retailer.textContent="Prodejce: "+m.retailer_name;}
       const meta=document.createElement("small");meta.textContent=(m.grams??"")+" "+(m.quantity_unit||"g");
       const nutrition=document.createElement("small");nutrition.className="meal-nutrition";nutrition.textContent="Bílkoviny "+formatNutrientTotal(sourceNumber(m.protein_g),sourceNumber(m.protein_g)===null?0:1,1,"g")+" · Sacharidy "+formatNutrientTotal(sourceNumber(m.carbs_g),sourceNumber(m.carbs_g)===null?0:1,1,"g")+" · Tuky "+formatNutrientTotal(sourceNumber(m.fat_g),sourceNumber(m.fat_g)===null?0:1,1,"g")+" · Vláknina "+formatNutrientTotal(sourceNumber(m.fiber_g),sourceNumber(m.fiber_g)===null?0:1,1,"g");
       const itemEnergy=document.createElement("strong");itemEnergy.textContent=kcalToKj(m.energy_kcal)+" kJ";
       const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
       const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
-      left.classList.add("meal-item-info");left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);left.append(right);
+      left.classList.add("meal-item-info");left.append(foodTitle);if(retailer)left.append(retailer);left.append(meta,nutrition);right.append(itemEnergy,edit,del);left.append(right);
       // Pevné flex rozložení: obrázek a text jsou přímí sourozenci vedle sebe.
       const important=(el,prop,value)=>el.style.setProperty(prop,value,"important");
       important(row,"display","flex");important(row,"flex-direction","row");important(row,"align-items","stretch");important(row,"gap","0");important(row,"min-height","140px");important(row,"padding","0");important(row,"overflow","hidden");important(row,"width","100%");
@@ -1002,10 +1017,11 @@ function renderFoodResults(products){
   if(!products.length){box.hidden=true;$("searchStatus").textContent="Nic vhodného jsme nenašli. Zkus přesnější název nebo údaje vyplň ručně.";return;}
   products.slice(0,8).forEach(product=>{
     const btn=document.createElement("button");btn.type="button";btn.className="food-result";
-    const image=document.createElement("img");image.className="food-result-image";image.alt="";image.loading="lazy";image.src=foodImageForName(product.product_name);image.onerror=()=>{image.onerror=null;image.style.display="none";};
+    const image=document.createElement("img");image.className="food-result-image";image.alt="";image.loading="lazy";image.src=productPackageImage(product)||foodImageForName(product.product_name);image.onerror=()=>{image.onerror=null;image.style.display="none";};
     const name=document.createElement("strong");name.textContent=product.product_name||"Neznámý výrobek";
     const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity].filter(Boolean).join(" · ");
-    const textWrap=document.createElement("span");textWrap.className="food-result-text";textWrap.append(name,brand);btn.append(image,textWrap);
+    const retailerName=productRetailer(product);const retailer=retailerName?document.createElement("small"):null;if(retailer){retailer.className="food-retailer";retailer.textContent="Prodejce: "+retailerName;}
+    const textWrap=document.createElement("span");textWrap.className="food-result-text";textWrap.append(name,brand);if(retailer)textWrap.append(retailer);btn.append(image,textWrap);
     btn.addEventListener("click",async()=>{
       selectedProduct=product;$("pieceWeight").value=product._pieceWeight||"";if(product._liquid)$("quantityUnit").value="ml";
       if($("quantityUnit").value==="ks")await enrichPieceWeight(product);
@@ -1164,7 +1180,7 @@ async function searchCalorTracker(term){
   }));
 }
 async function searchOpenFoodFacts(term){
-  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,serving_size,serving_quantity,nutriments,code,languages_tags,countries_tags,image_url,image_front_small_url";
+  const fields="product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,serving_size,serving_quantity,nutriments,code,languages_tags,countries_tags,image_url,image_front_url,image_front_small_url,stores,stores_tags";
   const params=new URLSearchParams({search_terms:term,search_simple:"1",action:"process",json:"1",page_size:"100",fields,lc:"cs",cc:"cz",sort_by:"unique_scans_n"});
   let data=null,lastError=null;
   for(const host of ["https://world.openfoodfacts.org"]){
@@ -1327,6 +1343,7 @@ function resetMealEditor(){
 }
 function editMeal(meal){
   editingMealId=meal.id;
+  editingMealMetadata={product_image_url:meal.product_image_url||null,retailer_name:meal.retailer_name||null};
   $("mealFormTitle").textContent="Upravit jídlo";
   $("mealFormEyebrow").textContent="ÚPRAVA ZÁZNAMU";
   $("foodName").value=meal.food_name||"";
@@ -1404,15 +1421,25 @@ $("mealForm").addEventListener("submit",async e=>{
     protein_g:number("protein")*factor,
     carbs_g:number("carbs")*factor,
     fat_g:number("fat")*factor,
-    fiber_g:$("fiber").value.trim()===""?null:Number($("fiber").value)*factor
+    fiber_g:$("fiber").value.trim()===""?null:Number($("fiber").value)*factor,
+    product_image_url:productPackageImage(selectedProduct)||editingMealMetadata?.product_image_url||null,
+    retailer_name:productRetailer(selectedProduct)||editingMealMetadata?.retailer_name||null
   };
   saveButton.disabled=true;
   setSaveState("is-saving","Ukládám…");
   status.textContent="Ukládám jídlo do deníku…";
   try{
-    const result=editingMealId
+    let result=editingMealId
       ?await client.from("meal_entries").update(payload).eq("id",editingMealId).eq("user_id",currentUser.id).select("id").maybeSingle()
       :await client.from("meal_entries").insert(payload);
+    let metadataSaveUnavailable=false;
+    if(result.error&&/product_image_url|retailer_name|column .* does not exist/i.test(result.error.message||"")){
+      const basicPayload={...payload};delete basicPayload.product_image_url;delete basicPayload.retailer_name;
+      result=editingMealId
+        ?await client.from("meal_entries").update(basicPayload).eq("id",editingMealId).eq("user_id",currentUser.id).select("id").maybeSingle()
+        :await client.from("meal_entries").insert(basicPayload);
+      metadataSaveUnavailable=true;
+    }
     const {data:updatedRow,error}=result;
     if(error|| (editingMealId&&!updatedRow)){
       status.textContent=error?.message&&error.message.includes("quantity_unit")
@@ -1423,9 +1450,9 @@ $("mealForm").addEventListener("submit",async e=>{
     }
     const wasEditing=!!editingMealId;
     resetMealEditor();
-    status.textContent=wasEditing
-      ?"Změny jídla byly úspěšně uloženy."
-      :"Jídlo bylo úspěšně uloženo do denního záznamu.";
+    status.textContent=metadataSaveUnavailable
+      ?"Jídlo bylo uloženo, ale fotografie obalu a obchod se zatím neukládají. Pro jejich zachování spusť jednorázovou SQL migraci v Supabase."
+      :(wasEditing?"Změny jídla byly úspěšně uloženy.":"Jídlo bylo úspěšně uloženo do denního záznamu.");
     setSaveState("is-saved",wasEditing?"Změny uloženy ✓":"Uloženo ✓");
     await loadMeals();
   }catch(error){

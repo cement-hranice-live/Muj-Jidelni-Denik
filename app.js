@@ -710,16 +710,30 @@ $("profileToggleBtn").addEventListener("click",()=>{
   $("profilePanel").hidden=!open;updateProfileToggle(open);
 });
 
-// Ovládání záložek hlavní navigace
+// Ovládání navigace: cílová sekce se zarovná těsně pod skutečnou výšku lišty.
 document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
-  tab.addEventListener("click",()=>{
-    document.querySelectorAll(".section-nav .nav-tab").forEach(item=>item.classList.remove("active"));
-    tab.classList.add("active");
-    if(tab.id==="profileNavTab"){
-      $("profilePanel").hidden=false;
-      updateProfileToggle(true);
+  tab.addEventListener("click",event=>{
+    const targetSelector=tab.getAttribute("href");
+    const target=targetSelector?.startsWith("#")?document.querySelector(targetSelector):null;
+    if(target){
+      event.preventDefault();
+      document.querySelectorAll(".section-nav .nav-tab").forEach(item=>item.classList.remove("active"));
+      tab.classList.add("active");
+      if(tab.id==="profileNavTab"){
+        $("profilePanel").hidden=false;
+        updateProfileToggle(true);
+      }
+      if(tab.id==="historyNavTab")void loadHistory();
+      const nav=document.querySelector(".section-nav");
+      const navHeight=nav?nav.getBoundingClientRect().height:0;
+      const gap=8;
+      const targetTop=window.scrollY+target.getBoundingClientRect().top-navHeight-gap;
+      history.replaceState(null,"",targetSelector);
+      window.scrollTo({top:Math.max(0,targetTop),behavior:"smooth"});
+    }else{
+      document.querySelectorAll(".section-nav .nav-tab").forEach(item=>item.classList.remove("active"));
+      tab.classList.add("active");
     }
-    if(tab.id==="historyNavTab")void loadHistory();
   });
 });
 

@@ -45,9 +45,9 @@
         <div class="personal-goal-box">
           <h3>Můj osobní cíl</h3>
           <label class="full">Na co se chci zaměřit
-            <select id="personalFocus"><option value="regularity">Pravidelnost a přehled v jídelníčku</option><option value="variety">Pestřejší a vyvážená strava</option><option value="fitness">Kondice a pravidelný pohyb</option><option value="general">Chci jen sledovat své návyky</option></select>
+            <select id="personalFocus"><option value="regularity">Pravidelnost a přehled v jídelníčku</option><option value="variety">Pestřejší a vyvážená skladba jídelníčku</option><option value="fitness">Kondice a pravidelný pohyb</option><option value="general">Chci jen sledovat své návyky</option></select>
           </label>
-          <p class="muted">Toto nastavení upraví přehled návyků. Nevytváří dietní ani váhový plán.</p>
+          <p class="muted">Toto nastavení ovlivní také denní vyhodnocení. Zaměřuje se na záznamy, pestrost a pohyb, nikoliv na váhové cíle.</p>
           <h3>Moje denní návyky</h3>
           <div class="habit-options">
             <label class="habit-option"><input type="checkbox" id="goalMeals"><span><strong>🍽️ Zapisovat hlavní jídla</strong><small>Snídaně, oběd a večeře</small></span></label>
@@ -92,6 +92,7 @@
           <article class="macro-card fiber-card"><span class="macro-icon" aria-hidden="true">🌿</span><span class="macro-label">Vláknina</span><strong id="totalFiber">—</strong><small>jen známé hodnoty</small><small id="fiberDataStatus" class="macro-data-status">Bez údajů</small><small id="fiberMood" class="macro-mood mood-missing" aria-live="polite">😶 Nelze vyhodnotit</small></article>
         </div>
       </section>
+      <section id="nutritionInsights" class="nutrition-insights" aria-live="polite"></section>
       <section class="energy-balance-grid" aria-label="Přehled příjmu a výdeje">
         <article class="balance-card intake"><span>Příjem z jídel</span><strong id="totalIntake">—</strong><small>kJ za den</small></article>
         <article class="balance-card expenditure"><span>Výdej celkem</span><strong id="totalExpenditure">—</strong><small>kJ · základ + aktivity</small></article>
@@ -160,6 +161,7 @@
             <div id="historyActivityChart" class="history-chart"></div>
           </details>
         </div>
+        <section id="historyTrend" class="history-trend"></section>
         <p class="muted history-note">Grafy zobrazují pouze dny, pro které jsou dostupné zaznamenané údaje. Chybějící hodnoty se nedoplňují nulou.</p>
       </section>
       <section class="panel" id="mealListSection">

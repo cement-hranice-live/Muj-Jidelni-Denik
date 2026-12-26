@@ -111,7 +111,6 @@ function renderNutritionInsights(t){
   const distinctFoods=new Set(meals.map(item=>(item.food_name||"").trim().toLocaleLowerCase("cs")).filter(Boolean));
   const minutes=activities.reduce((sum,item)=>sum+(Number(item.duration_minutes)||0),0);
   const knownActivityEnergy=activities.filter(item=>!activityTypes[item.activity_type]?.trackOnly).reduce((sum,item)=>sum+(Number(item.energy_kcal)||0),0);
-  const knownEnergyCount=meals.filter(item=>sourceNumber(item.energy_kcal)!==null).length;
   const completeFields=["kcal","protein","carbs","fat","fiber"];
   const completeCount=completeFields.filter(key=>t?.[key+"Complete"]).length;
   const categories=["Snídaně","Svačina","Oběd","Odpolední svačina","Večeře","2. večeře"];
@@ -140,7 +139,7 @@ function renderNutritionInsights(t){
     });
     section.append(list);host.append(section);
   };
-  const nutrientValue=(key,unit="g")=>t?.[key+"Count"]?formatNutrientTotal(t[key],t[key+"Count"],t.count,unit):"Zatím bez údajů";
+  const nutrientValue=(key,unit="g")=>{if(!t?.[key+"Count"])return "Zatím bez údajů";if(key==="kcal")return kcalToKj(t.kcal)+" kJ"+(t.kcalComplete?"":"*");return formatNutrientTotal(t[key],t[key+"Count"],t.count,unit);};
   const nutritionRows=[
     ["Energie",nutrientValue("kcal","kcal"),"Celková energie ze zapsaných jídel."],
     ["Bílkoviny",nutrientValue("protein"),"Důležité mimo jiné pro růst a obnovu tkání."],

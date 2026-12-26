@@ -631,3 +631,16 @@ select.native-select-hidden{display:none!important}
   .section-nav{gap:5px;padding:8px}
   .section-nav .nav-tab{font-size:11px;padding:7px 3px}
 }
+
+
+/* Odsazení cílových sekcí pod pevnou navigací */
+html{scroll-padding-top:124px}
+#overviewSection,#mealSection,#mealListSection,#calendarSection,#activitySection,#historySection,#profilePanel{
+  scroll-margin-top:124px;
+}
+@media(max-width:680px){
+  html{scroll-padding-top:180px}
+  #overviewSection,#mealSection,#mealListSection,#calendarSection,#activitySection,#historySection,#profilePanel{
+    scroll-margin-top:180px;
+  }
+}

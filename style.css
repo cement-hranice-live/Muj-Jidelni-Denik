@@ -644,3 +644,14 @@ html{scroll-padding-top:124px}
     scroll-margin-top:180px;
   }
 }
+
+
+/* Jemnější odstup seznamu jídel od pevné navigace */
+html{scroll-padding-top:104px}
+#mealListSection{scroll-margin-top:104px}
+.section-nav{margin-bottom:12px}
+@media(max-width:680px){
+  html{scroll-padding-top:128px}
+  #mealListSection{scroll-margin-top:128px}
+  .section-nav{margin-bottom:12px}
+}

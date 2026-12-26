@@ -174,6 +174,7 @@ function updateNutritionGauge(t){
     const categories=["Snídaně","Svačina","Oběd","Odpolední svačina","Večeře","2. večeře"],logged=categories.filter(type=>mealTypes.has(type));
     message="Pravidelnost: zapsáno "+logged.length+" ze 6 kategorií jídel. "+(logged.length?"Zaznamenané: "+logged.join(", ")+". ":"")+(complete?"Hlavní výživové údaje u jídel jsou vyplněné.":"U části jídel chybí některé výživové údaje.");
   }else if(focus==="variety")message="Pestrost: dnes máš zaznamenáno "+distinctFoods.size+" různých "+(distinctFoods.size===1?"potravinu":distinctFoods.size>=2&&distinctFoods.size<=4?"potraviny":"potravin")+". Přehled ukazuje pouze zapsané názvy, nehodnotí automaticky jejich kvalitu. "+(complete?"Hlavní výživové údaje jsou vyplněné.":"U části jídel chybí některé výživové údaje.");
+  else if(focus==="composition")message="Skladba živin: "+["protein","carbs","fat"].map((key,i)=>["Bílkoviny","Sacharidy","Tuky"][i]+": "+(t?.[key+"Complete"]?t[key].toFixed(1)+" g":"neúplné údaje")).join(" · ")+". Níže najdeš také potraviny s největším příspěvkem k celkovým tukům.";
   else if(focus==="fitness")message="Kondice a pohyb: dnes máš zaznamenáno "+activities.length+" "+(activities.length===1?"aktivitu":"aktivity")+" v délce "+minutes+" min. Jídla a jejich živiny můžeš sledovat vedle pohybových záznamů.";
   else message="Přehled návyků: dnes máš zaznamenáno "+t.count+" "+(t.count===1?"jídlo":t.count>=2&&t.count<=4?"jídla":"jídel")+". Hlavní výživové údaje jsou "+completeCount+" ze 4 položek úplné.";
   const state=!t?.count?"missing":complete?"good":"partial";
@@ -663,7 +664,7 @@ let calendarMonth=new Date(),calendarEntries=new Map(),personalSettings={focus:"
 function settingsStorageKey(){return "diary-personal-settings-"+(currentUser?.id||"");}
 function normalizePersonalSettings(saved){
  const allowed=["meals","activity"];
- return {focus:["regularity","variety","fitness","general"].includes(saved?.focus)?saved.focus:"regularity",goals:Array.isArray(saved?.goals)?[...new Set(saved.goals.filter(x=>allowed.includes(x)))]:[]};
+ return {focus:["regularity","variety","composition","fitness","general"].includes(saved?.focus)?saved.focus:"regularity",goals:Array.isArray(saved?.goals)?[...new Set(saved.goals.filter(x=>allowed.includes(x)))]:[]};
 }
 function applyPersonalSettings(saved){
  personalSettings=normalizePersonalSettings(saved);

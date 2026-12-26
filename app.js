@@ -743,6 +743,18 @@ function fillMissingNutrition(values, defaults){
 }
 function productNutrition(product, unit){
   const n=product?.nutriments||{};
+  // Lokální české receptury mají kompletní hodnoty přímo v katalogu.
+  // Čteme je explicitně, aby se neztratily při změně formátu externích databází.
+  if(product?._czechPreparedFood){
+    return {
+      kcal:sourceNumber(n["energy-kcal_100g"]),
+      protein:sourceNumber(n["proteins_100g"]),
+      carbs:sourceNumber(n["carbohydrates_100g"]),
+      fat:sourceNumber(n["fat_100g"]),
+      fiber:sourceNumber(n["fiber_100g"]),
+      approximate:false
+    };
+  }
   const suffix=unit==="ml"?"_100ml":"_100g";
   const fallbackSuffix="_100g";
   const read=(base)=>{
@@ -1082,9 +1094,13 @@ const czechPreparedFoods=[
 {name:"Obložený chlebíček se šunkou",aliases:["oblozeny chlebicek","chlebicek","sunkovy chlebicek","chlebicek se sunkou"],kcal:255,protein:9,carbs:25,fat:13,fiber:1},
 {name:"Obložený chlebíček s vajíčkem",aliases:["vajickovy chlebicek","chlebicek s vajickem"],kcal:270,protein:9,carbs:24,fat:15,fiber:1},
 {name:"Obložený chlebíček s hermelínem",aliases:["hermelinovy chlebicek","chlebicek s hermelinem"],kcal:290,protein:10,carbs:23,fat:18,fiber:1},
+{name:"Jednohubky se sýrovou pomazánkou",aliases:["jednohubky","jednohubka","syrove jednohubky"],kcal:285,protein:10,carbs:27,fat:15,fiber:1},
 {name:"Aspiková mísa",aliases:["aspikova misa","aspik","sulcova misa"],kcal:145,protein:10,carbs:5,fat:9,fiber:0},
 {name:"Vlašský salát",aliases:["vlassky salat","vlasak"],kcal:230,protein:5,carbs:13,fat:17,fiber:2},
 {name:"Bramborový salát",aliases:["bramborovy salat"],kcal:170,protein:3,carbs:18,fat:9,fiber:2},
+{name:"Vajíčková pomazánka",aliases:["vajickova pomazanka","vajecna pomazanka"],kcal:245,protein:10,carbs:4,fat:21,fiber:0},
+{name:"Tlačenka s cibulí",aliases:["tlacenka","tlacenka s cibuli"],kcal:210,protein:17,carbs:2,fat:15,fiber:0},
+{name:"Utopenec",aliases:["utopenec","utopenci"],kcal:230,protein:11,carbs:4,fat:19,fiber:0},
 {name:"Svíčková na smetaně s knedlíkem",aliases:["svickova","svickova na smetane","svickova s knedlikem"],kcal:165,protein:7,carbs:16,fat:8,fiber:1},
 {name:"Český guláš",aliases:["cesky gulas","hovezi gulas","veprovy gulas"],kcal:145,protein:10,carbs:7,fat:8,fiber:1},
 {name:"Smažený sýr",aliases:["smazeny syr","smazak"],kcal:290,protein:15,carbs:17,fat:18,fiber:1},
@@ -1096,7 +1112,7 @@ function searchCzechPreparedFoods(term){
  const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").replace(/[^a-z0-9]+/g," ").trim();
  const query=norm(term);
  return czechPreparedFoods.filter(food=>[food.name,...food.aliases].some(alias=>norm(alias)===query))
- .map(food=>({product_name:food.name,brands:"",quantity:"",source_label:"Česká jídla · orientační receptura",_odhad:true,_generic:false,_searchScore:90,nutriments:{"energy-kcal_100g":food.kcal,"proteins_100g":food.protein,"carbohydrates_100g":food.carbs,"fat_100g":food.fat,"fiber_100g":food.fiber}}));
+ .map(food=>({product_name:food.name,brands:"",quantity:"",source_label:"Česká jídla · orientační receptura",_odhad:true,_czechPreparedFood:true,_generic:false,_searchScore:1200,nutriments:{"energy-kcal_100g":food.kcal,"proteins_100g":food.protein,"carbohydrates_100g":food.carbs,"fat_100g":food.fat,"fiber_100g":food.fiber}}));
 }
 async function searchFood(){
   const term=$("foodSearch").value.trim();

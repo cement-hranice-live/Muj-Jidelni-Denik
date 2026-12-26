@@ -740,7 +740,7 @@ document.querySelectorAll(".section-nav .nav-tab").forEach(tab=>{
 async function showSession(session){
   currentUser=session?.user||null;
   authPanel.hidden=!!currentUser;diaryPanel.hidden=!currentUser;setupNotice.hidden=configured;
-  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);calendarMonth=new Date();updateSelectedDateLabel();await loadPersonalSettings();await loadProfile();await loadMeals();await loadCustomFoods();await loadActivities();await loadCalendarMonth();}
+  if(currentUser){$("welcomeTitle").textContent="Můj den";$("entryDate").value=new Date().toISOString().slice(0,10);calendarMonth=new Date();updateSelectedDateLabel();await loadPersonalSettings();await loadProfile();await loadMeals();await loadActivities();await loadCalendarMonth();}
 }
 async function auth(){
   if(!client){message("Aplikace ještě není připojená k databázi.",true);return;}
@@ -1229,8 +1229,6 @@ $("foodName").addEventListener("input",()=>{selectedProduct=null;});
 
 function resetMealEditor(){
   editingMealId=null;
-  if(typeof editingCustomFoodId!=="undefined")editingCustomFoodId=null;
-  if($("saveCustomFoodBtn"))$("saveCustomFoodBtn").textContent="⭐ Uložit jako vlastní jídlo";
   $("mealForm").reset();
   $("mealType").querySelectorAll("option[data-legacy]").forEach(option=>option.remove());
   $("mealFormTitle").textContent="Přidat jídlo";
@@ -1274,7 +1272,7 @@ function editMeal(meal){
   $("searchStatus").textContent="Uprav údaje a ulož změny. Výživové hodnoty jsou zachovány podle původního záznamu.";
   $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("cancelEditBtn").addEventListener("click",()=>{if(editingCustomFoodId){resetMealEditor();$("searchStatus").textContent="Úprava vlastního jídla byla zrušena.";}else resetMealEditor();});
+$("cancelEditBtn").addEventListener("click",resetMealEditor);
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const status=$("searchStatus");
@@ -1362,136 +1360,6 @@ $("mealForm").addEventListener("input",()=>{
   if(editingMealId)saveButton.textContent="Uložit změny";
   else saveButton.textContent="Uložit jídlo";
 });
-let customFoods=[];
-let editingCustomFoodId=null;
-function customFoodBasisLabel(food){
-  return food.basis_unit==="ks"?"na 1 kus":"na 100 "+food.basis_unit;
-}
-async function loadCustomFoods(){
-  if(!client||!currentUser)return;
-  const {data,error}=await client.from("custom_foods").select("*").eq("user_id",currentUser.id).order("name");
-  if(error){
-    $("searchStatus").textContent="Vlastní jídla zatím nejsou dostupná. Je potřeba jednorázově připravit tabulku v databázi (návod bude součástí změny).";
-    return;
-  }
-  customFoods=data||[];
-  renderCustomFoods();
-}
-function renderCustomFoods(){
-  const list=$("customFoodsList"),count=$("customFoodsCount");
-  if(!list||!count)return;
-  count.textContent=customFoods.length+" uložených";
-  list.innerHTML="";
-  if(!customFoods.length){
-    const empty=document.createElement("p");empty.className="muted";empty.textContent="Zatím nemáš uložená vlastní jídla.";list.append(empty);return;
-  }
-  customFoods.forEach(food=>{
-    const row=document.createElement("article");row.className="custom-food-item";
-    const info=document.createElement("div");info.className="custom-food-info";
-    const name=document.createElement("strong");name.textContent=food.name;
-    const meta=document.createElement("small");
-    meta.textContent=customFoodBasisLabel(food)+" · "+Math.round(Number(food.energy_kcal)||0)+" kcal · B "+Number(food.protein_g||0).toLocaleString("cs-CZ")+" g · S "+Number(food.carbs_g||0).toLocaleString("cs-CZ")+" g · T "+Number(food.fat_g||0).toLocaleString("cs-CZ")+" g";
-    info.append(name,meta);
-    if(food.recipe_notes){const note=document.createElement("small");note.className="custom-food-note";note.textContent=food.recipe_notes;info.append(note);}
-    const actions=document.createElement("div");actions.className="custom-food-actions";
-    const use=document.createElement("button");use.type="button";use.className="primary small";use.textContent="Použít";use.addEventListener("click",()=>useCustomFood(food));
-    const edit=document.createElement("button");edit.type="button";edit.className="secondary small";edit.textContent="Upravit";edit.addEventListener("click",()=>editCustomFood(food));
-    const remove=document.createElement("button");remove.type="button";remove.className="secondary small";remove.textContent="Smazat";remove.addEventListener("click",()=>deleteCustomFood(food.id));
-    actions.append(use,edit,remove);row.append(info,actions);list.append(row);
-  });
-}
-function useCustomFood(food){
-  selectedProduct=null;editingCustomFoodId=null;editingMealId=null;
-  $("saveCustomFoodBtn").textContent="⭐ Uložit jako vlastní jídlo";
-  $("mealFormTitle").textContent="Přidat vlastní jídlo";
-  $("mealFormEyebrow").textContent="MOJE VLASTNÍ JÍDLO";
-  $("foodName").value=food.name;
-  $("quantityUnit").value=food.basis_unit||"g";
-  $("quantity").value=food.basis_unit==="ks"?1:100;
-  $("pieceWeight").value=food.piece_weight_g||"";
-  $("customFoodNotes").value="";
-  setNutritionBasis(food.basis_unit||"g");
-  $("kcal").value=food.energy_kcal??"";
-  $("protein").value=food.protein_g??"";
-  $("carbs").value=food.carbs_g??"";
-  $("fat").value=food.fat_g??"";
-  $("fiber").value=food.fiber_g??"";
-  $("nutrientFields").hidden=false;
-  $("manualNutritionBtn").hidden=true;
-  $("cancelEditBtn").hidden=true;
-  $("searchStatus").textContent="Vlastní jídlo je připravené. Uprav množství a typ jídla, potom ho ulož do denního záznamu.";
-  $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
-}
-function editCustomFood(food){
-  selectedProduct=null;editingCustomFoodId=food.id;
-  $("foodName").value=food.name;
-  $("quantityUnit").value=food.basis_unit||"g";
-  $("quantity").value=food.basis_unit==="ks"?1:100;
-  $("pieceWeight").value=food.piece_weight_g||"";
-  $("customFoodNotes").value=food.recipe_notes||"";
-  setNutritionBasis(food.basis_unit||"g");
-  $("kcal").value=food.energy_kcal??"";
-  $("protein").value=food.protein_g??"";
-  $("carbs").value=food.carbs_g??"";
-  $("fat").value=food.fat_g??"";
-  $("fiber").value=food.fiber_g??"";
-  $("nutrientFields").hidden=false;
-  $("manualNutritionBtn").hidden=true;
-  $("mealFormTitle").textContent="Upravit vlastní jídlo";
-  $("mealFormEyebrow").textContent="ÚPRAVA VLASTNÍHO JÍDLA";
-  $("saveCustomFoodBtn").textContent="Uložit změny vlastního jídla";
-  $("cancelEditBtn").hidden=false;
-  $("searchStatus").textContent="Uprav název, výživové hodnoty a poznámku. Potom ulož změny vlastního jídla.";
-  $("customFoodsPanel").open=true;
-  $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
-}
-function cancelCustomFoodEdit(){
-  editingCustomFoodId=null;
-  $("saveCustomFoodBtn").textContent="⭐ Uložit jako vlastní jídlo";
-  $("mealFormTitle").textContent=editingMealId?"Upravit jídlo":"Přidat jídlo";
-  $("mealFormEyebrow").textContent=editingMealId?"ÚPRAVA ZÁZNAMU":"NOVÝ ZÁZNAM";
-}
-async function saveCustomFood(){
-  if(!client||!currentUser){$("searchStatus").textContent="Nejsi přihlášená. Přihlas se prosím znovu.";return;}
-  const name=$("foodName").value.trim(),unit=$("quantityUnit").value;
-  const nutrientIds=["kcal","protein","carbs","fat"];
-  const missing=nutrientIds.filter(id=>$(id).value.trim()===""||!Number.isFinite(Number($(id).value))||Number($(id).value)<0);
-  const fiber=$("fiber").value.trim();
-  if(!name){$("searchStatus").textContent="Nejprve zadej název vlastního jídla.";return;}
-  if(missing.length){$("nutrientFields").hidden=false;$("searchStatus").textContent="Pro uložení vlastního jídla doplň energii, bílkoviny, sacharidy a tuky. Nulovou hodnotu zadej jako 0.";return;}
-  if(fiber!==""&&(!Number.isFinite(Number(fiber))||Number(fiber)<0)){$("searchStatus").textContent="Zkontroluj hodnotu vlákniny.";return;}
-  const payload={
-    user_id:currentUser.id,name,basis_unit:unit,
-    energy_kcal:number("kcal"),protein_g:number("protein"),carbs_g:number("carbs"),fat_g:number("fat"),
-    fiber_g:fiber===""?null:Number(fiber),
-    piece_weight_g:unit==="ks"&&number("pieceWeight")>0?number("pieceWeight"):null,
-    recipe_notes:$("customFoodNotes")?.value.trim()||""
-  };
-  const button=$("saveCustomFoodBtn");button.disabled=true;button.textContent="Ukládám…";
-  try{
-    const result=editingCustomFoodId
-      ?await client.from("custom_foods").update(payload).eq("id",editingCustomFoodId).eq("user_id",currentUser.id).select("id").maybeSingle()
-      :await client.from("custom_foods").insert(payload).select("id").maybeSingle();
-    if(result.error|| (editingCustomFoodId&&!result.data)){
-      $("searchStatus").textContent="Vlastní jídlo se nepodařilo uložit: "+(result.error?.message||"záznam nebyl nalezen");
-      return;
-    }
-    const wasEditing=!!editingCustomFoodId;editingCustomFoodId=null;
-    button.textContent="⭐ Uložit jako vlastní jídlo";
-    $("searchStatus").textContent=wasEditing?"Změny vlastního jídla byly uloženy.":"Vlastní jídlo bylo uloženo. Najdeš ho v části Moje vlastní jídla.";
-    $("customFoodsPanel").open=true;
-    await loadCustomFoods();
-  }catch(error){$("searchStatus").textContent="Při ukládání nastala chyba: "+(error?.message||"zkus to znovu.");}
-  finally{button.disabled=false;if(!editingCustomFoodId)button.textContent="⭐ Uložit jako vlastní jídlo";}
-}
-async function deleteCustomFood(id){
-  if(!client||!currentUser)return;
-  const {error}=await client.from("custom_foods").delete().eq("id",id).eq("user_id",currentUser.id);
-  if(error){$("searchStatus").textContent="Vlastní jídlo se nepodařilo smazat: "+error.message;return;}
-  await loadCustomFoods();
-}
-$("saveCustomFoodBtn").addEventListener("click",saveCustomFood);
-
 async function deleteMeal(id){
   if(!client||!currentUser)return;
   const {error}=await client.from("meal_entries").delete().eq("id",id);

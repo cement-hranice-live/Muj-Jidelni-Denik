@@ -1417,9 +1417,7 @@ $("mealForm").addEventListener("submit",async e=>{
     protein_g:number("protein")*factor,
     carbs_g:number("carbs")*factor,
     fat_g:number("fat")*factor,
-    fiber_g:$("fiber").value.trim()===""?null:Number($("fiber").value)*factor,
-    product_image_url:productPackageImage(selectedProduct)||editingMealMetadata?.product_image_url||null,
-    retailer_name:productRetailer(selectedProduct)||editingMealMetadata?.retailer_name||null
+    fiber_g:$("fiber").value.trim()===""?null:Number($("fiber").value)*factor
   };
   saveButton.disabled=true;
   setSaveState("is-saving","Ukládám…");

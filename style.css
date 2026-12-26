@@ -686,3 +686,19 @@ html{scroll-padding-top:0!important}
 .app-guide-content h3{margin:13px 0 4px;color:#344b68;font-size:14px}
 .app-guide-content h3:first-child{margin-top:4px}
 .app-guide-content p{margin:0;color:#657386;font-size:13px;line-height:1.6}
+
+
+/* Fotografie potravin a jídel */
+.food-result{display:flex!important;align-items:center;gap:12px;text-align:left}
+.food-result-image,.meal-item-image{display:block;flex:0 0 58px;width:58px;height:58px;object-fit:cover;border-radius:12px;background:#edf4f1}
+.food-result-text{display:grid;min-width:0;gap:4px}
+.food-result-text strong{line-height:1.35}
+.food-result-text small{line-height:1.35}
+.meal-item-info{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:3px 11px;min-width:0}
+.meal-item-image{grid-row:1 / span 3}
+.meal-item-info>strong,.meal-item-info>small{min-width:0;overflow-wrap:anywhere}
+.meal-item{align-items:center}
+@media(max-width:480px){
+ .food-result-image,.meal-item-image{width:52px;height:52px;flex-basis:52px;border-radius:10px}
+ .meal-item-info{grid-template-columns:52px minmax(0,1fr);gap:3px 9px}
+}

@@ -54,6 +54,15 @@ button:disabled{opacity:.55;cursor:wait;transform:none}
 .food-result small{font-weight:500;color:var(--muted)}
 .meal-form>button,.meal-form>.muted{grid-column:1/-1}
 .meal-form>.actions.full{grid-column:1/-1}
+
+/* Nenápadná rozbalovací nápověda přímo v příslušné kategorii */
+.info-help{grid-column:1/-1;border:1px solid #e4e9f2;border-radius:12px;background:#f8faff;padding:9px 11px}
+.info-help summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;color:#5a6882;font-size:12px;font-weight:700}
+.info-help summary::-webkit-details-marker{display:none}
+.info-help summary:focus-visible{outline:2px solid #788ce0;outline-offset:3px;border-radius:6px}
+.info-help-icon{display:inline-grid;place-items:center;width:20px;height:20px;flex:0 0 20px;border:1.5px solid #8190bd;border-radius:50%;color:#6678b5;font-size:13px;font-weight:800;line-height:1}
+.info-help p{margin:8px 0 1px 28px;color:#68768c;font-size:12px;line-height:1.55}
+
 .meal-list{display:grid;gap:10px}
 .meal-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:#f8f9fd;border:1px solid #edf0f6;border-left:4px solid #8b9add;border-radius:14px}
 .meal-item:nth-child(4n+2){background:#f1faf6;border-left-color:#58b993}

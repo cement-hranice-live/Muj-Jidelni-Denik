@@ -16,13 +16,13 @@ let editingActivityId = null;
 
 function productPackageImage(product){
   const candidate=product?.image_front_url||product?.image_front_small_url||product?.image_url||"";
-  return /^https?:\\/\\//i.test(candidate)?candidate:"";
+  return /^https?:\/\//i.test(candidate)?candidate:"";
 }
 function productRetailer(product){
-  const raw=[product?.stores, ...(Array.isArray(product?.stores_tags)?product.stores_tags:[])].filter(Boolean).join(" ").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+  const raw=[product?.stores, ...(Array.isArray(product?.stores_tags)?product.stores_tags:[])].filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const matches=[
-    ["BILLA",/\\bbilla\\b/], ["PENNY",/\\bpenny\\b/], ["Albert",/\\balbert\\b/],
-    ["Kaufland",/\\bkaufland\\b/], ["Lidl",/\\blidl\\b/]
+    ["BILLA",/\bbilla\b/], ["PENNY",/\bpenny\b/], ["Albert",/\balbert\b/],
+    ["Kaufland",/\bkaufland\b/], ["Lidl",/\blidl\b/]
   ].filter(([,re])=>re.test(raw)).map(([name])=>name);
   return [...new Set(matches)].join(", ");
 }

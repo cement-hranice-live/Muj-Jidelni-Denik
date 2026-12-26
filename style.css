@@ -704,57 +704,59 @@ html{scroll-padding-top:0!important}
 }
 
 
-/* Velké fotografie jídel vlevo, text přehledně vpravo */
+/* Fotografie vždy vlevo a přes celou výšku karty – sjednocení desktopu i mobilu */
 .meal-group .meal-item{
   display:grid!important;
-  grid-template-columns:minmax(112px,36%) minmax(0,1fr);
+  grid-template-columns:minmax(112px,36%) minmax(0,1fr)!important;
+  grid-template-rows:minmax(160px,auto)!important;
   align-items:stretch!important;
   gap:0!important;
-  min-height:148px;
+  min-height:160px!important;
+  height:auto!important;
   padding:0!important;
-  overflow:hidden;
+  overflow:hidden!important;
 }
-.meal-item-image{
+.meal-group .meal-item>.meal-item-image{
   display:block!important;
+  grid-column:1!important;
+  grid-row:1!important;
+  align-self:stretch!important;
   width:100%!important;
   height:100%!important;
-  min-height:148px;
-  max-height:220px;
-  flex:none!important;
-  grid-row:auto!important;
-  object-fit:cover;
+  min-width:0!important;
+  min-height:100%!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
   border-radius:0!important;
-  background:#eaf1ed;
 }
-.meal-item-info{
+.meal-group .meal-item>.meal-item-info{
+  grid-column:2!important;
+  grid-row:1!important;
   display:flex!important;
-  min-width:0;
-  flex-direction:column;
+  min-width:0!important;
+  flex-direction:column!important;
   align-items:flex-start!important;
-  justify-content:center;
+  justify-content:center!important;
   gap:5px!important;
-  padding:12px 13px;
+  padding:12px 13px!important;
 }
-.meal-item-info>strong{font-size:14px;line-height:1.35}
-.meal-item-info>small{font-size:11px;line-height:1.45}
+.meal-item-info>strong,.meal-item-info>small{min-width:0;overflow-wrap:anywhere}
 .meal-item-info .right{
-  display:flex;
-  width:100%;
-  max-width:none!important;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:flex-start;
-  gap:7px;
-  margin-top:4px;
-  text-align:left!important;
-  white-space:normal!important;
+  display:flex;width:100%;max-width:none!important;flex-wrap:wrap;
+  align-items:center;justify-content:flex-start;gap:7px;margin-top:4px;
+  text-align:left!important;white-space:normal!important;
 }
 .meal-item-info .right>strong{margin:0 7px 0 0!important;font-size:13px}
 .meal-item-info .right button{padding:6px 10px;font-size:11px}
 @media(max-width:480px){
-  .meal-group .meal-item{grid-template-columns:minmax(100px,36%) minmax(0,1fr);min-height:132px}
-  .meal-item-image{min-height:132px;max-height:190px}
-  .meal-item-info{padding:9px 10px;gap:4px!important}
+  .meal-group .meal-item{
+    grid-template-columns:minmax(104px,36%) minmax(0,1fr)!important;
+    grid-template-rows:minmax(148px,auto)!important;
+    min-height:148px!important;
+  }
+  .meal-group .meal-item>.meal-item-image{min-height:100%!important;max-height:none!important}
+  .meal-group .meal-item>.meal-item-info{padding:9px 10px!important;gap:4px!important}
   .meal-item-info>strong{font-size:13px}
   .meal-item-info>small{font-size:10px}
   .meal-item-info .right{gap:5px}

@@ -359,7 +359,7 @@ function renderActivities(){
   }
   $("activityEnergyTotal").textContent=kcalToKj(activityEnergyTotal());
   const foodTotals=aggregateMealNutrition(meals);
-  updateEnergyGauge(foodTotals.kcalComplete?foodTotals.kcal:null);
+  updateNutritionGauge(foodTotals);updateEnergyGauge(foodTotals.kcalComplete?foodTotals.kcal:null);
 }
 
 function historyDateRange(){
@@ -492,14 +492,23 @@ function renderHistory(mealRows,activityRows,range){
   renderHistoryLineChart("historyActivityChart",[
     {label:"Aktivita",color:"#4c83b7",values:daily.map(item=>item.minutes)}
   ],chartLabels,"min");
-  const middle=Math.ceil(daily.length/2);
-  const averageFat=items=>{const values=items.filter(item=>item.data.meals.length&&item.t.fatComplete).map(item=>item.t.fat);return values.length?{value:values.reduce((sum,value)=>sum+value,0)/values.length,days:values.length}:null;};
-  const firstFat=averageFat(daily.slice(0,middle)),secondFat=averageFat(daily.slice(middle)),trendHost=$("historyTrend");
+  const middle=Math.ceil(daily.length/2),trendHost=$("historyTrend");
+  const averageNutrient=(items,key)=>{
+    const values=items.filter(item=>item.data.meals.length&&item.t[key+"Complete"]).map(item=>item.t[key]);
+    return values.length?{value:values.reduce((sum,value)=>sum+value,0)/values.length,days:values.length}:null;
+  };
   if(trendHost){
-    trendHost.replaceChildren();const heading=document.createElement("h3");heading.textContent="Jak se jídelníček vyvíjel v tomto období";trendHost.append(heading);
-    const summary=document.createElement("p");summary.className="muted";
-    summary.textContent=firstFat&&secondFat?"Průměrný zapsaný obsah tuků: první část období "+firstFat.value.toFixed(1)+" g/den ("+firstFat.days+" dní s úplnými údaji), druhá část "+secondFat.value.toFixed(1)+" g/den ("+secondFat.days+" dní). Jde o popis vývoje záznamů, ne o známku dobrého či špatného jídelníčku.":"Pro srovnání vývoje tuků zatím není dostatek dnů s úplnými údaji.";
-    trendHost.append(summary);const sources=document.createElement("div");sources.id="historyFatSources";sources.className="insight-fat-sources";trendHost.append(sources);renderFatContributors("historyFatSources",mealRows);
+    trendHost.replaceChildren();const heading=document.createElement("h3");heading.textContent="Jak se živiny vyvíjely v tomto období";trendHost.append(heading);
+    const list=document.createElement("ul");list.className="insight-trend-list";
+    [{key:"protein",label:"Bílkoviny"},{key:"carbs",label:"Sacharidy"},{key:"fat",label:"Tuky"}].forEach(item=>{
+      const first=averageNutrient(daily.slice(0,middle),item.key),second=averageNutrient(daily.slice(middle),item.key),row=document.createElement("li"),label=document.createElement("span"),value=document.createElement("strong");
+      label.textContent=item.label;
+      value.textContent=first&&second?first.value.toFixed(1)+" g/den → "+second.value.toFixed(1)+" g/den ("+first.days+" a "+second.days+" dní s úplnými údaji)":"Zatím nedostatek úplných údajů pro srovnání";
+      row.append(label,value);list.append(row);
+    });
+    trendHost.append(list);
+    const summary=document.createElement("p");summary.className="muted";summary.textContent="Srovnává se průměrná hodnota v první a druhé části zvoleného období. Jde o popis vývoje záznamů, ne o známku dobrého či špatného jídelníčku.";trendHost.append(summary);
+    const sources=document.createElement("div");sources.id="historyFatSources";sources.className="insight-fat-sources";trendHost.append(sources);renderFatContributors("historyFatSources",mealRows);
   }
   $("historyPeriodLabel").textContent=range.start+" až "+range.end;
 }
@@ -698,7 +707,7 @@ async function loadPersonalSettings(){
 async function savePersonalSettings(){
  personalSettings=normalizePersonalSettings({focus:$("personalFocus").value,goals:[...($("goalMeals").checked?["meals"]:[]),...($("goalActivity").checked?["activity"]:[])]});
  try{localStorage.setItem(settingsStorageKey(),JSON.stringify(personalSettings));}catch(error){}
- updateGoalHint();renderCalendar();
+ updateGoalHint();renderCalendar();totals();
  if(!client||!currentUser){$("goalSettingsStatus").textContent="Nastavení čeká na přihlášení.";return;}
  if(!personalSettingsCloudReady){$("goalSettingsStatus").textContent="Nastavení je uloženo v tomto zařízení. Cloud se nepodařilo ověřit, proto zatím neodesílám změny.";return;}
  $("goalSettingsStatus").textContent="Synchronizuji nastavení s účtem…";

@@ -78,6 +78,38 @@ function updateNutrientMood(id,key,t){
   const label=document.createElement("span");label.textContent=result.label;element.append(label);
   element.setAttribute("aria-label",result.label);
 }
+function renderFatContributors(hostId,entries){
+  const host=$(hostId);if(!host)return;host.replaceChildren();
+  const known=entries.map(item=>({name:item.food_name||"Neznámá potravina",fat:sourceNumber(item.fat_g)})).filter(item=>item.fat!==null);
+  const total=known.reduce((sum,item)=>sum+item.fat,0),grouped=new Map();
+  known.forEach(item=>grouped.set(item.name,(grouped.get(item.name)||0)+item.fat));
+  const heading=document.createElement("h3");heading.textContent="Potraviny s největším příspěvkem k celkovým tukům";host.append(heading);
+  if(!known.length||total<=0){const empty=document.createElement("p");empty.className="muted";empty.textContent="Zatím nejsou dostupné úplné údaje o tucích v zapsaných jídlech.";host.append(empty);}
+  else{
+    const list=document.createElement("ol");list.className="insight-food-list";
+    [...grouped.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([name,fat])=>{
+      const item=document.createElement("li"),label=document.createElement("span"),value=document.createElement("strong");
+      label.textContent=name;value.textContent=fat.toFixed(1)+" g · "+Math.round(fat/total*100)+" % známých tuků";item.append(label,value);list.append(item);
+    });host.append(list);
+  }
+  const keys=["saturated_fat_g","monounsaturated_fat_g","polyunsaturated_fat_g"];
+  const hasTypes=entries.some(item=>keys.some(key=>sourceNumber(item[key])!==null));
+  const note=document.createElement("p");note.className="muted insight-note";
+  if(hasTypes){
+    const labels=["Nasycené","Mononenasycené","Polynenasycené"];
+    note.textContent=keys.map((key,i)=>labels[i]+" "+entries.reduce((sum,item)=>sum+(sourceNumber(item[key])||0),0).toFixed(1)+" g").join(" · ")+".";
+  }else note.textContent="Rozlišení nasycených a nenasycených tuků zatím není v databázi jídel uloženo. Pořadí vychází pouze z celkového množství tuků.";
+  host.append(note);
+}
+function renderNutritionInsights(t){
+  const host=$("nutritionInsights");if(!host)return;host.replaceChildren();
+  const title=document.createElement("h3");title.textContent="Co ukazuje dnešní jídelníček";host.append(title);
+  const status=document.createElement("p");status.className="muted";
+  if(!t?.count)status.textContent="Po zapsání jídel se zde zobrazí přehled potravin a úplnosti výživových údajů.";
+  else{const complete=["kcal","protein","carbs","fat"].filter(key=>t[key+"Complete"]).length;status.textContent="Hlavní údaje (energie, bílkoviny, sacharidy a tuky) jsou úplné u "+complete+" ze 4 sledovaných oblastí. Chybějící hodnoty se nepovažují za nulu.";}
+  host.append(status);const foods=document.createElement("div");foods.id="dailyFatSources";foods.className="insight-fat-sources";host.append(foods);renderFatContributors("dailyFatSources",meals);
+}
+
 function totals(){
   const t=aggregateMealNutrition(meals);
   const energy=kcalToKj(t.kcal)+(t.kcalCount<t.count?"*":"");
@@ -95,6 +127,7 @@ function totals(){
   updateNutrientMood("fatMood","fat",t);
   updateNutrientMood("fiberMood","fiber",t);
   updateNutritionGauge(t);
+  renderNutritionInsights(t);
   updateEnergyGauge(t.kcalComplete?t.kcal:null);
 }
 function evaluateDailyBalance(t,expenditure){
@@ -127,26 +160,25 @@ function evaluateDailyBalance(t,expenditure){
   return {state:"outside",message:"Denní bilance je mimo orientační rozmezí. Zkontroluj záznamy, porce i zaznamenané aktivity."};
 }
 function updateNutritionGauge(t){
-  const ring=document.querySelector(".gauge-status-ring");
-  const label=$("nutritionGaugeStatus");
+  const ring=document.querySelector(".gauge-status-ring"),label=$("nutritionGaugeStatus");
   if(!ring||!label)return;
-  // Výdej zahrnuje běžnou aktivitu z profilu i samostatně zaznamenané aktivity.
-  // Odhad osobní energetické bilance je dostupný pouze pro dospělý profil.
-  const base=profile?estimateDailyEnergy(profile):null;
-  const expenditure=base===null?null:base+activityEnergyTotal();
-  const result=evaluateDailyBalance(t,expenditure);
-  const styles={
-    good:{color:"#249b69",text:"#207b58"},
-    near:{color:"#e0bd35",text:"#96751b"},
-    warning:{color:"#e58a32",text:"#a96c20"},
-    outside:{color:"#d84b4b",text:"#b33c3c"},
-    partial:{color:"#e0a13b",text:"#a96c20"},
-    missing:{color:"#b8becb",text:"#788196"}
-  };
-  const style=styles[result.state]||styles.missing;
-  ring.style.setProperty("stroke",style.color,"important");
-  label.textContent=result.message;
-  label.style.color=style.text;
+  const focus=personalSettings?.focus||"regularity";
+  const mealTypes=new Set(meals.map(item=>item.meal_type));
+  const distinctFoods=new Set(meals.map(item=>(item.food_name||"").trim().toLocaleLowerCase("cs")).filter(Boolean));
+  const minutes=activities.reduce((sum,item)=>sum+(Number(item.duration_minutes)||0),0);
+  const fields=["kcal","protein","carbs","fat"],completeCount=fields.filter(key=>t?.[key+"Complete"]).length;
+  const complete=!!t?.count&&completeCount===fields.length;
+  let message="";
+  if(!t?.count)message="Zatím nemáš zapsaná jídla. Po přidání záznamů se zde zobrazí přehled podle tvého osobního zaměření.";
+  else if(focus==="regularity"){
+    const categories=["Snídaně","Svačina","Oběd","Odpolední svačina","Večeře","2. večeře"],logged=categories.filter(type=>mealTypes.has(type));
+    message="Pravidelnost: zapsáno "+logged.length+" ze 6 kategorií jídel. "+(logged.length?"Zaznamenané: "+logged.join(", ")+". ":"")+(complete?"Hlavní výživové údaje u jídel jsou vyplněné.":"U části jídel chybí některé výživové údaje.");
+  }else if(focus==="variety")message="Pestrost: dnes máš zaznamenáno "+distinctFoods.size+" různých "+(distinctFoods.size===1?"potravinu":distinctFoods.size>=2&&distinctFoods.size<=4?"potraviny":"potravin")+". Přehled ukazuje pouze zapsané názvy, nehodnotí automaticky jejich kvalitu. "+(complete?"Hlavní výživové údaje jsou vyplněné.":"U části jídel chybí některé výživové údaje.");
+  else if(focus==="fitness")message="Kondice a pohyb: dnes máš zaznamenáno "+activities.length+" "+(activities.length===1?"aktivitu":"aktivity")+" v délce "+minutes+" min. Jídla a jejich živiny můžeš sledovat vedle pohybových záznamů.";
+  else message="Přehled návyků: dnes máš zaznamenáno "+t.count+" "+(t.count===1?"jídlo":t.count>=2&&t.count<=4?"jídla":"jídel")+". Hlavní výživové údaje jsou "+completeCount+" ze 4 položek úplné.";
+  const state=!t?.count?"missing":complete?"good":"partial";
+  const styles={good:{color:"#249b69",text:"#207b58"},partial:{color:"#e0a13b",text:"#a96c20"},missing:{color:"#b8becb",text:"#788196"}},style=styles[state];
+  ring.style.setProperty("stroke",style.color,"important");label.textContent=message;label.style.color=style.text;
 }
 
 function basalEnergy(p){
@@ -460,6 +492,15 @@ function renderHistory(mealRows,activityRows,range){
   renderHistoryLineChart("historyActivityChart",[
     {label:"Aktivita",color:"#4c83b7",values:daily.map(item=>item.minutes)}
   ],chartLabels,"min");
+  const middle=Math.ceil(daily.length/2);
+  const averageFat=items=>{const values=items.filter(item=>item.data.meals.length&&item.t.fatComplete).map(item=>item.t.fat);return values.length?{value:values.reduce((sum,value)=>sum+value,0)/values.length,days:values.length}:null;};
+  const firstFat=averageFat(daily.slice(0,middle)),secondFat=averageFat(daily.slice(middle)),trendHost=$("historyTrend");
+  if(trendHost){
+    trendHost.replaceChildren();const heading=document.createElement("h3");heading.textContent="Jak se jídelníček vyvíjel v tomto období";trendHost.append(heading);
+    const summary=document.createElement("p");summary.className="muted";
+    summary.textContent=firstFat&&secondFat?"Průměrný zapsaný obsah tuků: první část období "+firstFat.value.toFixed(1)+" g/den ("+firstFat.days+" dní s úplnými údaji), druhá část "+secondFat.value.toFixed(1)+" g/den ("+secondFat.days+" dní). Jde o popis vývoje záznamů, ne o známku dobrého či špatného jídelníčku.":"Pro srovnání vývoje tuků zatím není dostatek dnů s úplnými údaji.";
+    trendHost.append(summary);const sources=document.createElement("div");sources.id="historyFatSources";sources.className="insight-fat-sources";trendHost.append(sources);renderFatContributors("historyFatSources",mealRows);
+  }
   $("historyPeriodLabel").textContent=range.start+" až "+range.end;
 }
 function kcalToNumber(value){

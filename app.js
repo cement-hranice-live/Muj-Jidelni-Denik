@@ -164,7 +164,7 @@ function estimateDailyEnergy(p){
   return bmr*safeFactor;
 }
 function activityEnergyTotal(){
-  return activities.reduce((sum,a)=>sum+(Number(a.energy_kcal)||0),0);
+  return activities.reduce((sum,a)=>sum+(activityTypes[a.activity_type]?.trackOnly?0:(Number(a.energy_kcal)||0)),0);
 }
 function updateEnergyGauge(actual){
   const base=profile?estimateDailyEnergy(profile):null;
@@ -270,6 +270,17 @@ const activityTypes={
   tennis:{label:"Tenis",met:7.3},basketball:{label:"Basketbal",met:6.5},
   handball:{label:"Házená",met:8},football:{label:"Fotbal",met:7},
   skating:{label:"Bruslení",met:7},other:{label:"Jiný sport / pohyb",met:4},
+  treadmill_run:{label:"Běžecký pás",trackOnly:true},
+  treadmill_walk:{label:"Chodící pás",trackOnly:true},
+  dumbbells:{label:"Činky",trackOnly:true},
+  strength_machines:{label:"Posilovací stroje",trackOnly:true},
+  bench_press:{label:"Bench press",trackOnly:true},
+  squats:{label:"Dřepy",trackOnly:true},
+  pull_ups:{label:"Přítahy a shyby",trackOnly:true},
+  push_ups:{label:"Kliky",trackOnly:true},
+  circuit_training:{label:"Kruhový trénink",trackOnly:true},
+  bodyweight:{label:"Cvičení s vlastní vahou",trackOnly:true},
+  vibration_platform:{label:"Vibrační plošina",trackOnly:true},
   ironing:{label:"Žehlení",met:2.3},vacuuming:{label:"Vysávání",met:3.3},
   mopping:{label:"Vytírání podlahy",met:3.5},cleaning:{label:"Běžný úklid",met:3.3},
   windows:{label:"Mytí oken",met:3.2},cooking:{label:"Vaření",met:2.5},
@@ -277,14 +288,22 @@ const activityTypes={
   stairs:{label:"Chůze do schodů",met:6},other_home:{label:"Jiná domácí činnost",met:3}
 };
 function estimateActivityKcal(type,minutes){
+  if(activityTypes[type]?.trackOnly)return 0;
   const weight=Number(profile?.weight_kg)||0;
   const met=activityTypes[type]?.met||4;
   if(!(weight>0&&minutes>0))return 0;
   return Math.round((met-1)*weight*minutes/60);
 }
 function refreshActivityEstimate(){
+  const type=$("activityType").value;
   const minutes=Number($("activityDuration").value)||0;
-  const kcal=estimateActivityKcal($("activityType").value,minutes);
+  if(activityTypes[type]?.trackOnly){
+    $("activityEstimate").textContent=minutes>0
+      ?"Tato aktivita se uloží podle druhu a délky trvání, bez energetického odhadu."
+      :"U této aktivity se eviduje pouze druh a délka trvání.";
+    return;
+  }
+  const kcal=estimateActivityKcal(type,minutes);
   $("activityEstimate").textContent=profile&&minutes>0?"Orientační výdej: "+kcalToKj(kcal)+" kJ":"Pro odhad výdeje nejprve vyplň profil a dobu aktivity.";
 }
 function renderActivities(){
@@ -300,7 +319,7 @@ function renderActivities(){
       const meta=document.createElement("small");meta.textContent=Number(a.duration_minutes)+" min";
       info.append(title,meta);
       const right=document.createElement("div");right.className="activity-actions";
-      const energy=document.createElement("strong");energy.textContent=kcalToKj(a.energy_kcal)+" kJ";
+      const energy=document.createElement("strong");energy.textContent=activityTypes[a.activity_type]?.trackOnly?"Bez energetického odhadu":kcalToKj(a.energy_kcal)+" kJ";
       const edit=document.createElement("button");edit.type="button";edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editActivity(a));
       const del=document.createElement("button");del.type="button";del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteActivity(a.id));
       right.append(energy,edit,del);row.append(info,right);list.append(row);
@@ -499,8 +518,9 @@ $("activityForm").addEventListener("submit",async e=>{
   if(!client||!currentUser)return;
   const type=$("activityType").value,minutes=Number($("activityDuration").value);
   if(!activityTypes[type]||!(minutes>0&&minutes<=1440)){ $("activityStatus").textContent="Zkontroluj typ aktivity a délku v minutách.";return; }
-  if(!profile){$("activityStatus").textContent="Nejprve vyplň profil, aby šlo odhadnout výdej.";return;}
-  const energy=estimateActivityKcal(type,minutes);
+  const trackOnly=!!activityTypes[type].trackOnly;
+  if(!trackOnly&&!profile){$("activityStatus").textContent="Nejprve vyplň profil, aby šlo odhadnout výdej.";return;}
+  const energy=trackOnly?0:estimateActivityKcal(type,minutes);
   const payload={user_id:currentUser.id,activity_date:dateValue(),activity_type:type,duration_minutes:minutes,energy_kcal:energy};
   $("saveActivityBtn").disabled=true;
   $("activityStatus").textContent="Ukládám aktivitu…";

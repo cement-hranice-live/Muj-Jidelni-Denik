@@ -181,6 +181,16 @@
                 <option value="handball">Házená</option><option value="football">Fotbal</option>
                 <option value="skating">Bruslení</option><option value="other">Jiný sport / pohyb</option>
               </optgroup>
+              <optgroup label="Posilovna a fitness">
+                <option value="dumbbells">Činky</option><option value="strength_machines">Posilovací stroje</option>
+                <option value="bench_press">Bench press</option><option value="squats">Dřepy</option>
+                <option value="pull_ups">Přítahy a shyby</option><option value="push_ups">Kliky</option>
+                <option value="circuit_training">Kruhový trénink</option><option value="bodyweight">Cvičení s vlastní vahou</option>
+              </optgroup>
+              <optgroup label="Pásy a fitness zařízení">
+                <option value="treadmill_run">Běžecký pás</option><option value="treadmill_walk">Chodící pás</option>
+                <option value="vibration_platform">Vibrační plošina</option>
+              </optgroup>
               <optgroup label="Domácí a běžné činnosti">
                 <option value="ironing">Žehlení</option><option value="vacuuming">Vysávání</option>
                 <option value="mopping">Vytírání podlahy</option><option value="cleaning">Běžný úklid</option>
@@ -191,17 +201,17 @@
             </select>
           </label>
           <label>Doba trvání (minuty)<input id="activityDuration" type="number" min="1" max="1440" step="1" required placeholder="Např. 45"></label>
-          <p id="activityEstimate" class="activity-estimate full">Orientační výdej se vypočítá podle profilu a délky aktivity.</p>
+          <p id="activityEstimate" class="activity-estimate full">Orientační údaj se zobrazí podle druhu aktivity; u vybraných aktivit se eviduje pouze délka.</p>
           <div class="actions full"><button type="submit" class="primary" id="saveActivityBtn">Uložit aktivitu</button><button type="button" class="secondary" id="cancelActivityBtn" hidden>Zrušit úpravu</button><span id="activityStatus" class="muted" aria-live="polite"></span></div>
         </form>
         <div class="activity-list-heading"><h3>Aktivity za vybraný den</h3><strong id="activityEnergyTotal">0</strong><small>kJ</small></div>
         <div id="activityList" class="activity-list"><p class="muted">Pro tento den zatím nejsou zaznamenané aktivity.</p></div>
-        <p class="activity-note">Výdej z aktivity je orientační odhad podle délky, druhu pohybu a hmotnosti v profilu. Pro omezení dvojího započítání se denní základ počítá jako klidový metabolismus × 1,2 a zaznamenané aktivity se přičítají zvlášť.</p>
+        <p class="activity-note">U vybraných aktivit se zaznamenává pouze druh a délka trvání bez energetického odhadu. U ostatních aktivit zůstává dosavadní orientační evidence zachována.</p>
       </section>
     </section>
     <footer>Soukromý přehled jídel a živin.<br><small>Zdroje nutričních údajů: <a href="https://kcalori.cz/data" target="_blank" rel="noopener">kCalori</a> a <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL 1.0) · <a href="https://calortracker.com/developers" target="_blank" rel="noopener">USDA FoodData Central přes CalorTracker</a> (CC0).</small><br><small>Vyhledávání kombinuje několik bezplatných databází bez registrace. Údaje z obalů se mohou lišit.</small></footer>
   </main>
-  <script src="./app.js?v=20261226-collapsible-meals-fix-2"></script>
+  <script src="./app.js?v=20261226-gym-activities-1"></script>
   <script src="./custom-select.js?v=20261225-custom-menus-1"></script>
 </body>
 </html>

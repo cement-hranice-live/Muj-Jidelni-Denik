@@ -1399,7 +1399,7 @@ function renderCustomFoods(){
   });
 }
 function useCustomFood(food){
-  editingMealId=null;
+  selectedProduct=null;editingCustomFoodId=null;editingMealId=null;
   $("mealFormTitle").textContent="Přidat vlastní jídlo";
   $("mealFormEyebrow").textContent="MOJE VLASTNÍ JÍDLO";
   $("foodName").value=food.name;
@@ -1419,7 +1419,7 @@ function useCustomFood(food){
   $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function editCustomFood(food){
-  editingCustomFoodId=food.id;
+  selectedProduct=null;editingCustomFoodId=food.id;
   $("foodName").value=food.name;
   $("quantityUnit").value=food.basis_unit||"g";
   $("quantity").value=food.basis_unit==="ks"?1:100;
@@ -1486,7 +1486,6 @@ async function deleteCustomFood(id){
   await loadCustomFoods();
 }
 $("saveCustomFoodBtn").addEventListener("click",saveCustomFood);
-$("mealForm").addEventListener("input",()=>{if(editingCustomFoodId)cancelCustomFoodEdit();});
 
 async function deleteMeal(id){
   if(!client||!currentUser)return;

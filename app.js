@@ -1052,20 +1052,31 @@ async function searchOpenFoodFacts(term){
 }
 function foodResultScore(p,query=""){
   const norm=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").trim();
-  const name=norm([p.product_name,p._sourceName].filter(Boolean).join(" "));
+  const name=norm(p.product_name||"");
+  const sourceName=norm(p._sourceName||"");
   const brand=norm(p.brands||"");
   const q=norm(query);
   const prepared=/(pizza|burger|hamburger|sandwich|sendvic|soup|polevka|sauce|omacka|ketchup|hummus|salad|salat|ready meal|hotove jidlo|with cheese|with sauce|flavoured|flavored|seasoned|breaded|obalovane|canned|konzerva|pickled|nakladan|instant|protein bar|tycinka)/i.test(name);
-  const raw=/\b(raw|uncooked|fresh|syrovy|syrove|syrova)\b/i.test(name);
+  const raw=/\b(raw|uncooked|fresh|syrovy|syrove|syrova|surovina)\b/i.test(name);
   const cooked=/\b(cooked|boiled|baked|roasted|grilled|vareny|varena|peceny|pecena)\b/i.test(name);
-  const exact=q&&name.includes(q)?24:0;
-  return (p._generic?55:0)
-    +(p.source_label?.startsWith("kCalori")?18:0)
-    +(raw?24:0)+(cooked?3:0)
-    +exact-(prepared?85:0)
-    -(brand?24:0)
-    +(p.source_label==="Open Food Facts"?-8:0)
-    +(p._csName?4:0)+(p._czCountry?3:0)+(p._odhad?-5:0);
+  const exact=q&&name===q?42:(q&&name.startsWith(q+" ")?30:(q&&name.includes(q)?18:0));
+  const czechRecipe=p.source_label==="Česká jídla · orientační receptura";
+  const czechCatalog=p.source_label?.startsWith("kCalori");
+  // České názvy a výrobky určené pro český trh mají přednost před zahraničními
+  // generickými databázemi; samotná lokalizace anglického názvu nestačí.
+  return (czechRecipe?120:0)
+    +(p._csName?48:0)
+    +(p._czCountry?38:0)
+    +(czechCatalog?34:0)
+    +(p._generic?8:0)
+    +(raw?22:0)+(cooked?2:0)
+    +exact
+    +(Number(p._searchScore)||0)
+    -(prepared?58:0)
+    -(brand?18:0)
+    +(p.source_label==="Open Food Facts"?0:0)
+    -(p._odhad&&!czechRecipe?5:0)
+    -(sourceName&&!name.includes(sourceName)?0:0);
 }
 const czechPreparedFoods=[
 {name:"Obložený chlebíček se šunkou",aliases:["oblozeny chlebicek","chlebicek","sunkovy chlebicek","chlebicek se sunkou"],kcal:255,protein:9,carbs:25,fat:13,fiber:1},
@@ -1091,7 +1102,7 @@ async function searchFood(){
   const term=$("foodSearch").value.trim();
   if(term.length<2){$("searchStatus").textContent="Zadej alespoň dva znaky.";return;}
   $("searchFoodBtn").disabled=true;
-  $("searchStatus").textContent="Hledám nejprve základní potraviny a suroviny ve více bezplatných databázích…";
+  $("searchStatus").textContent="Hledám české potraviny a suroviny přednostně, poté doplním zahraniční databáze…";
   $("foodResults").hidden=true;selectedProduct=null;
   const searchTerms=foodSearchTerms(term);
   const jobs=searchTerms.flatMap(query=>[
@@ -1142,7 +1153,7 @@ async function searchFood(){
   const found=[...unique.values()].sort((a,b)=>foodResultScore(b,term)-foodResultScore(a,term));
   renderFoodResults(found);
   if(found.length){
-    $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+ "Základní suroviny mají přednost; hotové a značkové výrobky jsou řazeny níže. U balených výrobků ověř údaje podle obalu.";
+    $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+ "České názvy a výrobky pro český trh mají přednost; zahraniční obecné databáze následují. U balených výrobků ověř údaje podle obalu.";
     $("searchFoodBtn").disabled=false;
   }else{
     $("searchStatus").textContent="Nic vhodného jsme nenašli. "+(errors.length?"Nedostupné zdroje: "+errors.join(", ")+". ":"")+"Zkus jiný název nebo údaje vyplň ručně.";

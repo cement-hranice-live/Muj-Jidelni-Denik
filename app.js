@@ -267,7 +267,7 @@ function renderMeals(){
       const itemEnergy=document.createElement("strong");itemEnergy.textContent=kcalToKj(m.energy_kcal)+" kJ";
       const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
       const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
-      left.classList.add("meal-item-info");left.append(foodImage,foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);row.append(left,right);content.append(row);
+      left.classList.add("meal-item-info");left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);left.append(right);row.append(foodImage,left);content.append(row);
     });
     if(legacyGroup)group.classList.add("meal-group-legacy");
     group.append(heading,content);list.append(group);
@@ -964,7 +964,7 @@ function renderFoodResults(products){
     const btn=document.createElement("button");btn.type="button";btn.className="food-result";
     const image=document.createElement("img");image.className="food-result-image";image.alt="";image.loading="lazy";image.src=product.image_front_small_url||product.image_url||foodImageForName(product.product_name);image.onerror=()=>{image.onerror=null;image.src=foodImageForName(product.product_name);};
     const name=document.createElement("strong");name.textContent=product.product_name||"Neznámý výrobek";
-    const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity,product.source_label,product._odhad?"ORIENTAČNÍ ODHAD":""].filter(Boolean).join(" · ")||"Bez značky";
+    const brand=document.createElement("small");brand.textContent=[product.brands,product.quantity].filter(Boolean).join(" · ");
     const textWrap=document.createElement("span");textWrap.className="food-result-text";textWrap.append(name,brand);btn.append(image,textWrap);
     btn.addEventListener("click",async()=>{
       selectedProduct=product;$("pieceWeight").value=product._pieceWeight||"";if(product._liquid)$("quantityUnit").value="ml";
@@ -1257,10 +1257,10 @@ async function searchFood(){
   const found=[...unique.values()].sort((a,b)=>foodResultScore(b,produceQuery)-foodResultScore(a,produceQuery));
   renderFoodResults(found);
   if(found.length){
-    $("searchStatus").textContent="Výsledky z: "+[...new Set(found.map(p=>p.source_label))].join(", ")+". "+(errors.length?"Některé zdroje nebyly dostupné: "+errors.join(", ")+". ":"")+ "České názvy a výrobky pro český trh mají přednost; zahraniční obecné databáze následují. U balených výrobků ověř údaje podle obalu.";
+    $("searchStatus").textContent="České názvy a výrobky pro český trh mají přednost. U balených výrobků ověř údaje podle obalu.";
     $("searchFoodBtn").disabled=false;
   }else{
-    $("searchStatus").textContent="Nic vhodného jsme nenašli. "+(errors.length?"Nedostupné zdroje: "+errors.join(", ")+". ":"")+"Zkus jiný název nebo údaje vyplň ručně.";
+    $("searchStatus").textContent="Nic vhodného jsme nenašli. Zkus jiný název nebo údaje vyplň ručně.";
     $("searchFoodBtn").disabled=false;
   }
 }

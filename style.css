@@ -702,3 +702,61 @@ html{scroll-padding-top:0!important}
  .food-result-image,.meal-item-image{width:52px;height:52px;flex-basis:52px;border-radius:10px}
  .meal-item-info{grid-template-columns:52px minmax(0,1fr);gap:3px 9px}
 }
+
+
+/* Velké fotografie jídel vlevo, text přehledně vpravo */
+.meal-group .meal-item{
+  display:grid!important;
+  grid-template-columns:minmax(112px,36%) minmax(0,1fr);
+  align-items:stretch!important;
+  gap:0!important;
+  min-height:148px;
+  padding:0!important;
+  overflow:hidden;
+}
+.meal-item-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:148px;
+  max-height:220px;
+  flex:none!important;
+  grid-row:auto!important;
+  object-fit:cover;
+  border-radius:0!important;
+  background:#eaf1ed;
+}
+.meal-item-info{
+  display:flex!important;
+  min-width:0;
+  flex-direction:column;
+  align-items:flex-start!important;
+  justify-content:center;
+  gap:5px!important;
+  padding:12px 13px;
+}
+.meal-item-info>strong{font-size:14px;line-height:1.35}
+.meal-item-info>small{font-size:11px;line-height:1.45}
+.meal-item-info .right{
+  display:flex;
+  width:100%;
+  max-width:none!important;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:7px;
+  margin-top:4px;
+  text-align:left!important;
+  white-space:normal!important;
+}
+.meal-item-info .right>strong{margin:0 7px 0 0!important;font-size:13px}
+.meal-item-info .right button{padding:6px 10px;font-size:11px}
+@media(max-width:480px){
+  .meal-group .meal-item{grid-template-columns:minmax(100px,36%) minmax(0,1fr);min-height:132px}
+  .meal-item-image{min-height:132px;max-height:190px}
+  .meal-item-info{padding:9px 10px;gap:4px!important}
+  .meal-item-info>strong{font-size:13px}
+  .meal-item-info>small{font-size:10px}
+  .meal-item-info .right{gap:5px}
+  .meal-item-info .right button{padding:5px 8px;font-size:10px}
+}

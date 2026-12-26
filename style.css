@@ -689,7 +689,7 @@ html{scroll-padding-top:0!important}
 
 
 /* Fotografie potravin a jídel */
-.food-result{display:flex!important;align-items:center;gap:12px;text-align:left}
+.food-result{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;text-align:left!important;width:100%;min-width:0}
 .food-result-image,.meal-item-image{display:block;flex:0 0 58px;width:58px;height:58px;object-fit:cover;border-radius:12px;background:#edf4f1}
 .food-result-text{display:grid;min-width:0;gap:4px}
 .food-result-text strong{line-height:1.35}

@@ -668,3 +668,16 @@ html{scroll-padding-top:104px}
     scroll-margin-top:180px;
   }
 }
+
+
+/* Po kliknutí na navigaci zobrazit obsah těsně pod pevnou lištou */
+html{scroll-padding-top:98px}
+#overviewSection,#mealSection,#mealListSection,#calendarSection,#activitySection,#historySection,#profilePanel{
+  scroll-margin-top:98px;
+}
+@media(max-width:680px){
+  html{scroll-padding-top:164px}
+  #overviewSection,#mealSection,#mealListSection,#calendarSection,#activitySection,#historySection,#profilePanel{
+    scroll-margin-top:164px;
+  }
+}

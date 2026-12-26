@@ -287,7 +287,14 @@ function renderMeals(){
       const itemEnergy=document.createElement("strong");itemEnergy.textContent=kcalToKj(m.energy_kcal)+" kJ";
       const edit=document.createElement("button");edit.className="edit";edit.textContent="Upravit";edit.addEventListener("click",()=>editMeal(m));
       const del=document.createElement("button");del.className="delete";del.textContent="Smazat";del.addEventListener("click",()=>deleteMeal(m.id));
-      left.classList.add("meal-item-info");left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);left.append(right);row.append(foodImage,left);content.append(row);
+      left.classList.add("meal-item-info");left.append(foodTitle,meta,nutrition);right.append(itemEnergy,edit,del);left.append(right);
+      // Nastavení přímo na prvcích: nezávisí na pořadí ani přebíjení CSS pravidel.
+      const important=(el,prop,value)=>el.style.setProperty(prop,value,"important");
+      important(row,"display","grid");important(row,"grid-template-columns","minmax(96px,34%) minmax(0,1fr)");important(row,"grid-template-rows","minmax(140px,auto)");important(row,"align-items","stretch");important(row,"gap","0");important(row,"min-height","140px");important(row,"padding","0");important(row,"overflow","hidden");
+      important(foodImage,"display","block");important(foodImage,"grid-column","1");important(foodImage,"grid-row","1");important(foodImage,"width","100%");important(foodImage,"height","100%");important(foodImage,"min-height","100%");important(foodImage,"max-height","none");important(foodImage,"object-fit","cover");important(foodImage,"border-radius","0");important(foodImage,"align-self","stretch");
+      important(left,"display","flex");important(left,"grid-column","2");important(left,"grid-row","1");important(left,"min-width","0");important(left,"flex-direction","column");important(left,"align-items","flex-start");important(left,"justify-content","center");important(left,"padding","9px 10px");important(left,"gap","4px");
+      important(right,"display","flex");important(right,"width","100%");important(right,"max-width","100%");important(right,"flex-wrap","wrap");important(right,"align-items","center");important(right,"justify-content","flex-start");important(right,"text-align","left");important(right,"white-space","normal");important(right,"gap","5px");
+      row.append(foodImage,left);content.append(row);
     });
     if(legacyGroup)group.classList.add("meal-group-legacy");
     group.append(heading,content);list.append(group);

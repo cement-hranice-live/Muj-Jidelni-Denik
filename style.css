@@ -567,3 +567,15 @@ select.native-select-hidden{display:none!important}
 .custom-select-check{width:20px;flex:0 0 20px;color:#24866e;font-size:17px;font-weight:850;text-align:center}
 @keyframes custom-select-in{from{opacity:0;transform:translateY(4px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.custom-select-popup,.custom-select-arrow{animation:none;transition:none}}
+
+
+/* Rozbalovací skupiny jídel během dne */
+.meal-group-toggle{width:100%;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.meal-group-toggle:focus-visible{outline:3px solid #6c86c9;outline-offset:-3px}
+.meal-group-title{display:block;min-width:0}
+.meal-group-name{display:block;margin:0;color:#34436b;font-size:15px;font-weight:700}
+.meal-group-heading-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.meal-group-chevron{display:inline-block;color:#66749a;font-size:22px;line-height:1;transition:transform .2s ease}
+.meal-group.is-expanded .meal-group-chevron{transform:rotate(180deg)}
+.meal-group-content{padding-bottom:1px}
+.meal-group-content[hidden]{display:none}

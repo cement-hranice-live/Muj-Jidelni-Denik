@@ -20,7 +20,7 @@ function extractFunction(name) {
   throw new Error(`Could not extract ${name}`);
 }
 
-const context = { activities: [] };
+const context = { activities: [], activityTypes: {} };
 vm.createContext(context);
 for (const name of ["basalEnergy", "estimateDailyEnergy", "activityEnergyTotal"]) {
   vm.runInContext(extractFunction(name), context);

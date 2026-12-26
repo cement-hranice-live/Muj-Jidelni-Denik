@@ -14,40 +14,53 @@ let editingActivityId = null;
 
 
 function foodImageForName(name){
-  const value=(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs");
-  // Přesné fotografie tradičních českých jídel mají přednost před obecnými kategoriemi.
-  const exact=[
+  const value=(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs").replace(/[^a-z0-9]+/g," ").trim();
+  // Jeden centrální obrázek pro všechny názvové varianty stejného jídla.
+  // Specifická česká jídla mají přednost před obecnými skupinami surovin.
+  const dishes=[
     {match:/svickova/,url:"https://upload.wikimedia.org/wikipedia/commons/1/1f/Sv%C3%AD%C4%8Dkov%C3%A1_s_knedl%C3%ADky.jpg"},
     {match:/rizek|schnitzel/,url:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Schnitzel_platter.jpg"},
     {match:/gulas/,url:"https://upload.wikimedia.org/wikipedia/commons/4/4c/Hospodsky_gulasek.jpg"},
-    {match:/chlebicek|jednohubk/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Open_sandwiches_2014_CR_1.jpg/1280px-Open_sandwiches_2014_CR_1.jpg"},
     {match:/smazeny syr|smazak/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/SMAZENY_SYR_2020.jpg/1280px-SMAZENY_SYR_2020.jpg"},
+    {match:/smazeny kvetak|smazeny kvetacek/,url:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=900&h=650&fit=crop"},
+    {match:/chlebicek|jednohubk|oblozeny chleb/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Open_sandwiches_2014_CR_1.jpg/1280px-Open_sandwiches_2014_CR_1.jpg"},
     {match:/aspik/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Oblo%C5%BEen%C3%BD_aspik_ve_form%C4%9B.jpg/1280px-Oblo%C5%BEen%C3%BD_aspik_ve_form%C4%9B.jpg"},
-    {match:/oblozene vejce|rusk[eé] vejce/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Rusk%C3%A9_vejce_dom%C3%A1c%C3%AD_v%C3%BDroba_10.jpg/1280px-Rusk%C3%A9_vejce_dom%C3%A1c%C3%AD_v%C3%BDroba_10.jpg"},
+    {match:/oblozene vejce|rusk[e]? vejce/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Rusk%C3%A9_vejce_dom%C3%A1c%C3%AD_v%C3%BDroba_10.jpg/1280px-Rusk%C3%A9_vejce_dom%C3%A1c%C3%AD_v%C3%BDroba_10.jpg"},
     {match:/vlassky salat/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Vla%C5%A1sk%C3%BD_sal%C3%A1t_oblo%C5%BEen%C3%BD_01.jpg/1280px-Vla%C5%A1sk%C3%BD_sal%C3%A1t_oblo%C5%BEen%C3%BD_01.jpg"},
     {match:/bramborovy salat/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Bramborov%C3%BD_sal%C3%A1t_-_detail.jpg/1280px-Bramborov%C3%BD_sal%C3%A1t_-_detail.jpg"},
     {match:/vajecna pomazanka/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Vaje%C4%8Dn%C3%A1_pomaz%C3%A1nka_v_misce_I.jpg/1280px-Vaje%C4%8Dn%C3%A1_pomaz%C3%A1nka_v_misce_I.jpg"},
     {match:/tlacenka/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Tla%C4%8Denka_s_cibul%C3%AD%2C_octem_a_pep%C5%99em_06.jpg/1280px-Tla%C4%8Denka_s_cibul%C3%AD%2C_octem_a_pep%C5%99em_06.jpg"},
     {match:/utopenec|utopenci/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Utopenci.jpeg/1280px-Utopenci.jpeg"},
     {match:/koprova omacka/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Koprov%C3%A1_om%C3%A1%C4%8Dka_s_vejcem_a_va%C5%99en%C3%BDm_bramborem_-_detail.jpg/1280px-Koprov%C3%A1_om%C3%A1%C4%8Dka_s_vejcem_a_va%C5%99en%C3%BDm_bramborem_-_detail.jpg"},
-    {match:/rajska omacka/,url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Hov%C4%9Bz%C3%AD_maso%2C_rajsk%C3%A1_om%C3%A1%C4%8Dka%2C_houskov%C3%A9_knedl%C3%ADky.jpg/1280px-Hov%C4%9Bz%C3%AD_maso%2C_rajsk%C3%A1_om%C3%A1%C4%8Dka%2C_houskov%C3%A9_knedl%C3%ADky.jpg"}
+    {match:/rajska omacka/,url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Hov%C4%9Bz%C3%AD_maso%2C_rajsk%C3%A1_om%C3%A1%C4%8Dka%2C_houskov%C3%A9_knedl%C3%ADky.jpg/1280px-Hov%C4%9Bz%C3%AD_maso%2C_rajsk%C3%A1_om%C3%A1%C4%8Dka%2C_houskov%C3%A9_knedl%C3%ADky.jpg"},
+    {match:/svickova/,url:"https://upload.wikimedia.org/wikipedia/commons/1/1f/Sv%C3%AD%C4%8Dkov%C3%A1_s_knedl%C3%ADky.jpg"},
+    {match:/sekan[aá]|karbanat|masova koule/,url:"https://images.unsplash.com/photo-1544025162-d76694265947?w=900&h=650&fit=crop"},
+    {match:/palacink|livanc|lievanc/,url:"https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=900&h=650&fit=crop"},
+    {match:/rizoto/,url:"https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=900&h=650&fit=crop"},
+    {match:/pizza/,url:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900&h=650&fit=crop"},
+    {match:/lasagn/,url:"https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=900&h=650&fit=crop"}
   ];
-  const specific=exact.find(item=>item.match.test(value));
-  if(specific)return specific.url;
-  // Obecné skupiny zůstávají jen pro potraviny, pro které zatím nemáme ověřenou vlastní fotografii.
-  const images=[
-    {match:/salat|zelenin|rajce|okurk|paprik|mrkev|brokol|kvetak/,url:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&h=650&fit=crop"},
-    {match:/jabl|banan|hrus|pomer|ovoce|jahod|boruv|malin|hroz/,url:"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=900&h=650&fit=crop"},
+  const dish=dishes.find(item=>item.match.test(value));
+  if(dish)return dish.url;
+  // Společné fotografie běžných potravin a skupin jídel.
+  const groups=[
+    {match:/jabl|apple/,url:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=900&h=650&fit=crop"},
+    {match:/banan/,url:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=900&h=650&fit=crop"},
+    {match:/hrus|pear/,url:"https://images.unsplash.com/photo-1514756331096-242fdeb70d4a?w=900&h=650&fit=crop"},
+    {match:/pomeran|citrus|mandar|citron/,url:"https://images.unsplash.com/photo-1547514701-42782101795e?w=900&h=650&fit=crop"},
+    {match:/jahod|boruv|malin|ostruz|hroz|ovoce|ovocny salat/,url:"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=900&h=650&fit=crop"},
+    {match:/rajce|rajc|okurk|paprik|mrkev|brokol|kvetak|zelenin|salat/,url:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&h=650&fit=crop"},
+    {match:/brambor|hranol|knedl/,url:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=900&h=650&fit=crop"},
     {match:/chleb|rohl|hous|toast|baget|peciv|sendvic/,url:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&h=650&fit=crop"},
-    {match:/vejce|omelet|vajec|omeleta/,url:"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=900&h=650&fit=crop"},
-    {match:/jogurt|tvaroh|mleko/,url:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=900&h=650&fit=crop"},
-    {match:/maso|kure|hovezi|veprov|kruta/,url:"https://images.unsplash.com/photo-1544025162-d76694265947?w=900&h=650&fit=crop"},
-    {match:/testovin|spaghet|pizza|lasagn|nudl/,url:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=900&h=650&fit=crop"},
+    {match:/vejce|omelet|vajec/,url:"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=900&h=650&fit=crop"},
+    {match:/jogurt|tvaroh|mleko|syr|maslo|smetan/,url:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=900&h=650&fit=crop"},
+    {match:/kure|hovezi|veprov|kruta|maso|slanina|sunka|klobas/,url:"https://images.unsplash.com/photo-1544025162-d76694265947?w=900&h=650&fit=crop"},
+    {match:/testovin|spaghet|nudl|makaron/,url:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=900&h=650&fit=crop"},
     {match:/pol[ei]vk|vyvar|kremova/,url:"https://images.unsplash.com/photo-1547592180-85f173990554?w=900&h=650&fit=crop"},
     {match:/ryb|losos|tunak/,url:"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=900&h=650&fit=crop"},
-    {match:/brambor|hranol|knedl/,url:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=900&h=650&fit=crop"}
+    {match:/orech|mandle|arasid|semink/,url:"https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=900&h=650&fit=crop"}
   ];
-  return images.find(item=>item.match.test(value))?.url||"https://images.unsplash.com/photo-1547592180-85f173990554?w=900&h=650&fit=crop";
+  return groups.find(item=>item.match.test(value))?.url||"https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=900&h=650&fit=crop";
 }
 
 function message(text, error=false){$("authMessage").textContent=text;$("authMessage").style.color=error?"#a23a3a":"#55705e";}

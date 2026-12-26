@@ -21,7 +21,16 @@ function foodImageForName(name){
     {match:/rizek|schnitzel/,url:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Schnitzel_platter.jpg"},
     {match:/gulas/,url:"https://upload.wikimedia.org/wikipedia/commons/4/4c/Hospodsky_gulasek.jpg"},
     {match:/chlebicek|jednohubk/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Open_sandwiches_2014_CR_1.jpg/1280px-Open_sandwiches_2014_CR_1.jpg"},
-    {match:/smazeny syr|smazak/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/SMAZENY_SYR_2020.jpg/1280px-SMAZENY_SYR_2020.jpg"}
+    {match:/smazeny syr|smazak/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/SMAZENY_SYR_2020.jpg/1280px-SMAZENY_SYR_2020.jpg"},
+    {match:/aspik/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Oblo%C5%BEen%C3%BD_aspik_ve_form%C4%9B.jpg/1280px-Oblo%C5%BEen%C3%BD_aspik_ve_form%C4%9B.jpg"},
+    {match:/oblozene vejce|rusk[eé] vejce/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Rusk%C3%A9_vejce_dom%C3%A1c%C3%AD_v%C3%BDroba_10.jpg/1280px-Rusk%C3%A9_vejce_dom%C3%A1c%C3%AD_v%C3%BDroba_10.jpg"},
+    {match:/vlassky salat/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Vla%C5%A1sk%C3%BD_sal%C3%A1t_oblo%C5%BEen%C3%BD_01.jpg/1280px-Vla%C5%A1sk%C3%BD_sal%C3%A1t_oblo%C5%BEen%C3%BD_01.jpg"},
+    {match:/bramborovy salat/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Bramborov%C3%BD_sal%C3%A1t_-_detail.jpg/1280px-Bramborov%C3%BD_sal%C3%A1t_-_detail.jpg"},
+    {match:/vajecna pomazanka/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Vaje%C4%8Dn%C3%A1_pomaz%C3%A1nka_v_misce_I.jpg/1280px-Vaje%C4%8Dn%C3%A1_pomaz%C3%A1nka_v_misce_I.jpg"},
+    {match:/tlacenka/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Tla%C4%8Denka_s_cibul%C3%AD%2C_octem_a_pep%C5%99em_06.jpg/1280px-Tla%C4%8Denka_s_cibul%C3%AD%2C_octem_a_pep%C5%99em_06.jpg"},
+    {match:/utopenec|utopenci/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Utopenci.jpeg/1280px-Utopenci.jpeg"},
+    {match:/koprova omacka/,url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Koprov%C3%A1_om%C3%A1%C4%8Dka_s_vejcem_a_va%C5%99en%C3%BDm_bramborem_-_detail.jpg/1280px-Koprov%C3%A1_om%C3%A1%C4%8Dka_s_vejcem_a_va%C5%99en%C3%BDm_bramborem_-_detail.jpg"},
+    {match:/rajska omacka/,url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Hov%C4%9Bz%C3%AD_maso%2C_rajsk%C3%A1_om%C3%A1%C4%8Dka%2C_houskov%C3%A9_knedl%C3%ADky.jpg/1280px-Hov%C4%9Bz%C3%AD_maso%2C_rajsk%C3%A1_om%C3%A1%C4%8Dka%2C_houskov%C3%A9_knedl%C3%ADky.jpg"}
   ];
   const specific=exact.find(item=>item.match.test(value));
   if(specific)return specific.url;

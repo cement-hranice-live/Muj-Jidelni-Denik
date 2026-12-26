@@ -14,7 +14,7 @@ let editingActivityId = null;
 
 
 function foodImageForName(name){
-  const value=(name||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs");
+  const value=(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs");
   const images=[
     {match:/salat|zelenin|rajce|okurk|paprik|mrkev|brokol|kvetak/,url:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=160&h=160&fit=crop"},
     {match:/jabl|banan|hrus|pomer|ovoce|jahod|boruv|malin|hroz/,url:"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=160&h=160&fit=crop"},

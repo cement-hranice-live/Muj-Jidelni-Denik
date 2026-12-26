@@ -1229,6 +1229,8 @@ $("foodName").addEventListener("input",()=>{selectedProduct=null;});
 
 function resetMealEditor(){
   editingMealId=null;
+  if(typeof editingCustomFoodId!=="undefined")editingCustomFoodId=null;
+  if($("saveCustomFoodBtn"))$("saveCustomFoodBtn").textContent="⭐ Uložit jako vlastní jídlo";
   $("mealForm").reset();
   $("mealType").querySelectorAll("option[data-legacy]").forEach(option=>option.remove());
   $("mealFormTitle").textContent="Přidat jídlo";
@@ -1272,7 +1274,7 @@ function editMeal(meal){
   $("searchStatus").textContent="Uprav údaje a ulož změny. Výživové hodnoty jsou zachovány podle původního záznamu.";
   $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("cancelEditBtn").addEventListener("click",resetMealEditor);
+$("cancelEditBtn").addEventListener("click",()=>{if(editingCustomFoodId){resetMealEditor();$("searchStatus").textContent="Úprava vlastního jídla byla zrušena.";}else resetMealEditor();});
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const status=$("searchStatus");
@@ -1406,6 +1408,7 @@ function useCustomFood(food){
   $("quantityUnit").value=food.basis_unit||"g";
   $("quantity").value=food.basis_unit==="ks"?1:100;
   $("pieceWeight").value=food.piece_weight_g||"";
+  $("customFoodNotes").value="";
   setNutritionBasis(food.basis_unit||"g");
   $("kcal").value=food.energy_kcal??"";
   $("protein").value=food.protein_g??"";
@@ -1424,6 +1427,7 @@ function editCustomFood(food){
   $("quantityUnit").value=food.basis_unit||"g";
   $("quantity").value=food.basis_unit==="ks"?1:100;
   $("pieceWeight").value=food.piece_weight_g||"";
+  $("customFoodNotes").value=food.recipe_notes||"";
   setNutritionBasis(food.basis_unit||"g");
   $("kcal").value=food.energy_kcal??"";
   $("protein").value=food.protein_g??"";
@@ -1435,8 +1439,8 @@ function editCustomFood(food){
   $("mealFormTitle").textContent="Upravit vlastní jídlo";
   $("mealFormEyebrow").textContent="ÚPRAVA VLASTNÍHO JÍDLA";
   $("saveCustomFoodBtn").textContent="Uložit změny vlastního jídla";
-  $("cancelEditBtn").hidden=true;
-  $("searchStatus").textContent="Uprav název a výživové hodnoty. Potom ulož změny vlastního jídla.";
+  $("cancelEditBtn").hidden=false;
+  $("searchStatus").textContent="Uprav název, výživové hodnoty a poznámku. Potom ulož změny vlastního jídla.";
   $("customFoodsPanel").open=true;
   $("mealForm").scrollIntoView({behavior:"smooth",block:"start"});
 }

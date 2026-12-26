@@ -1371,7 +1371,7 @@ async function loadCustomFoods(){
   if(!client||!currentUser)return;
   const {data,error}=await client.from("custom_foods").select("*").eq("user_id",currentUser.id).order("name");
   if(error){
-    if(!error.message?.includes("custom_foods"))message("Vlastní jídla zatím nejsou dostupná. Je potřeba dokončit jednorázové nastavení databáze.",true);
+    $("searchStatus").textContent="Vlastní jídla zatím nejsou dostupná. Je potřeba jednorázově připravit tabulku v databázi (návod bude součástí změny).";
     return;
   }
   customFoods=data||[];
@@ -1402,6 +1402,7 @@ function renderCustomFoods(){
 }
 function useCustomFood(food){
   selectedProduct=null;editingCustomFoodId=null;editingMealId=null;
+  $("saveCustomFoodBtn").textContent="⭐ Uložit jako vlastní jídlo";
   $("mealFormTitle").textContent="Přidat vlastní jídlo";
   $("mealFormEyebrow").textContent="MOJE VLASTNÍ JÍDLO";
   $("foodName").value=food.name;

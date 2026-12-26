@@ -715,7 +715,7 @@ async function savePersonalSettings(){
  const {error}=await client.from("user_preferences").upsert({user_id:currentUser.id,focus:personalSettings.focus,goals:personalSettings.goals,updated_at:new Date().toISOString()},{onConflict:"user_id"});
  $("goalSettingsStatus").textContent=error?"Nastavení se nepodařilo synchronizovat: "+error.message:"Nastavení profilu je synchronizováno s účtem.";
 }
-function updateGoalHint(){const hint=$("calendarGoalHint");if(!hint)return;hint.textContent=personalSettings.goals.length?"Smajlík hodnotí pouze vybrané návyky. Nastavení můžeš kdykoliv změnit v profilu.":"Nemáš vybraný žádný denní návyk. V profilu si můžeš zapnout sledování jídel nebo pohybu.";}
+function updateGoalHint(){const hint=$("calendarGoalHintText");if(!hint)return;hint.textContent=personalSettings.goals.length?"Smajlík hodnotí pouze vybrané návyky. Nastavení můžeš kdykoliv změnit v profilu.":"Nemáš vybraný žádný denní návyk. V profilu si můžeš zapnout sledování jídel nebo pohybu.";}
 function calendarIso(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
 function evaluateCalendarDay(day){
  if(!personalSettings.goals.length)return null;const entry=calendarEntries.get(day);if(!entry||(!entry.meals.length&&!entry.activities.length))return null;
